@@ -2,6 +2,7 @@
 """Сборка дизайна: для каждой страницы берёт design/<папка>/page.py и пишет design/<папка>/index.html.
 
 Запуск: python design/_shared/build.py
+(в Claude Code запускается сам после правки файлов дизайна — хук в .claude/settings.json)
 """
 import importlib.util, os, sys
 
@@ -40,7 +41,17 @@ def load(folder):
     return mod
 
 
+def build_css():
+    """Склеивает части из _shared/styles/ по порядку имён в assets/styles.css (порядок важен для каскада)."""
+    src = os.path.join(HERE, 'styles')
+    parts = sorted(f for f in os.listdir(src) if f.endswith('.css'))
+    css = ''.join(open(os.path.join(src, f), encoding='utf-8').read() for f in parts)
+    with open(os.path.join(HERE, 'assets', 'styles.css'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write('/* Собрано из _shared/styles/*.css командой build.py — не править этот файл руками. */\n' + css)
+
+
 def build():
+    build_css()
     for folder, fn, title, active, crumbs in PAGES:
         content = getattr(load(folder), fn)()
         page = B.no_dot('<div class="page" data-page="%s">%s%s<main>%s</main>%s</div>'

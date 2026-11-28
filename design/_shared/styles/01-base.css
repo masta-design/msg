@@ -1,0 +1,76 @@
+@charset "utf-8";
+/* ==========================================================
+   МСГ — прототип раздела «Сервисы», этап 1
+   Токены: Inter, чёрный/серые, синий акцент. Ширина 1400px.
+   ========================================================== */
+:root{
+  --ink:#111111; --ink-2:#555555;
+  --border-strong:#8A8A8A; /* только для рамок и разделителей, не для текста */
+  /* Текст сайта: 3 размера, 3 толщины, 3 цвета + те же 3 на тёмном фоне.
+     Заголовки (h1–h4), крупные цифры/цены/телефоны и иконки в эту систему не входят. */
+  --fs-s:14px; --fs-m:16px; --fs-l:18px;
+  --fw-regular:400; --fw-medium:500; --fw-bold:700;
+  --text-primary:var(--ink); --text-secondary:var(--ink-2); --text-link:var(--accent); --text-link-hover:var(--accent-hover);
+  /* Цвета валидации — исключение из палитры текста */
+  --text-error:#D23B3B; --text-success:#1E7B3A;
+  --text-inverse-primary:#FFFFFF; --text-inverse-secondary:#BDBDBD; --text-inverse-link:#8FA8FF;
+  --line:rgba(0,0,0,.11); /* прозрачный чёрный: контраст линии одинаков на белом и сером фоне */ --bg:#FFFFFF; --bg-alt:#F6F6F6;
+  --ph:#E5E5E5; --ph-line:#BDBDBD;
+  --accent:#2457F5; --accent-hover:#1A44C8; --accent-soft:#EEF2FF;
+  --r-btn:8px; --r-card:12px;
+  --wrap:1400px; --pad:40px;
+  --sec-py:96px; /* единый верхний и нижний отступ всех секций */
+  --same-gap:128px; /* расстояние между соседними секциями с одним фоном */
+  --stats-py:48px; /* секция с цифрами — компактная полоса, вертикальные отступы меньше */
+  --hero-top:32px; /* отступ hero от хлебных крошек */
+  --hero-gap:96px; /* расстояние от hero до следующей белой секции */
+  --hdr-h:0px; --subnav-h:57px; /* --hdr-h: высота закреплённой шапки; на десктопе шапка не закреплена */
+  --font:'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px)}
+body{margin:0;font-family:var(--font);font-size:var(--fs-m);line-height:24px;font-weight:var(--fw-regular);color:var(--text-primary);background:var(--bg);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--text-link);text-decoration:none}
+a:hover{color:var(--text-link-hover);text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,h4,p{margin:0}
+h1,.h1{font-size:48px;line-height:56px;font-weight:var(--fw-bold);letter-spacing:-.02em}
+h2,.h2{font-size:36px;line-height:44px;font-weight:var(--fw-bold);letter-spacing:-.015em}
+h3,.h3{font-size:24px;line-height:32px;font-weight:var(--fw-bold);letter-spacing:-.01em}
+h4,.h4{font-size:20px;line-height:28px;font-weight:var(--fw-bold)}
+.lead{font-size:var(--fs-l);line-height:28px;color:var(--text-secondary)}
+.small{font-size:var(--fs-s);line-height:20px}
+.caption{font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+.muted{color:var(--text-secondary)}
+ul.plain{list-style:none;margin:0;padding:0}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
+.page{min-height:100vh}
+.page[hidden]{display:none}
+
+/* ---------- Кнопки ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:var(--r-btn);font:var(--fw-bold) var(--fs-m)/1 var(--font);border:1.5px solid var(--accent);cursor:pointer;white-space:nowrap;text-decoration:none;transition:background .15s,color .15s,border-color .15s}
+.btn:hover{text-decoration:none}
+.btn-primary{background:var(--accent);color:var(--text-inverse-primary)}
+.btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--text-inverse-primary)}
+.btn-secondary{background:#fff;color:var(--text-link)}
+.btn-secondary:hover{background:var(--accent-soft);color:var(--text-link-hover)}
+.btn-sm{height:40px;padding:0 16px;font-size:var(--fs-s)}
+.btn-block{width:100%}
+.link-more{font-weight:var(--fw-bold)}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+
+/* ---------- Чипы ---------- */
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--text-primary);font:var(--fw-medium) var(--fs-s)/1 var(--font);cursor:pointer}
+.chip:hover{border-color:var(--border-strong);text-decoration:none;color:var(--text-primary)}
+.chip.is-active{background:var(--ink);border-color:var(--ink);color:var(--text-inverse-primary)}
+.chip .count{color:var(--text-secondary);font-weight:var(--fw-regular)}
+.chip.is-active .count{color:var(--text-inverse-secondary)}
+.tbd{font-size:var(--fs-s);color:var(--text-secondary);font-weight:var(--fw-regular)}
+
+/* ---------- Заглушки ---------- */
+.ph{position:relative;background:var(--ph);border:1.5px dashed var(--ph-line);border-radius:var(--r-card);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--text-secondary);font-size:var(--fs-s);line-height:20px;padding:16px;overflow:hidden}
+.ph span{max-width:340px}
+.ph-play{width:72px;height:72px;border-radius:50%;background:#fff;border:1.5px solid var(--ph-line);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--text-primary);margin:0 auto 12px;cursor:pointer}
+.r-16x9{aspect-ratio:16/9}.r-4x3{aspect-ratio:4/3}.r-3x2{aspect-ratio:3/2}.r-1x1{aspect-ratio:1/1}.r-3x4{aspect-ratio:3/4}.r-21x9{aspect-ratio:21/9}
+

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Библиотека секций прототипа МСГ. Каждая функция = одна секция (S01–S29, нумерация библиотеки)."""
+"""Библиотека секций прототипа МСГ. Каждая функция = одна секция; номера S01… присваиваются автоматически на странице библиотеки (design/library/page.py)."""
 import re
 
 PHONE = '+7 804 700-02-24'
@@ -76,7 +76,7 @@ def slider_nav():
             '<button class="slider-btn slider-next" aria-label="Вперёд">→</button></div></div>')
 
 
-# ------------------------------------------------------------------ S01 Hero
+# ------------------------------------------------------------------ Hero
 def hero_media(label, ratio, video=None):
     """Медиа hero: изображение-заглушка или видео. video = 'click' (запуск по кнопке play) или 'auto' (автовоспроизведение без звука)."""
     if not video:
@@ -117,7 +117,7 @@ def subnav(items, service=None):
     return '<nav class="subnav" aria-label="Разделы страницы"><div class="wrap">%s</div></nav>' % links
 
 
-# ------------------------------------------------------------------ S08 Карточки услуг
+# ------------------------------------------------------------------ Карточки услуг
 def svc_card(c, cat_attr=False):
     cat = '<div class="svc-top"><span class="caption">%s</span></div>' % c['cat'] if c.get('cat') else ''
 
@@ -157,7 +157,7 @@ def _svc_group(title, lead, items, href='#'):
 
 
 def services_groups(groups, id=None, alt=False, note=None):
-    """S08-C: одна секция с несколькими группами. Группа: заголовок направления и подзаголовок сверху,
+    """Одна секция с несколькими группами. Группа: заголовок направления и подзаголовок сверху,
     под ними горизонтальные карточки сервисов в две колонки. groups = [(title, lead, items, href), ...]."""
     n = '<p class="note-foot center">%s</p>' % note if note else ''
     return sec(''.join(_svc_group(*g) for g in groups) + n, id=id, alt=alt)
@@ -168,7 +168,7 @@ def services_group(title, lead, items, href='#', id=None, alt=False, note=None):
     return services_groups([(title, lead, items, href)], id=id, alt=alt, note=note)
 
 
-# ------------------------------------------------------------------ S03 Изображение + текст
+# ------------------------------------------------------------------ Изображение + текст
 def img_text(title, paras, img, bullets=None, kicker=None, button=None, id=None, alt=False):
     k = '<p class="kicker">%s</p>' % kicker if kicker else ''
     p = ''.join('<p>%s</p>' % x for x in paras)
@@ -179,7 +179,7 @@ def img_text(title, paras, img, bullets=None, kicker=None, button=None, id=None,
     return sec(inner, id=id, alt=alt)
 
 
-# ------------------------------------------------------------------ S09 Что входит
+# ------------------------------------------------------------------ Что входит
 def includes(items, cols=4, h=None, note=None, id=None, alt=False, img=None):
     out = ''
     for it in items:
@@ -204,7 +204,7 @@ PRICE_NOTE = ('* Цены указаны ориентировочно. Стои�
               'уточняйте у менеджера.')
 
 
-# ------------------------------------------------------------------ S12 Таблица сравнения
+# ------------------------------------------------------------------ Таблица сравнения
 def compare_table(cols, rows, total=None, h=None, note=None, id=None, alt=False, buttons=None):
     th = '<th>Услуга</th>' + ''.join('<th>%s</th>' % c for c in cols)
     body = ''
@@ -234,7 +234,7 @@ def compare_table(cols, rows, total=None, h=None, note=None, id=None, alt=False,
     return sec(inner, id=id, alt=alt, h=h)
 
 
-# ------------------------------------------------------------------ S11 Детальное описание
+# ------------------------------------------------------------------ Детальное описание
 def details_list(items, h=None, single=True, note=None, id=None, alt=False, variant='A'):
     if variant == 'B':
         rows = ''
@@ -256,7 +256,7 @@ def details_list(items, h=None, single=True, note=None, id=None, alt=False, vari
     return sec('<div class="acc"%s>%s</div>%s' % (s, out, n), id=id, alt=alt, h=h)
 
 
-# ------------------------------------------------------------------ S10 Ситуации
+# ------------------------------------------------------------------ Ситуации
 def situations(items, cols=3, h=None, id=None, alt=False, note=None):
     out = ''
     for icon, title, lst in items:
@@ -266,7 +266,7 @@ def situations(items, cols=3, h=None, id=None, alt=False, note=None):
     return sec('<div class="grid g%d">%s</div>%s' % (cols, out, n), id=id, alt=alt, h=h)
 
 
-# ------------------------------------------------------------------ S05 О компании
+# ------------------------------------------------------------------ О компании
 def about_company(title, paras, img, id=None, alt=False):
     """Текст слева, одно изображение 3:2 справа: заголовок и описание."""
     p = ''.join('<p>%s</p>' % x for x in paras)
@@ -275,7 +275,7 @@ def about_company(title, paras, img, id=None, alt=False):
     return sec(inner, id=id, alt=alt)
 
 
-# ------------------------------------------------------------------ S04 Заголовок + текст + карточки
+# ------------------------------------------------------------------ Заголовок + текст + карточки
 def intro_cards(title, paras, cards, button=None, link=None, cols=2, id=None, alt=False):
     """Вверху заголовок слева и текст с кнопкой и ссылкой справа, ниже карточки (иконка, заголовок, описание)."""
     p = ''.join('<p>%s</p>' % x for x in paras)
@@ -285,7 +285,7 @@ def intro_cards(title, paras, cards, button=None, link=None, cols=2, id=None, al
     return sec('%s<div class="grid g%d">%s</div>' % (top, cols, cs), id=id, alt=alt)
 
 
-# ------------------------------------------------------------------ S14 Шаги с картинками
+# ------------------------------------------------------------------ Шаги с картинками
 def steps_image(title, lead, items, id=None, alt=False):
     """Вертикальный пошаговый список: линия по центру, картинка и текст чередуются слева и справа. items = [(заголовок, описание, картинка)]."""
     rows = ''
@@ -299,7 +299,7 @@ def steps_image(title, lead, items, id=None, alt=False):
     return sec('<div class="tl">%s</div>' % rows, id=id, alt=alt, h=head_)
 
 
-# ------------------------------------------------------------------ S13 Шаги
+# ------------------------------------------------------------------ Шаги
 def steps(items, h=None, vertical=False, id=None, alt=False):
     out = ''
     for i, (t, d) in enumerate(items, 1):
@@ -310,20 +310,20 @@ def steps(items, h=None, vertical=False, id=None, alt=False):
     return sec('<div class="steps%s">%s</div>' % (' vert' if vertical else '', out), id=id, alt=alt, h=h)
 
 
-# ------------------------------------------------------------------ S15 Преимущества
+# ------------------------------------------------------------------ Преимущества
 def advantages(items, h=None, id=None, alt=False):
     cards = ''.join('<div class="adv"><span class="ico">%s</span><h4>%s</h4><p>%s</p></div>' % i for i in items)
     return sec('<div class="grid g%d">%s</div>' % (min(len(items), 4), cards), id=id, alt=alt, h=h)
 
 
-# ------------------------------------------------------------------ S16 Цифры
+# ------------------------------------------------------------------ Цифры
 def stats(items, h=None, id=None, alt=True, note=None):
     out = ''.join('<div class="stat"><b>%s</b><span>%s</span></div>' % i for i in items)
     n = '<p class="note-foot">%s</p>' % note if note else ''
     return sec('<div class="stats g%d" style="display:grid">%s</div>%s' % (len(items), out, n), id=id, alt=alt, h=h)
 
 
-# ------------------------------------------------------------------ S17 Кейс-карточки
+# ------------------------------------------------------------------ Кейс-карточки
 def case_card(c):
     """Карточка находки: изображение 3:2, заголовок, стоимость работ, затем рекомендация и риски."""
     cost = ('<p class="case-cost"><span>Стоимость работ</span><b>%s</b></p>' % c['cost']) if c.get('cost') else ''
@@ -342,7 +342,7 @@ def cases(items, h=None, id=None, alt=False):
         inner = '<div class="grid g%d">%s</div>' % (len(items), cards)
     return sec(inner, id=id, alt=alt, h=h)
 
-# ------------------------------------------------------------------ S20 География
+# ------------------------------------------------------------------ География
 def geography(cities, title, lead, note=None, id=None, alt=False):
     """Список городов на всю ширину; больше 40 городов — кнопка «Показать все»."""
     many = len(cities) > 40
@@ -354,7 +354,7 @@ def geography(cities, title, lead, note=None, id=None, alt=False):
                id=id, alt=alt, h=head(title, lead))
 
 
-# ------------------------------------------------------------------ S24 Галерея
+# ------------------------------------------------------------------ Галерея
 def gallery(items, variant='B', h=None, id=None, alt=False, cols=4):
     if variant == 'A':
         slides = ''.join('<figure class="gal-item">%s<figcaption>%s</figcaption></figure>' % (ph(i, '21x9'), c) for i, c in items)
@@ -367,7 +367,7 @@ def gallery(items, variant='B', h=None, id=None, alt=False, cols=4):
     return sec(inner, id=id, alt=alt, h=h)
 
 
-# ------------------------------------------------------------------ S25 Видео
+# ------------------------------------------------------------------ Видео
 def video(label, title, desc=None, points=None, variant='split', id=None, alt=False):
     v = ('<div class="video"><div class="ph r-16x9"><div><div class="ph-play">▶</div><span>Видео: %s</span></div></div></div>' % label)
     d = '<p class="muted">%s</p>' % desc if desc else ''
@@ -378,7 +378,7 @@ def video(label, title, desc=None, points=None, variant='split', id=None, alt=Fa
     return sec(inner, id=id, alt=alt)
 
 
-# ------------------------------------------------------------------ S18 Отзывы
+# ------------------------------------------------------------------ Отзывы
 def reviews(items, h=None, csi=None, id=None, alt=False, demo=True):
     out = ''
     for r in items:
@@ -390,7 +390,7 @@ def reviews(items, h=None, csi=None, id=None, alt=False, demo=True):
     return sec('<div class="slider"><div class="slider-track">%s</div>%s</div>' % (out, slider_nav()), id=id, alt=alt, h=h)
 
 
-# ------------------------------------------------------------------ S21 FAQ
+# ------------------------------------------------------------------ FAQ
 def faq(items, h=None, id=None, alt=False, service=None):
     out = ''.join('<details%s><summary><span>%s</span></summary><div class="acc-body"><p>%s</p></div></details>'
                   % (' open' if i == 0 else '', q, a) for i, (q, a) in enumerate(items))
@@ -399,7 +399,7 @@ def faq(items, h=None, id=None, alt=False, service=None):
     return sec('<div class="faq-grid"><div class="acc" data-single>%s</div>%s</div>' % (out, ask), id=id, alt=alt, h=h)
 
 
-# ------------------------------------------------------------------ S22 Документы
+# ------------------------------------------------------------------ Документы
 def documents(items, h=None, id=None, alt=False):
     """Компактные карточки-ссылки в 3 колонки: значок, название, формат и редакция, «Скачать»."""
     cards = ''.join('<a class="card doc" href="#"><span class="ico">📄</span><b>%s</b><span class="meta">%s</span>'
@@ -407,7 +407,7 @@ def documents(items, h=None, id=None, alt=False):
     return sec('<div class="grid g3 docs">%s</div>' % cards, id=id, alt=alt, h=h)
 
 
-# ------------------------------------------------------------------ S23 Файлы и документы
+# ------------------------------------------------------------------ Файлы и документы
 def file_list(items, h=None, id=None, alt=False):
     """Документы разных форматов (1–5 шт.). Карточка целиком — ссылка, файл открывается в новой вкладке.
     items = [dict(title, caption, type, size, date, href='#')], дата в формате дд.мм.гггг."""
@@ -421,7 +421,7 @@ def file_list(items, h=None, id=None, alt=False):
     return sec('<div class="grid g2">%s</div>' % cards, id=id, alt=alt, h=h)
 
 
-# ------------------------------------------------------------------ Форма (G04 + S26)
+# ------------------------------------------------------------------ Форма (G04)
 def form_fields(service=None, modal=False):
     cert = ('<div class="field only-cert"><label>Номер сертификата</label><input name="cert" placeholder="Например, ДС-000123"></div>'
             if modal else '')
@@ -459,7 +459,7 @@ def lead_form(title, text, bullets=None, service=None, id='form', alt=True):
     return sec(inner, id=id, alt=alt)
 
 
-# ------------------------------------------------------------------ S27 CTA
+# ------------------------------------------------------------------ CTA
 def cta(title, sub=None, button=None, phone=True, icon=None, id=None, alt=False):
     i = '<span class="ico">%s</span>' % icon if icon else ''
     s = '<p class="muted">%s</p>' % sub if sub else ''
@@ -469,7 +469,7 @@ def cta(title, sub=None, button=None, phone=True, icon=None, id=None, alt=False)
     return sec(inner, id=id, alt=alt)
 
 
-# ------------------------------------------------------------------ S28 Сертификат
+# ------------------------------------------------------------------ Сертификат
 def cert_block(service=None, id='cert', alt=False):
     st = [('Позвоните или оставьте заявку', 'Колл-центр работает круглосуточно, без выходных.'),
           ('Назовите номер сертификата', 'Он указан в письме, которое пришло после покупки.'),
@@ -484,7 +484,7 @@ def cert_block(service=None, id='cert', alt=False):
     return sec(inner, id=id, alt=alt)
 
 
-# ------------------------------------------------------------------ S29 Партнёрам
+# ------------------------------------------------------------------ Партнёрам
 def partner_block(title, lead, points, id=None, alt=False, kicker='Для бизнеса'):
     pts = ''.join('<div class="pt"><span class="ico">%s</span><div><h4>%s</h4><p>%s</p></div></div>' % p for p in points)
     inner = ('<div class="partner"><div class="it-body"><p class="kicker">%s</p><h2>%s</h2><p class="lead">%s</p>'
@@ -494,7 +494,7 @@ def partner_block(title, lead, points, id=None, alt=False, kicker='Для биз
     return sec(inner, id=id, alt=alt)
 
 
-# ------------------------------------------------------------------ S02 Промо-слайдер
+# ------------------------------------------------------------------ Промо-слайдер
 def promo(banners, id=None, alt=False):
     out = ''
     for b in banners:
@@ -503,7 +503,7 @@ def promo(banners, id=None, alt=False):
     return sec('<div class="slider one"><div class="slider-track">%s</div>%s</div>' % (out, slider_nav()), id=id, alt=alt)
 
 
-# ------------------------------------------------------------------ S19 Наши партнёры
+# ------------------------------------------------------------------ Наши партнёры
 def partners_slider(title, lead, logos, id=None, alt=False):
     """Автопрокручивающаяся лента логотипов партнёров. logos — подписи заглушек; лента дублируется для бесшовного цикла."""
     def group(hidden=False):
@@ -513,12 +513,12 @@ def partners_slider(title, lead, logos, id=None, alt=False):
     return sec(inner, id=id, alt=alt, h=head(title, lead))
 
 
-# ------------------------------------------------------------------ S06 Текст
+# ------------------------------------------------------------------ Текст
 def rich_text(html, id=None, alt=False):
     return sec('<div class="rich">%s</div>' % html, id=id, alt=alt)
 
 
-# ------------------------------------------------------------------ S07 Текст с изображением
+# ------------------------------------------------------------------ Текст с изображением
 def rich_media(html, img, side='left', id=None, alt=False):
     """Форматированный текст и изображение 50 на 50. side: 'left' — картинка слева, 'right' — картинка справа."""
     media = '<div class="rm-media">%s</div>' % ph(img, '4x3')

@@ -1,0 +1,52 @@
+/* ==========================================================
+   G01 Хедер
+   ========================================================== */
+.hdr{position:relative;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);transition:box-shadow .2s}
+.hdr.is-scrolled{box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.hdr-top{height:72px;display:flex;align-items:center;gap:32px}
+.logo{display:flex;align-items:center;gap:12px;color:var(--text-primary);flex-shrink:0}
+.logo:hover{text-decoration:none;color:var(--text-primary)}
+.logo-mark{width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--text-inverse-primary);display:flex;align-items:center;justify-content:center;font-weight:var(--fw-bold);font-size:var(--fs-s);letter-spacing:.02em}
+.logo-name{font-weight:var(--fw-bold);font-size:var(--fs-l);line-height:22px}
+.logo-name small{display:block;font-weight:var(--fw-regular);font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+.search{position:relative;flex:1;max-width:480px}
+.search input{width:100%;height:44px;border:1px solid var(--line);border-radius:var(--r-btn);padding:0 16px 0 42px;font:var(--fs-m) var(--font);background:var(--bg-alt);color:var(--text-primary)}
+.search input:focus{outline:none;border-color:var(--accent);background:#fff}
+.search-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:var(--fs-m);pointer-events:none}
+.search-drop{display:none;position:absolute;top:52px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 12px 32px rgba(0,0,0,.1);padding:16px;z-index:60}
+.search:focus-within .search-drop{display:block}
+.search-drop .caption{margin-bottom:8px}
+.search-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.search-res a{display:flex;justify-content:space-between;align-items:center;padding:10px 8px;border-radius:8px;color:var(--text-primary)}
+.search-res a:hover{background:var(--bg-alt);text-decoration:none}
+.search-res .caption{margin:0}
+.search-all{display:block;margin-top:8px;padding:8px;font-weight:var(--fw-bold);border-top:1px solid var(--line)}
+.hdr-phone{margin-left:auto;text-align:right;flex-shrink:0}
+.hdr-phone a{color:var(--text-primary);font-weight:var(--fw-bold);font-size:var(--fs-l);line-height:24px}
+.hdr-phone .caption{display:block}
+.hdr-nav{border-top:1px solid var(--line);position:relative}
+.hdr-nav .wrap > ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;height:52px;align-items:stretch}
+.hdr-nav li{display:flex;align-items:center}
+.hdr-nav .nav-link{display:flex;align-items:center;gap:6px;padding:0 14px;color:var(--text-primary);font-weight:var(--fw-medium);font-size:var(--fs-m);height:36px;border:0;border-radius:var(--r-btn);background:none;font-family:var(--font);cursor:pointer}
+.hdr-nav .nav-link:hover{color:var(--text-link);text-decoration:none}
+.hdr-nav .nav-link.is-active{color:var(--text-link);background:var(--accent-soft)}
+.hdr-nav .nav-link.is-active .caret{color:var(--text-link)}
+.hdr-nav .caret{font-size:10px;color:var(--text-secondary)}
+.mega,.drop{display:none;position:absolute;top:52px;background:#fff;border:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card);box-shadow:0 16px 32px rgba(0,0,0,.08);z-index:55}
+.has-mega:hover .mega,.has-mega:focus-within .mega,.has-drop:hover .drop,.has-drop:focus-within .drop{display:block}
+/* ширина = ширина контента .wrap (не шире --wrap минус поля) */
+.mega{left:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)));right:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)));padding:32px}
+.mega-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.mega-col h4{display:flex;gap:8px;align-items:center;font-size:var(--fs-m);line-height:24px;margin-bottom:12px}
+.mega-col h4 a{color:var(--text-primary)}
+.mega-col li a{display:block;padding:6px 0;color:var(--text-secondary);font-size:var(--fs-m)}
+.mega-col li a:hover{color:var(--text-link)}
+.drop{min-width:280px;padding:8px}
+.drop a{display:block;padding:10px 12px;border-radius:8px;color:var(--text-primary)}
+.drop a:hover{background:var(--bg-alt);text-decoration:none}
+
+/* G03 Хлебные крошки */
+.crumbs{height:44px;display:flex;align-items:center;gap:8px;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+.crumbs a{color:var(--text-secondary)}
+.crumbs a:hover{color:var(--text-link)}
+

@@ -1,0 +1,42 @@
+/* ==========================================================
+   P7 Библиотека: аннотации
+   ========================================================== */
+/* Служебная разметка — светло-жёлтая, чтобы не путать с контентом сайта */
+:root{--ann-bg:#FFF6CC; --ann-line:#EBD675; --ann-ink:#6B5A10}
+/* Без JS пометки идут карточками между секциями (запасной вид) */
+.ann{padding:32px 0 0}
+.ann-box{display:grid;grid-template-columns:260px 1fr 1fr 1fr;gap:24px;background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:var(--r-card);padding:20px 24px;font-size:var(--fs-s);line-height:20px;text-align:left}
+.ann-box b{display:block;font-size:var(--fs-m);color:var(--text-primary);margin-bottom:4px}
+.ann-box .id{display:inline-block;background:var(--ink);color:var(--text-inverse-primary);border-radius:6px;padding:2px 8px;font-size:var(--fs-s);font-weight:var(--fw-bold);margin-bottom:6px}
+.ann-box span{color:var(--text-secondary)}
+.ann-box a{font-size:var(--fs-s)}
+.var-label{display:inline-block;font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-bold);color:var(--ann-ink);background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:6px;padding:3px 10px;margin:24px 0 0}
+/* С JS: карточки и подписи убраны из потока (.ann остаётся пустым якорем для оглавления),
+   у каждой секции — ярлык в правом верхнем углу контента, описание — по клику */
+.ann-ready .ann{height:0;padding:0;overflow:hidden}
+.ann-ready .var-src{display:none}
+.ann-tag,.ann-pop{position:absolute;left:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)))}
+.ann-tag{top:16px;z-index:30;font:var(--fw-bold) var(--fs-s)/20px var(--font);color:var(--ann-ink);background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:6px;padding:4px 10px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.ann-tag:hover{border-color:var(--ann-ink)}
+/* у секций с сокращённым верхним отступом ярлык ближе к краю, чтобы не задевать заголовок */
+.sec:not(.alt) + .sec:not(.alt) > .ann-tag,.sec.alt + .sec.alt > .ann-tag,.sec.sec-join > .ann-tag{top:4px}
+.sec:not(.alt) + .sec:not(.alt) > .ann-pop,.sec.alt + .sec.alt > .ann-pop,.sec.sec-join > .ann-pop{top:36px}
+.ann-bg{position:absolute;right:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)));top:16px;z-index:30;display:inline-flex;gap:2px;padding:2px;background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.ann-bg button{border:0;background:none;font:var(--fw-bold) var(--fs-s)/20px var(--font);color:var(--ann-ink);padding:2px 10px;border-radius:4px;cursor:pointer}
+.ann-bg button.is-active{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sec:not(.alt) + .sec:not(.alt) > .ann-bg,.sec.alt + .sec.alt > .ann-bg,.sec.sec-join > .ann-bg{top:4px}
+.ann-pop{display:none;top:52px;z-index:31;width:min(760px,calc(100% - 2 * var(--pad)))}
+.ann-pop.is-open{display:block}
+.ann-pop .ann-box{grid-template-columns:1fr 1fr;box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.var-gap{height:56px}
+.toc{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.toc h4{font-size:var(--fs-m);margin-bottom:10px}
+.toc li{padding:3px 0;font-size:var(--fs-s)}
+.toc li a{color:var(--text-secondary)}
+.toc li a:hover{color:var(--text-link)}
+.toc .id-s{display:inline-block;min-width:40px;margin-right:6px;color:var(--text-secondary);font-weight:var(--fw-bold)}
+
+/* P0 */
+.stub{padding:120px 0 160px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px}
+.stub .ico{font-size:56px}
+
