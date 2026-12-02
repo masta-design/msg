@@ -126,6 +126,7 @@
   function setMode(mode) {
     var box = modal.querySelector('.modal-box');
     box.classList.toggle('mode-cert', mode === 'cert');
+    box.classList.toggle('mode-partner', mode === 'partner');
     modal.querySelectorAll('.mtabs button').forEach(function (b) {
       var on = b.getAttribute('data-mtab') === mode;
       b.classList.toggle('is-active', on);
@@ -165,12 +166,13 @@
     e.preventDefault();
     var ok = true;
     f.querySelectorAll('[required]').forEach(function (inp) {
+      if (!inp.offsetParent) return; // поле скрыто (другая вкладка окна)
       var field = inp.closest('.field');
       var bad = inp.type === 'checkbox' ? !inp.checked : !inp.value.trim();
       if (field) field.classList.toggle('err', bad);
       if (bad) ok = false;
     });
-    if (!ok) { var first = f.querySelector('.err input, input[type=checkbox][required]:not(:checked)'); if (first) first.focus(); return; }
+    if (!ok) { var first = f.querySelector('.err input, .err textarea, .err select, input[type=checkbox][required]:not(:checked)'); if (first) first.focus(); return; }
     f.parentElement.classList.add('is-done');
   });
   document.addEventListener('click', function (e) {
@@ -202,6 +204,32 @@
     if (!b) return;
     var l = b.closest('.geo-wrap').querySelector('.cities');
     l.classList.remove('more'); b.remove();
+  });
+
+  /* ---------- Вкладки-чипы ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tabs] [data-tab]');
+    if (!b) return;
+    var box = b.closest('[data-tabs]'), k = b.getAttribute('data-tab');
+    box.querySelectorAll('[data-tab]').forEach(function (x) {
+      var on = x === b;
+      x.classList.toggle('is-active', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    box.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== k; });
+  });
+
+  /* ---------- Реквизиты: копирование ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]');
+    if (!b || !navigator.clipboard) return;
+    var text = Array.prototype.map.call(b.parentElement.querySelectorAll('dl > div'), function (r) {
+      return r.querySelector('dt').textContent + ': ' + r.querySelector('dd').textContent;
+    }).join('\n');
+    navigator.clipboard.writeText(text).then(function () {
+      b.textContent = 'Скопировано';
+      setTimeout(function () { b.textContent = 'Скопировать реквизиты'; }, 2000);
+    });
   });
 
   /* ---------- Слайдеры ---------- */

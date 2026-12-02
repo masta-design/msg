@@ -79,7 +79,7 @@
 .svc-h .svc-body{padding:24px;min-height:0;overflow:hidden}
 .svc-h .svc-body .muted{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:1359px){.svc-stack{grid-template-columns:1fr}}
-@media (max-width:900px){.svc-h{grid-template-columns:1fr}.svc-h .ph{width:auto;border-width:0 0 1.5px 0}}
+@media (max-width:900px){.svc-h .svc-body .muted{display:block;overflow:visible}.svc-h{grid-template-columns:1fr}.svc-h .ph{width:auto;border-width:0 0 1.5px 0}}
 
 /* ---------- Слайдеры ---------- */
 .slider{position:relative}

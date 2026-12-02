@@ -26,6 +26,14 @@ jobs:
           path: source-design
           persist-credentials: false
 
+      # версия, которую клиент видел до 2 декабря 2026: её адрес /design/ не меняется
+      - name: Check out the approved design (28.11.2026)
+        uses: actions/checkout@v6
+        with:
+          ref: 9e14f32843982a8b5f70a63b6f1b9c9b581718af
+          path: source-approved
+          persist-credentials: false
+
       - name: Check out the first version (root)
         uses: actions/checkout@v6
         with:
@@ -53,12 +61,13 @@ jobs:
 
       - name: Assemble the site
         run: |
-          mkdir -p _site/design _site/ver-2-0 _site/prototype-v3
+          mkdir -p _site/design _site/design-v2 _site/ver-2-0 _site/prototype-v3
           cp source-main/index.html source-main/financial-protector.html source-main/life-services.html source-main/service-blocks.html source-main/script.js source-main/styles.css _site/
           cp -R "source-v2/ver 2.0/." _site/ver-2-0/
           cp -R source-v3/prototype-v3/dist/msg-prototype/. _site/prototype-v3/
-          cp -R source-design/design/. _site/design/
-          find _site/design \( -name '*.py' -o -name '*.md' \) -delete
+          cp -R source-approved/design/. _site/design/
+          cp -R source-design/design/. _site/design-v2/
+          find _site/design _site/design-v2 \( -name '*.py' -o -name '*.md' \) -delete
           touch _site/.nojekyll
 
       - name: Configure Pages

@@ -27,6 +27,28 @@
 | Чекап недвижимости | `checkup` |
 | Приёмка от застройщика | `acceptance` |
 | Оценка недвижимости | `appraisal` |
+| Сервисы для авто | `auto` |
+| Техпомощь на дороге | `roadside` |
+| Рули с выгодой | `drive-benefit` |
+| Гарантия на шины и диски | `tires-wheels` |
+| Сервисы для жизни | `life` |
+| Финансовый защитник | `financial-defender` |
+| МультиЗащита | `multi-protection` |
+| Личный эксперт для самозанятых | `personal-expert` |
+| Юридическая помощь | `legal` |
+| Как получить сервис | `how-to-get` |
+| Отказ от договора и возврат | `refund` |
+| Вопросы и ответы | `faq` |
+| Стать партнёром по продажам | `sales-partner` |
+| Стать исполнителем услуг | `contractor` |
+| Контакты | `contacts` |
+| Правовая информация и документы | `legal-info` |
+| О компании | `about` |
+| Новости | `news` |
+| Новость (шаблон) | `news-article` |
+| Акции | `promo` |
+| Акции для клиентов | `promo-clients` |
+| Акции для партнёров | `promo-partners` |
 | Согласие на обработку персональных данных | `consent` |
 | Политика обработки персональных данных | `privacy` |
 | Раздел в разработке (заглушка для незаполненных разделов) | `stub` |
@@ -59,13 +81,13 @@
 
 ## Git и публикация
 - Репозиторий `masta-design/msg` (публичный), рабочая ветка этой папки — `design`.
-- Дизайн публикуется на https://masta-design.github.io/msg/design/<папка>/index.html при каждом пуше в `design` (workflow `.github/workflows/deploy-pages.yml` есть только в этой ветке).
+- Актуальный дизайн публикуется на https://masta-design.github.io/msg/design-v2/<папка>/index.html. Адрес https://masta-design.github.io/msg/design/ закреплён за версией от 28.11.2026 (коммит 9e14f32), workflow её не обновляет. Публикация идёт при каждом пуше в `design` (workflow `.github/workflows/deploy-pages.yml` есть только в этой ветке).
 - На Pages остаются старые версии, workflow берёт их из своих веток без изменений: корень — `main` (первая версия), `/ver-2-0/` — `codex/ver-2-0`, `/prototype-v3/` — `prototype-v3`. Эти ветки не трогать.
 - В git не попадают `markup/` и `design/references/` (материалы клиента, а репозиторий публичный); на Pages не публикуются `.py` и `.md` из `design/`.
 - Коммитить и пушить только по просьбе пользователя.
 
 ## Как работать с контекстом
-- Перед работой над дизайном читать `design/references/project-brief.md` и `design/references/presentation-digest.md`; указатель материалов — `design/references/README.md`.
+- Перед работой над дизайном читать `design/references/project-brief.md`, `design/references/presentation-digest.md`, `design/references/services-digest-2026-12.md`, `design/references/offers-digest-2026-12.md`, `design/references/site-digest-2026-12.md` и ответы клиента в `design/references/client-answers/`; указатель материалов — `design/references/README.md`.
 - Факты о клиенте и сервисах — только из `design/references/`; всё остальное в дизайне считается вымышленным, пока клиент не подтвердит.
 - Каждое принятое решение сразу, не дожидаясь просьбы, записывать: по странице — в её `NOTES.md`, общее — в журнал `STATUS.md` (с датой). Статус страницы в `STATUS.md` обновлять при его смене.
 - Когда задача закончена и в сессии накопилось много сообщений, предложить начать новую сессию: всё нужное уже записано в файлах.

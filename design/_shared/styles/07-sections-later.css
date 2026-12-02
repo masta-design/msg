@@ -53,3 +53,37 @@
 .file-title{font-weight:var(--fw-bold)}
 .file-meta{font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 
+/* ---------- Вкладки-чипы (география по услугам) ---------- */
+.tab-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+[data-panel][hidden]{display:none}
+
+/* ---------- Контакты, офисы, реквизиты ---------- */
+.contact{display:flex;flex-direction:column;gap:10px}
+.contact-v{font-size:var(--fs-l);line-height:28px;font-weight:var(--fw-bold);overflow-wrap:anywhere}
+.office{padding:0;overflow:hidden}
+.office > .ph{border-radius:0;border-width:0 0 1.5px 0}
+.office-body{padding:24px;display:flex;flex-direction:column;gap:10px}
+.reqs{display:grid;gap:24px;justify-items:start}
+.reqs dl{margin:0;width:100%;border-top:1px solid var(--line)}
+.reqs dl > div{display:grid;grid-template-columns:320px 1fr;gap:32px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.reqs dt{color:var(--text-secondary)}
+.reqs dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:768px){.reqs dl > div{grid-template-columns:1fr;gap:4px}}
+
+/* ---------- Карточки акций ---------- */
+.offer{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.offer > .ph{border-radius:0;border-width:0 0 1.5px 0}
+.offer-body{padding:20px 24px 24px;display:flex;flex-direction:column;gap:12px;flex:1}
+.offer h5{margin:0 0 6px;font-size:var(--fs-s);font-weight:var(--fw-bold)}
+.offer ul{margin:0;padding-left:18px;color:var(--text-secondary);font-size:var(--fs-s);line-height:20px;display:grid;gap:4px}
+.offer-foot{margin-top:auto;padding-top:8px}
+
+/* ---------- Формы: выпадающий список и поля партнёра ---------- */
+.field select{width:100%;height:48px;border:1px solid var(--line);border-radius:var(--r-btn);padding:0 14px;font:var(--fs-m) var(--font);color:var(--text-primary);background:#fff}
+.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field.err textarea,.field.err select{border-color:var(--text-error)}
+.only-partner{display:none}
+.mode-partner .only-partner{display:block}
+
+/* ---------- Аккордеон на узком экране: место для длинных слов ---------- */
+@media (max-width:520px){.acc summary{gap:8px}.acc summary > span{min-width:0}.acc summary .sum{white-space:normal;text-align:right}}

@@ -12,9 +12,11 @@ sys.path.insert(0, HERE)
 
 import blocks as B  # noqa: E402
 from common import C, L, header, footer  # noqa: E402
+from typo import nbsp  # noqa: E402
 
 # (папка, функция в page.py, заголовок вкладки, активный пункт меню, хлебные крошки)
 SVC = lambda *more: C(('Наши сервисы', L('services')), ('Сервисы для недвижимости', L('realty')), *more)
+GRP = lambda key, group, title: C(('Наши сервисы', L('services')), (group, L(key)), (title, None))
 PAGES = [
     ('our-services', 'p_services', 'Все сервисы', 'services', lambda: C(('Наши сервисы', None))),
     ('real-estate', 'p_realty', 'Сервисы для недвижимости', 'services', lambda: C(('Наши сервисы', L('services')), ('Сервисы для недвижимости', None))),
@@ -22,6 +24,28 @@ PAGES = [
     ('checkup', 'p_checkup', 'Чекап недвижимости', 'services', lambda: SVC(('Чекап недвижимости', None))),
     ('acceptance', 'p_acceptance', 'Приёмка от застройщика', 'services', lambda: SVC(('Приёмка от застройщика', None))),
     ('appraisal', 'p_appraisal', 'Оценка недвижимости', 'services', lambda: SVC(('Оценка недвижимости', None))),
+    ('auto', 'p_auto', 'Сервисы для авто', 'services', lambda: C(('Наши сервисы', L('services')), ('Сервисы для авто', None))),
+    ('roadside', 'p_roadside', 'Техпомощь на дороге', 'services', lambda: GRP('auto', 'Сервисы для авто', 'Техпомощь на дороге')),
+    ('drive-benefit', 'p_drive', 'Рули с выгодой', 'services', lambda: GRP('auto', 'Сервисы для авто', 'Рули с выгодой')),
+    ('tires-wheels', 'p_tires', 'Гарантия на шины и диски', 'services', lambda: GRP('auto', 'Сервисы для авто', 'Гарантия на шины и диски')),
+    ('life', 'p_life', 'Сервисы для жизни', 'services', lambda: C(('Наши сервисы', L('services')), ('Сервисы для жизни', None))),
+    ('financial-defender', 'p_fin', 'Финансовый защитник', 'services', lambda: GRP('life', 'Сервисы для жизни', 'Финансовый защитник')),
+    ('multi-protection', 'p_multi', 'МультиЗащита', 'services', lambda: GRP('life', 'Сервисы для жизни', 'МультиЗащита')),
+    ('personal-expert', 'p_expert', 'Личный эксперт для самозанятых', 'services', lambda: GRP('life', 'Сервисы для жизни', 'Личный эксперт для самозанятых')),
+    ('legal', 'p_legal', 'Юридическая помощь', 'services', lambda: GRP('life', 'Сервисы для жизни', 'Юридическая помощь')),
+    ('how-to-get', 'p_howto', 'Как получить сервис', 'clients', lambda: C(('Как получить сервис', None))),
+    ('refund', 'p_refund', 'Отказ от договора и возврат', 'clients', lambda: C(('Отказ от договора и возврат', None))),
+    ('faq', 'p_faq', 'Вопросы и ответы', 'clients', lambda: C(('Вопросы и ответы', None))),
+    ('sales-partner', 'p_sales', 'Стать партнёром по продажам', 'partners', lambda: C(('Стать партнёром по продажам', None))),
+    ('contractor', 'p_contractor', 'Стать исполнителем услуг', 'partners', lambda: C(('Стать исполнителем услуг', None))),
+    ('contacts', 'p_contacts', 'Контакты', 'info', lambda: C(('Контакты', None))),
+    ('legal-info', 'p_docs', 'Правовая информация и документы', 'info', lambda: C(('Правовая информация и документы', None))),
+    ('about', 'p_about', 'О компании', 'about', lambda: C(('О компании', None))),
+    ('news', 'p_news', 'Новости', 'info', lambda: C(('Новости', None))),
+    ('news-article', 'p_article', 'Новость', 'info', lambda: C(('Новости', L('news')), ('Новость', None))),
+    ('promo', 'p_promo', 'Акции', 'promo', lambda: C(('Акции', None))),
+    ('promo-clients', 'p_promo_clients', 'Акции для клиентов', 'promo', lambda: C(('Акции', L('promo')), ('Для клиентов', None))),
+    ('promo-partners', 'p_promo_partners', 'Акции для партнёров', 'promo', lambda: C(('Акции', L('promo')), ('Для партнёров', None))),
     ('library', 'p_blocks', 'Библиотека секций', '', lambda: C(('Библиотека секций', None))),
     ('consent', 'p_consent', 'Согласие на обработку персональных данных', '', lambda: C(('Согласие на обработку персональных данных', None))),
     ('privacy', 'p_privacy', 'Политика обработки персональных данных', '', lambda: C(('Политика обработки персональных данных', None))),
@@ -59,7 +83,7 @@ def build():
         html = ('<!doctype html><html lang="ru"><head>%s<title>%s — МСГ</title>%s'
                 '<link rel="stylesheet" href="../_shared/assets/styles.css"></head>'
                 '<body>%s%s<script charset="utf-8" src="../_shared/assets/app.js"></script></body></html>\n'
-                % (HEAD, title, FONT, page, B.no_dot(B.modal_html())))
+                % (HEAD, title, FONT, nbsp(page), nbsp(B.no_dot(B.modal_html()))))
         with open(os.path.join(DESIGN, folder, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
             f.write(html)
     with open(os.path.join(DESIGN, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:

@@ -4,16 +4,20 @@ from blocks import (L, M, ph, head, sec, btn, check_list, hero, subnav, services
                     includes, compare_table, details_list, situations, steps, advantages,
                     stats, cases, geography, gallery, video, reviews, faq, documents,
                     lead_form, cta, cert_block, partner_block, about_company, partners_slider, rich_media, intro_cards, steps_image, file_list, promo, rich_text, note_block, ann, modal_html,
-                    PHONE, PHONE_TEL)
+                    geo_tabs, contact_cards, offices, requisites, offer_cards, news_cards, PHONE, PHONE_TEL)
 
 # =================================================================== Глобальные элементы
 # Навигация по аудиториям: один источник для шапки и футера.
 # «Акции» и «О нас» — самостоятельные пункты меню, поэтому в списках ниже их нет.
 # Партнёрские пункты — только в «Партнёрам» и названы так, как их назвал клиент на встрече
 # (две разные группы: продающие продукты и исполнители).
-NAV_CLIENTS = ['Как получить сервис', 'Отказ от договора и возврат', 'Вопросы и ответы']
-NAV_PARTNERS = ['Стать партнёром по продажам', 'Стать исполнителем услуг']
-NAV_INFO = ['Контакты', 'Правовая информация и документы', 'О компании', 'Новости']
+# каждый пункт — (название, имя страницы)
+NAV_CLIENTS = [('Как получить сервис', 'howto'), ('Отказ от договора и возврат', 'refund'), ('Вопросы и ответы', 'faq')]
+NAV_PARTNERS = [('Стать партнёром по продажам', 'sales'), ('Стать исполнителем услуг', 'contractor')]
+NAV_INFO = [('Контакты', 'contacts'), ('Правовая информация и документы', 'docs'), ('О компании', 'about'), ('Новости', 'news')]
+NAV_PROMO = [('Все акции', 'promo'), ('Для клиентов', 'promo-clients'), ('Для партнёров', 'promo-partners')]
+NAV_AUTO = [('Техпомощь на дороге', 'roadside'), ('Рули с выгодой', 'drive'), ('Гарантия на шины и диски', 'tires')]
+NAV_LIFE = [('Финансовый защитник', 'fin'), ('МультиЗащита', 'multi'), ('Личный эксперт для самозанятых', 'expert'), ('Юридическая помощь', 'legal')]
 
 
 def header(active='services'):
@@ -21,16 +25,16 @@ def header(active='services'):
         return 'nav-link is-active' if k == active else 'nav-link'
     realty = [('Домовой сервис', L('home-service')), ('Чекап недвижимости', L('checkup')),
               ('Приёмка от застройщика', L('acceptance')), ('Оценка недвижимости', L('appraisal'))]
+    links = lambda items: [(t, L(k)) for t, k in items]
     col = lambda title, href, links: (
         '<div class="mega-col"><h4><a href="%s">%s</a></h4><ul class="plain">%s</ul></div>'
         % (href, title, ''.join('<li><a href="%s">%s</a></li>' % (l[1], l[0]) for l in links)))
     mega = ('<div class="mega"><div class="mega-grid">%s%s%s</div></div>'
             % (col('Сервисы для недвижимости', L('realty'), realty),
-               col('Сервисы для авто', L('stub'), [('Техпомощь на дороге', L('stub'))]),
-               col('Сервисы для жизни', L('stub'), [('Финансовый защитник', L('stub'))])))
-    droplist = lambda items: '<div class="drop">%s</div>' % ''.join('<a href="%s">%s</a>' % (L('stub'), x) for x in items)
-    drop = ('<div class="drop"><a href="%s">Все акции</a><a href="%s">Для клиентов</a><a href="%s">Для партнёров</a></div>'
-            % (L('stub'), L('stub'), L('stub')))
+               col('Сервисы для авто', L('auto'), links(NAV_AUTO)),
+               col('Сервисы для жизни', L('life'), links(NAV_LIFE))))
+    droplist = lambda items: '<div class="drop">%s</div>' % ''.join('<a href="%s">%s</a>' % (L(k), t) for t, k in items)
+    drop = droplist(NAV_PROMO)
     search = ('<div class="search"><span class="search-ico">🔍</span>'
               '<input type="search" placeholder="Поиск по сервисам" aria-label="Поиск по сервисам">'
               '<div class="search-drop"><p class="caption">Популярные запросы</p><div class="search-chips">'
@@ -41,15 +45,15 @@ def header(active='services'):
               '<a href="%s"><span>Чекап недвижимости</span><span class="caption">Недвижимость</span></a>'
               '<a href="%s"><span>Техпомощь на дороге</span><span class="caption">Авто</span></a></div>'
               '<a class="search-all" href="%s">Все сервисы →</a></div></div>'
-              % (L('home-service'), L('home-service'), L('acceptance'), L('appraisal'), L('stub'),
-                 L('home-service'), L('checkup'), L('stub'), L('services')))
+              % (L('home-service'), L('home-service'), L('acceptance'), L('appraisal'), L('roadside'),
+                 L('home-service'), L('checkup'), L('roadside'), L('services')))
 
     # меню бургера (экраны до 1024px): поиск, разделы аккордеоном, телефон
     def m_links(items):
         return '<ul class="plain">%s</ul>' % ''.join('<li><a href="%s">%s</a></li>' % (h, t) for t, h in items)
 
     def m_stub(items):
-        return m_links([(x, L('stub')) for x in items])
+        return m_links(links(items))
 
     def m_group(title, href, items):
         return '<div class="mnav-group"><a class="mnav-group-title" href="%s">%s</a>%s</div>' % (href, title, m_links(items))
@@ -59,16 +63,16 @@ def header(active='services'):
                 % (' open' if opened else '', ' class="is-active"' if key == active else '', title, body))
     m_services = (m_links([('Все сервисы', L('services'))])
                   + m_group('Сервисы для недвижимости', L('realty'), realty)
-                  + m_group('Сервисы для авто', L('stub'), [('Техпомощь на дороге', L('stub'))])
-                  + m_group('Сервисы для жизни', L('stub'), [('Финансовый защитник', L('stub'))]))
+                  + m_group('Сервисы для авто', L('auto'), links(NAV_AUTO))
+                  + m_group('Сервисы для жизни', L('life'), links(NAV_LIFE)))
     mnav = ('<div class="mnav" hidden>%s<div class="acc" data-single>%s%s%s%s%s<a class="mnav-link" href="%s">О нас</a></div>'
             '<div class="mnav-phone"><a class="phone-big" href="tel:%s">%s</a><span class="caption">Круглосуточно, бесплатно по России</span></div></div>'
             % (search, m_sec('Наши сервисы', 'services', m_services, True),
-               m_sec('Акции', 'promo', m_stub(['Все акции', 'Для клиентов', 'Для партнёров'])),
+               m_sec('Акции', 'promo', m_stub(NAV_PROMO)),
                m_sec('Партнёрам', 'partners', m_stub(NAV_PARTNERS)),
                m_sec('Клиентам', 'clients', m_stub(NAV_CLIENTS)),
-               m_sec('Информация', 'info', m_stub([x for x in NAV_INFO if x != 'О компании'])),
-               L('stub'), PHONE_TEL, PHONE))
+               m_sec('Информация', 'info', m_stub([x for x in NAV_INFO if x[1] != 'about'])),
+               L('about'), PHONE_TEL, PHONE))
     mobile_btns = ('<a class="hdr-call" href="tel:%s" aria-label="Позвонить: %s">📞</a>'
                    '<button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false">☰</button>' % (PHONE_TEL, PHONE))
     return ('<header class="hdr"><div class="wrap hdr-top">'
@@ -83,9 +87,9 @@ def header(active='services'):
             '<li><a class="%s" href="%s">О нас</a></li>'
             '</ul></div></nav></header>'
             % (L('services'), search, PHONE_TEL, PHONE, btn('Оставить заявку', '#', 'primary', M('buy')), mobile_btns, mnav,
-               cls('services'), L('services'), mega, cls('promo'), L('stub'), drop,
-               cls('partners'), L('stub'), droplist(NAV_PARTNERS), cls('clients'), L('stub'), droplist(NAV_CLIENTS),
-               cls('info'), L('stub'), droplist([x for x in NAV_INFO if x != 'О компании']), cls('about'), L('stub')))
+               cls('services'), L('services'), mega, cls('promo'), L('promo'), drop,
+               cls('partners'), L('sales'), droplist(NAV_PARTNERS), cls('clients'), L('howto'), droplist(NAV_CLIENTS),
+               cls('info'), L('contacts'), droplist([x for x in NAV_INFO if x[1] != 'about']), cls('about'), L('about')))
 
 
 def crumbs(items):
@@ -97,7 +101,7 @@ def crumbs(items):
 def footer():
     def col(title, links):
         return '<div><h4>%s</h4><ul class="plain">%s</ul></div>' % (title, ''.join('<li><a href="%s">%s</a></li>' % (l[1], l[0]) for l in links))
-    s = L('stub')
+    links = lambda items: [(t, L(k)) for t, k in items]
     return ('<footer class="ftr"><div class="wrap"><div class="ftr-grid"><div class="ftr-brand">'
             '<a class="logo" href="%s"><span class="logo-mark">МСГ</span><span class="logo-name">МультиСервисГарант<small>Сервисы для авто, дома и жизни</small></span></a>'
             '<p>Сервисы для авто, дома и жизни по всей России. Входим в экосистему САО «ВСК».</p>'
@@ -108,10 +112,10 @@ def footer():
             '<a href="%s">Библиотека секций (для команды)</a></div></div></footer>'
             % (L('services'), PHONE_TEL, PHONE, btn('Оставить заявку', '#', 'secondary', M('buy')),
                col('Наши сервисы', [('Все сервисы', L('services')), ('Сервисы для недвижимости', L('realty')),
-                                    ('Сервисы для авто', s), ('Сервисы для жизни', s)]),
-               col('Клиентам', [(x, s) for x in NAV_CLIENTS]),
-               col('Партнёрам', [(x, s) for x in NAV_PARTNERS]),
-               col('Информация', [(x, s) for x in NAV_INFO]),
+                                    ('Сервисы для авто', L('auto')), ('Сервисы для жизни', L('life')), ('Акции', L('promo'))]),
+               col('Клиентам', links(NAV_CLIENTS)),
+               col('Партнёрам', links(NAV_PARTNERS)),
+               col('Информация', links(NAV_INFO)),
                L('privacy'), L('consent'), L('blocks')))
 
 
@@ -125,29 +129,47 @@ def C(*items):
 def get_cards():
   return {
     'home-service': dict(title='Домовой сервис', cat='Сервисы для недвижимости', catkey='realty',
-                         desc='Решение любых бытовых проблем владельцев недвижимости.',
+                         desc='Сантехник, электрик, слесарь, уборка и юрист по одному сертификату.',
                          price='от 5 000 ₽ <small>/ год</small>',
                          img='мастер-сантехник в квартире клиента, 3:2', href=L('home-service')),
     'checkup': dict(title='Чекап недвижимости', cat='Сервисы для недвижимости', catkey='realty',
-                    desc='Техническая проверка жилья при покупке или аренде.',
+                    desc='Эксперт проверит жильё перед покупкой или арендой.',
                     price='15 000 ₽',
                     img='эксперт осматривает электрощиток, 3:2', href=L('checkup')),
     'acceptance': dict(title='Приёмка от застройщика', cat='Сервисы для недвижимости', catkey='realty',
-                       desc='Осмотр объекта перед подписанием акта приёма-передачи.',
+                       desc='Специалист проверит квартиру до подписания акта приёма-передачи.',
                        price='12 900 ₽',
                        img='специалист с лазерным нивелиром в новостройке, 3:2', href=L('acceptance')),
     'appraisal': dict(title='Оценка недвижимости', cat='Сервисы для недвижимости', catkey='realty',
-                      desc='Определение рыночной стоимости объекта в соответствии с ФЗ-135.',
+                      desc='Отчёт о рыночной стоимости для банка по ФЗ-135.',
                       price='5 000 ₽',
                       img='оценщик фотографирует квартиру, 3:2', href=L('appraisal')),
-    'tech': dict(title='Техпомощь', cat='Сервисы для авто', catkey='auto',
+    'tech': dict(title='Техпомощь на дороге', cat='Сервисы для авто', catkey='auto',
                  desc='Комплексные услуги для помощи в экстренных ситуациях на дороге.',
                  price='5 000 ₽ <small>/ год</small>',
-                 img='эвакуатор на трассе, 3:2', href=L('stub')),
+                 img='эвакуатор на трассе, 3:2', href=L('roadside')),
+    'drive': dict(title='Рули с выгодой', cat='Сервисы для авто', catkey='auto',
+                  desc='Скидки в автосервисах, помощь на дороге и страхование.',
+                  img='автомобиль на подъёмнике в автосервисе, 3:2', href=L('drive')),
+    'tires': dict(title='Гарантия на шины и диски', cat='Сервисы для авто', catkey='auto',
+                  desc='Ремонт или замена повреждённых шин и дисков.',
+                  img='мастер меняет колесо, 3:2', href=L('tires')),
+    'tirefit': dict(title='Шиномонтаж', cat='Сервисы для авто', catkey='auto',
+                    desc='Снятие, установка и балансировка колёс для клиентов с КАСКО.',
+                    img='балансировка колеса, 3:2', href=L('auto', 'tirefit')),
     'fin': dict(title='Финансовый защитник', cat='Сервисы для жизни', catkey='life',
-                desc='Комплексные услуги для защиты данных и финансов от мошенников.',
+                desc='Юридическая защита от мошенников и консультации по финансам.',
                 price='от 5 000 ₽ <small>/ год</small>',
-                img='человек проверяет уведомление в смартфоне, 3:2', href=L('stub')),
+                img='человек проверяет уведомление в смартфоне, 3:2', href=L('fin')),
+    'multi': dict(title='МультиЗащита', cat='Сервисы для жизни', catkey='life',
+                  desc='Юрист, налоговый эксперт и помощь по разным вопросам.',
+                  img='пара обсуждает документы с консультантом по видеосвязи, 3:2', href=L('multi')),
+    'expert': dict(title='Личный эксперт для самозанятых', cat='Сервисы для жизни', catkey='life',
+                   desc='Консультации по налогам, праву, учёту и развитию своего дела.',
+                   img='самозанятый мастер за ноутбуком, 3:2', href=L('expert')),
+    'legal': dict(title='Юридическая помощь', cat='Сервисы для жизни', catkey='life',
+                  desc='Консультации и документы по личным правовым вопросам.',
+                  img='юрист разбирает договор с клиентом, 3:2', href=L('legal')),
   }
 
 
@@ -163,9 +185,22 @@ def realty_cards():
     return [CARDS[k] for k in ('home-service', 'checkup', 'acceptance', 'appraisal')]
 
 
-def related(keys, alt=False):
+RELATED_ALL = {'realty': ('realty', 'Все сервисы для недвижимости'), 'auto': ('auto', 'Все сервисы для авто'),
+               'life': ('life', 'Все сервисы для жизни')}
+
+
+def auto_cards():
+    return [CARDS[k] for k in ('tech', 'drive', 'tires', 'tirefit')]
+
+
+def life_cards():
+    return [CARDS[k] for k in ('fin', 'multi', 'expert', 'legal')]
+
+
+def related(keys, alt=False, group='realty'):
+    page, text = RELATED_ALL[group]
     return services_grid([CARDS[k] for k in keys], variant='slider', id='related', alt=alt,
-                         h=head('Связанные сервисы', right='<a class="link-more" href="%s">Все сервисы для недвижимости →</a>' % L('realty')))
+                         h=head('Связанные сервисы', right='<a class="link-more" href="%s">%s →</a>' % (L(page), text)))
 
 
 def stats_std(alt=False):
@@ -177,9 +212,8 @@ def stats_std(alt=False):
 
 def about_std(alt=False):
     return about_company('О компании',
-                         ['МультиСервисГарант входит в экосистему САО «ВСК». Мы дорожим своей репутацией и делаем сервисы для людей: '
-                          'с 2023 года более 500 000 клиентов приобрели сервисы и обслуживаются компанией.',
-                          'Колл-центр работает круглосуточно и каждый день — готов помочь в любой ситуации.'],
+                         ['МультиСервисГарант входит в экосистему САО «ВСК». С 2023 года сервисы приобрели более 500 000 клиентов.',
+                          'Колл-центр принимает обращения круглосуточно, без выходных.'],
                          'сотрудники МСГ в офисе или колл-центр, 3:2', id='about', alt=alt)
 
 
@@ -190,9 +224,9 @@ def partners_std(alt=False):
 
 
 def docs_std(name):
-    return documents([('Правила оказания услуг «%s»' % name, 'PDF, 320 КБ · редакция от 01.09.2026'),
-                      ('Публичная оферта', 'PDF, 210 КБ · редакция от 01.09.2026'),
-                      ('Политика обработки персональных данных', 'PDF, 180 КБ · редакция от 15.06.2026')],
+    return documents([('Правила оказания услуг «%s»' % name, 'PDF, 320 КБ, редакция от 01.09.2026'),
+                      ('Публичная оферта', 'PDF, 210 КБ, редакция от 01.09.2026'),
+                      ('Политика обработки персональных данных', 'PDF, 180 КБ, редакция от 15.06.2026')],
                      id='docs', h=head('Документы'))
 
 
