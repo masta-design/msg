@@ -4,7 +4,8 @@ from blocks import (L, M, ph, head, sec, btn, check_list, hero, subnav, services
                     includes, compare_table, details_list, situations, steps, advantages,
                     stats, cases, geography, gallery, video, reviews, faq, documents,
                     lead_form, cta, cert_block, partner_block, about_company, partners_slider, rich_media, intro_cards, steps_image, file_list, promo, rich_text, note_block, ann, modal_html,
-                    geo_tabs, contact_cards, offices, requisites, offer_cards, news_cards, PHONE, PHONE_TEL)
+                    geo_tabs, contact_cards, offices, requisites, offer_cards, news_cards,
+                    hero_entry, situation_tabs, directions, partner_entries, PHONE, PHONE_TEL)
 
 # =================================================================== Глобальные элементы
 # Навигация по аудиториям: один источник для шапки и футера.
@@ -16,7 +17,8 @@ NAV_CLIENTS = [('Как получить сервис', 'howto'), ('Отказ �
 NAV_PARTNERS = [('Стать партнёром по продажам', 'sales'), ('Стать исполнителем услуг', 'contractor')]
 NAV_INFO = [('Контакты', 'contacts'), ('Правовая информация и документы', 'docs'), ('О компании', 'about'), ('Новости', 'news')]
 NAV_PROMO = [('Все акции', 'promo'), ('Для клиентов', 'promo-clients'), ('Для партнёров', 'promo-partners')]
-NAV_AUTO = [('Техпомощь на дороге', 'roadside'), ('Рули с выгодой', 'drive'), ('Гарантия на шины и диски', 'tires')]
+NAV_AUTO = [('Техпомощь на дороге', 'roadside'), ('Рули с выгодой', 'drive'), ('Гарантия на шины и диски', 'tires'),
+            ('Шиномонтаж', 'auto#tirefit')]  # своей страницы нет, секция на странице «Сервисы для авто»
 NAV_LIFE = [('Финансовый защитник', 'fin'), ('МультиЗащита', 'multi'), ('Личный эксперт для самозанятых', 'expert'), ('Юридическая помощь', 'legal')]
 
 
@@ -86,7 +88,7 @@ def header(active='services'):
             '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Информация <span class="caret">▼</span></a>%s</li>'
             '<li><a class="%s" href="%s">О нас</a></li>'
             '</ul></div></nav></header>'
-            % (L('services'), search, PHONE_TEL, PHONE, btn('Оставить заявку', '#', 'primary', M('buy')), mobile_btns, mnav,
+            % (L('home'), search, PHONE_TEL, PHONE, btn('Оставить заявку', '#', 'primary', M('buy')), mobile_btns, mnav,
                cls('services'), L('services'), mega, cls('promo'), L('promo'), drop,
                cls('partners'), L('sales'), droplist(NAV_PARTNERS), cls('clients'), L('howto'), droplist(NAV_CLIENTS),
                cls('info'), L('contacts'), droplist([x for x in NAV_INFO if x[1] != 'about']), cls('about'), L('about')))
@@ -110,7 +112,7 @@ def footer():
             '<a href="%s">Политика обработки персональных данных</a>'
             '<a href="%s">Согласие на обработку персональных данных</a>'
             '<a href="%s">Библиотека секций (для команды)</a></div></div></footer>'
-            % (L('services'), PHONE_TEL, PHONE, btn('Оставить заявку', '#', 'secondary', M('buy')),
+            % (L('home'), PHONE_TEL, PHONE, btn('Оставить заявку', '#', 'secondary', M('buy')),
                col('Наши сервисы', [('Все сервисы', L('services')), ('Сервисы для недвижимости', L('realty')),
                                     ('Сервисы для авто', L('auto')), ('Сервисы для жизни', L('life')), ('Акции', L('promo'))]),
                col('Клиентам', links(NAV_CLIENTS)),
@@ -121,7 +123,7 @@ def footer():
 
 HOME = ('Главная', None)
 def C(*items):
-    base = [('Главная', L('services'))]
+    base = [('Главная', L('home'))]
     return crumbs(base + list(items))
 
 

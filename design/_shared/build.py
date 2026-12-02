@@ -18,6 +18,7 @@ from typo import nbsp  # noqa: E402
 SVC = lambda *more: C(('Наши сервисы', L('services')), ('Сервисы для недвижимости', L('realty')), *more)
 GRP = lambda key, group, title: C(('Наши сервисы', L('services')), (group, L(key)), (title, None))
 PAGES = [
+    ('home', 'p_main', 'Главная', '', lambda: ''),
     ('our-services', 'p_services', 'Все сервисы', 'services', lambda: C(('Наши сервисы', None))),
     ('real-estate', 'p_realty', 'Сервисы для недвижимости', 'services', lambda: C(('Наши сервисы', L('services')), ('Сервисы для недвижимости', None))),
     ('home-service', 'p_home', 'Домовой сервис', 'services', lambda: SVC(('Домовой сервис', None))),
@@ -88,8 +89,8 @@ def build():
             f.write(html)
     with open(os.path.join(DESIGN, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
-                '<meta http-equiv="refresh" content="0; url=our-services/index.html"><title>МСГ — дизайн</title></head>'
-                '<body><a href="our-services/index.html">Открыть дизайн</a></body></html>\n')
+                '<meta http-equiv="refresh" content="0; url=home/index.html"><title>МСГ — дизайн</title></head>'
+                '<body><a href="home/index.html">Открыть дизайн</a></body></html>\n')
     print('ok:', ', '.join(p[0] for p in PAGES))
 
 

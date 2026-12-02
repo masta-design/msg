@@ -7,7 +7,7 @@ PHONE_TEL = '+78047000224'
 
 
 # внутреннее имя страницы → папка в design/
-FOLDERS = {'services': 'our-services', 'realty': 'real-estate', 'home-service': 'home-service', 'checkup': 'checkup',
+FOLDERS = {'home': 'home', 'services': 'our-services', 'realty': 'real-estate', 'home-service': 'home-service', 'checkup': 'checkup',
            'acceptance': 'acceptance', 'appraisal': 'appraisal', 'blocks': 'library', 'consent': 'consent',
            'privacy': 'privacy', 'stub': 'stub',
            # сервисы для авто и для жизни
@@ -21,6 +21,8 @@ FOLDERS = {'services': 'our-services', 'realty': 'real-estate', 'home-service': 
 
 def L(name, anchor=''):
     """Ссылка на страницу дизайна: каждая страница лежит в своей папке design/<папка>/index.html."""
+    if '#' in name:  # 'auto#tirefit' — страница и якорь одной строкой
+        name, anchor = name.split('#')
     return '../%s/index.html' % FOLDERS[name] + (('#' + anchor) if anchor else '')
 
 
@@ -116,6 +118,44 @@ def hero(variant='A', h1='', lead=None, bullets=None, buttons=None, img=None, pr
         return ('<section class="hero hero-bleed"><div class="hero-b">%s<div class="wrap"><div class="hero-card">%s</div></div></div></section>'
                 % (hero_media(img, None, video), body))
     return '<section class="hero hero-c"><div class="wrap">%s</div></section>' % body
+
+
+# ------------------------------------------------------------------ Первый экран с двумя входами
+def hero_entry(h1, lead, buttons, img, help_title, help_text):
+    """Главная: большая карточка «выбрать сервис» и меньшая «уже есть сертификат» с телефоном."""
+    main = ('<div class="he-main"><div class="hero-body"><h1>%s</h1><p class="lead">%s</p><div class="btns">%s</div></div>%s</div>'
+            % (h1, lead, ''.join(buttons), ph(img, None)))
+    side = ('<aside class="he-help"><h2 class="h3">%s</h2><a class="phone-big" href="tel:%s">%s</a>'
+            '<span class="caption">Круглосуточно, бесплатно по России</span><p class="muted">%s</p>%s</aside>'
+            % (help_title, PHONE_TEL, PHONE, help_text, btn('Оставить заявку', '#', 'secondary', M('cert'))))
+    return '<section class="hero"><div class="wrap he">%s%s</div></section>' % (main, side)
+
+
+# ------------------------------------------------------------------ Выбор по ситуации
+def situation_tabs(groups, h=None, id=None, alt=False):
+    """Вкладки с ситуациями клиента; карточка целиком ведёт на подходящий сервис.
+    groups = [(вкладка, [(значок, ситуация, сервис, ссылка), ...]), ...]."""
+    tabs, panels = '', ''
+    for i, (name, items) in enumerate(groups):
+        tabs += ('<button type="button" class="chip%s" role="tab" aria-selected="%s" data-tab="%d">%s</button>'
+                 % (' is-active' if i == 0 else '', 'true' if i == 0 else 'false', i, name))
+        cards = ''.join('<a class="card st-card" href="%s"><span class="ico">%s</span><span class="st-body"><b>%s</b>'
+                        '<span class="caption">%s</span></span></a>' % (href, ico, t, svc) for ico, t, svc, href in items)
+        panels += '<div role="tabpanel" data-panel="%d"%s><div class="grid g3">%s</div></div>' % (i, '' if i == 0 else ' hidden', cards)
+    return sec('<div data-tabs><div class="tab-chips" role="tablist">%s</div>%s</div>' % (tabs, panels), id=id, alt=alt, h=h)
+
+
+# ------------------------------------------------------------------ Направления
+def directions(items, h=None, id=None, alt=False):
+    """Крупные карточки направлений со списком сервисов.
+    items = [dict(img, title, text, href, links=[(название, ссылка), ...])]."""
+    cards = ''
+    for d in items:
+        cards += ('<article class="card dir">%s<div class="dir-body"><h3><a href="%s">%s<span class="arrow" aria-hidden="true"> →</span></a></h3>'
+                  '<p class="muted">%s</p><ul class="plain">%s</ul></div></article>'
+                  % (ph(d['img'], '3x2'), d['href'], d['title'], d['text'],
+                     ''.join('<li><a href="%s">%s</a></li>' % (u, t) for t, u in d['links'])))
+    return sec('<div class="grid g3">%s</div>' % cards, id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Подменю
@@ -619,6 +659,14 @@ def partner_block(title, lead, points, id=None, alt=False, kicker='Для биз
              % (kicker, title, lead, btn('Стать партнёром', '#', 'primary', M('partner')),
                 btn('Подробнее', L('sales'), 'secondary'), pts))
     return sec(inner, id=id, alt=alt)
+
+
+# ------------------------------------------------------------------ Два входа для партнёров
+def partner_entries(items, h=None, id=None, alt=False):
+    """Два равных входа: продавать сервисы и выполнять услуги. items = [(значок, заголовок, текст, [пункты], кнопка), ...]."""
+    cards = ''.join('<article class="card pe"><span class="ico">%s</span><h3>%s</h3><p class="muted">%s</p>%s<div class="pe-foot">%s</div></article>'
+                    % (i, t, d, check_list(p), b) for i, t, d, p, b in items)
+    return sec('<div class="grid g2">%s</div>' % cards, id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Промо-слайдер

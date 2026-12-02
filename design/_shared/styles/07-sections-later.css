@@ -85,5 +85,38 @@
 .only-partner{display:none}
 .mode-partner .only-partner{display:block}
 
+/* ---------- Главная: первый экран с двумя входами ---------- */
+.he{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:24px}
+.he-main{display:grid;grid-template-columns:1.7fr 1fr;background:var(--bg-alt);border-radius:var(--r-card);overflow:hidden;min-height:480px}
+.he-main .hero-body{padding:48px;justify-content:center}
+.he-main > .ph{border-radius:0;border-width:0 0 0 1.5px}
+.he-help{display:flex;flex-direction:column;gap:12px;align-items:flex-start;justify-content:center;padding:32px;border:1px solid var(--line);border-radius:var(--r-card)}
+.he-help .caption{margin-top:-8px}
+.he-help .btn{margin-top:8px}
+@media (max-width:1200px){.he-main{grid-template-columns:1fr}.he-main > .ph{min-height:200px;border-width:1.5px 0 0 0}}
+@media (max-width:900px){.he{grid-template-columns:1fr}.he-main{min-height:0}.he-main .hero-body{padding:32px 24px}.he-help{padding:24px}}
+
+/* ---------- Выбор по ситуации ---------- */
+.st-card{display:flex;gap:16px;align-items:flex-start;color:var(--text-primary);transition:border-color .15s}
+.st-card:hover{border-color:var(--border-strong);color:var(--text-primary);text-decoration:none}
+.st-card:hover b{color:var(--text-link)}
+.st-card .ico{width:32px;flex-shrink:0;text-align:center}
+.st-body{display:flex;flex-direction:column;gap:6px;min-width:0}
+.st-body b{font-size:var(--fs-l);line-height:28px;font-weight:var(--fw-bold)}
+
+/* ---------- Направления ---------- */
+.dir{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.dir > .ph{border-radius:0;border-width:0 0 1.5px 0}
+.dir-body{padding:24px;display:flex;flex-direction:column;gap:12px}
+.dir h3 a{color:var(--text-primary)}
+.dir h3 a:hover{color:var(--text-link);text-decoration:none}
+.dir .arrow{color:var(--text-link)}
+.dir li{padding:6px 0}
+
+/* ---------- Два входа для партнёров ---------- */
+.pe{display:flex;flex-direction:column;gap:16px;padding:40px}
+.pe-foot{margin-top:auto;padding-top:8px}
+@media (max-width:768px){.pe{padding:24px}}
+
 /* ---------- Аккордеон на узком экране: место для длинных слов ---------- */
 @media (max-width:520px){.acc summary{gap:8px}.acc summary > span{min-width:0}.acc summary .sum{white-space:normal;text-align:right}}
