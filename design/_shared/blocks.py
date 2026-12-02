@@ -562,7 +562,7 @@ def form_fields(service=None, modal=False, kind=None):
             '<div class="success"><span class="ok">✓</span><h3>Заявка принята</h3><p class="muted">Свяжемся с вами в течение 30 минут в рабочее время.</p>'
             '<button class="btn btn-secondary" type="button" %s>%s</button></div>'
             % (partner[0], partner[1], cert, _agree(),
-               ('<p class="form-hint">Срочная помощь по сертификату — <a href="tel:%s">%s</a>, круглосуточно</p>' % (PHONE_TEL, PHONE)) if modal else '',
+               ('<p class="form-hint">Срочная помощь по сертификату: <a href="tel:%s">%s</a>, круглосуточно</p>' % (PHONE_TEL, PHONE)) if modal else '',
                'data-close' if modal else 'data-reset', 'Закрыть' if modal else 'Отправить ещё одну'))
 
 
