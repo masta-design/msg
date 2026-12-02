@@ -5,7 +5,8 @@ from blocks import (L, M, ph, head, sec, btn, check_list, hero, subnav, services
                     stats, cases, geography, gallery, video, reviews, faq, documents,
                     lead_form, cta, cert_block, partner_block, about_company, partners_slider, rich_media, intro_cards, steps_image, file_list, promo, rich_text, note_block, ann, modal_html,
                     geo_tabs, contact_cards, offices, requisites, offer_cards, news_cards,
-                    hero_entry, situation_tabs, directions, partner_entries, PHONE, PHONE_TEL)
+                    hero_entry, situation_tabs, directions, partner_entries, PHONE, PHONE_TEL,
+                    connect, why_block, calc, yes_no, detail_cards, strip, flow)
 
 # =================================================================== Глобальные элементы
 # Навигация по аудиториям: один источник для шапки и футера.
@@ -28,13 +29,13 @@ def header(active='services'):
     realty = [('Домовой сервис', L('home-service')), ('Чекап недвижимости', L('checkup')),
               ('Приёмка от застройщика', L('acceptance')), ('Оценка недвижимости', L('appraisal'))]
     links = lambda items: [(t, L(k)) for t, k in items]
-    col = lambda title, href, links: (
-        '<div class="mega-col"><h4><a href="%s">%s</a></h4><ul class="plain">%s</ul></div>'
-        % (href, title, ''.join('<li><a href="%s">%s</a></li>' % (l[1], l[0]) for l in links)))
+    col = lambda title, href, sub, links: (
+        '<div class="mega-col"><h4><a href="%s">%s</a></h4><p class="caption">%s</p><ul class="plain">%s</ul></div>'
+        % (href, title, sub, ''.join('<li><a href="%s">%s</a></li>' % (l[1], l[0]) for l in links)))
     mega = ('<div class="mega"><div class="mega-grid">%s%s%s</div></div>'
-            % (col('Сервисы для недвижимости', L('realty'), realty),
-               col('Сервисы для авто', L('auto'), links(NAV_AUTO)),
-               col('Сервисы для жизни', L('life'), links(NAV_LIFE))))
+            % (col('Сервисы для недвижимости', L('realty'), 'Ремонт, проверка и оценка жилья', realty),
+               col('Сервисы для авто', L('auto'), 'Помощь на дороге, скидки, шины', links(NAV_AUTO)),
+               col('Сервисы для жизни', L('life'), 'Юрист, налоги, защита от мошенников', links(NAV_LIFE))))
     droplist = lambda items: '<div class="drop">%s</div>' % ''.join('<a href="%s">%s</a>' % (L(k), t) for t, k in items)
     drop = droplist(NAV_PROMO)
     search = ('<div class="search"><span class="search-ico">🔍</span>'
@@ -128,49 +129,56 @@ def C(*items):
 
 
 # =================================================================== Общие данные
+# Цены «Рули с выгодой», «Гарантии на шины», «Шиномонтажа», «МультиЗащиты», «Личного эксперта» и «Юридической помощи» — демо.
 def get_cards():
   return {
     'home-service': dict(title='Домовой сервис', cat='Сервисы для недвижимости', catkey='realty',
                          desc='Сантехник, электрик, слесарь, уборка и юрист по одному сертификату.',
-                         price='от 5 000 ₽ <small>/ год</small>',
+                         price='от 5 000 ₽ <small>/ год</small>', term='На 1 год',
                          img='мастер-сантехник в квартире клиента, 3:2', href=L('home-service')),
     'checkup': dict(title='Чекап недвижимости', cat='Сервисы для недвижимости', catkey='realty',
                     desc='Эксперт проверит жильё перед покупкой или арендой.',
-                    price='15 000 ₽',
+                    price='15 000 ₽', term='Разовая услуга',
                     img='эксперт осматривает электрощиток, 3:2', href=L('checkup')),
     'acceptance': dict(title='Приёмка от застройщика', cat='Сервисы для недвижимости', catkey='realty',
                        desc='Специалист проверит квартиру до подписания акта приёма-передачи.',
-                       price='12 900 ₽',
+                       price='12 900 ₽', term='Разовая услуга',
                        img='специалист с лазерным нивелиром в новостройке, 3:2', href=L('acceptance')),
     'appraisal': dict(title='Оценка недвижимости', cat='Сервисы для недвижимости', catkey='realty',
                       desc='Отчёт о рыночной стоимости для банка по ФЗ-135.',
-                      price='5 000 ₽',
+                      price='5 000 ₽', term='Разовая услуга',
                       img='оценщик фотографирует квартиру, 3:2', href=L('appraisal')),
     'tech': dict(title='Техпомощь на дороге', cat='Сервисы для авто', catkey='auto',
                  desc='Эвакуатор, запуск двигателя, замена колеса и юрист.',
-                 price='5 000 ₽ <small>/ год</small>',
+                 price='5 000 ₽ <small>/ год</small>', term='На 1 год',
                  img='эвакуатор на трассе, 3:2', href=L('roadside')),
     'drive': dict(title='Рули с выгодой', cat='Сервисы для авто', catkey='auto',
                   desc='Скидки в автосервисах, помощь на дороге и страхование.',
+                  price='9 900 ₽ <small>/ год</small>', term='На 1 год',
                   img='автомобиль на подъёмнике в автосервисе, 3:2', href=L('drive')),
     'tires': dict(title='Гарантия на шины и диски', cat='Сервисы для авто', catkey='auto',
                   desc='Отремонтируем или заменим повреждённые шины и диски.',
+                  price='4 900 ₽ <small>/ год</small>', term='На 1 год',
                   img='мастер меняет колесо, 3:2', href=L('tires')),
     'tirefit': dict(title='Шиномонтаж', cat='Сервисы для авто', catkey='auto',
-                    desc='Снимем, установим и отбалансируем колёса клиентам с КАСКО.',
+                    desc='Снимем, установим и отбалансируем колёса.',
+                    price='2 900 ₽ <small>/ год</small>', term='На 1 год, для клиентов с КАСКО',
                     img='балансировка колеса, 3:2', href=L('auto', 'tirefit')),
     'fin': dict(title='Финансовый защитник', cat='Сервисы для жизни', catkey='life',
                 desc='Юридическая защита от мошенников и консультации по финансам.',
-                price='от 5 000 ₽ <small>/ год</small>',
+                price='от 5 000 ₽ <small>/ год</small>', term='На 1 год',
                 img='человек проверяет уведомление в смартфоне, 3:2', href=L('fin')),
     'multi': dict(title='МультиЗащита', cat='Сервисы для жизни', catkey='life',
                   desc='Юрист, налоговый эксперт, помощь с работой и техникой.',
+                  price='6 900 ₽ <small>/ год</small>', term='На 1 год',
                   img='пара обсуждает документы с консультантом по видеосвязи, 3:2', href=L('multi')),
     'expert': dict(title='Личный эксперт для самозанятых', cat='Сервисы для жизни', catkey='life',
                    desc='Консультации по налогам, праву, учёту и развитию своего дела.',
+                   price='7 900 ₽ <small>/ год</small>', term='На 1 год',
                    img='самозанятый мастер за ноутбуком, 3:2', href=L('expert')),
     'legal': dict(title='Юридическая помощь', cat='Сервисы для жизни', catkey='life',
                   desc='Консультации и документы по личным правовым вопросам.',
+                  price='4 900 ₽ <small>/ год</small>', term='На 1 год',
                   img='юрист разбирает договор с клиентом, 3:2', href=L('legal')),
   }
 
@@ -205,11 +213,29 @@ def related(keys, alt=False, group='realty'):
                          h=head('Связанные сервисы', right='<a class="link-more" href="%s">%s →</a>' % (L(page), text)))
 
 
-def stats_std(alt=False):
-    """Общие цифры компании — одинаковые на всех страницах, размещаются внизу после формы заявки."""
-    return stats([('500 000+', 'клиентов с 2023 года'), ('1 500+', 'проверенных исполнителей'),
-                  ('24/7', 'работает колл-центр'), ('9,5+', 'индекс удовлетворённости клиентов (CSI)')], alt=alt)
+# Общие цифры компании, одинаковые на всех страницах
+FIGURES = [('500 000+', 'клиентов с 2023 года'), ('1 500+', 'исполнителей работают по договору с МСГ'),
+           ('24/7', 'работает колл-центр'), ('9,5+', 'индекс удовлетворённости клиентов (CSI)')]
 
+
+def stats_std(alt=False):
+    return stats(FIGURES, alt=alt)
+
+
+def why(items, alt=False, **kw):
+    """«Почему МСГ» на страницах сервисов: преимущества, цифры и ссылка «О компании»."""
+    return why_block(items, FIGURES, alt=alt, **kw)
+
+
+def partner_strip(alt=False):
+    """Вход для партнёров на страницах физлиц."""
+    return strip('Продаёте недвижимость, автомобили или финансовые продукты?', ('Условия для партнёров', L('sales')), icon='🤝', alt=alt)
+
+
+# Чекап, приёмка и оценка работают в одних и тех же городах (решение пользователя 2026-12-03)
+REALTY_CITIES = ['Воронеж', 'Екатеринбург', 'Ижевск', 'Казань', 'Краснодар', 'Москва и область', 'Нижний Новгород', 'Новосибирск',
+                 'Омск', 'Пенза', 'Ростов-на-Дону', 'Рязань', 'Санкт-Петербург', 'Саратов', 'Тверь', 'Тула', 'Тюмень', 'Ульяновск',
+                 'Челябинск', 'Ярославль']
 
 
 def about_std(alt=False):

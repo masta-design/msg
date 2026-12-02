@@ -120,3 +120,137 @@
 
 /* ---------- Аккордеон на узком экране: место для длинных слов ---------- */
 @media (max-width:520px){.acc summary{gap:8px}.acc summary > span{min-width:0}.acc summary .sum{white-space:normal;text-align:right}}
+
+/* ---------- Цена в hero: строка под ценой; строки под первым экраном главной ---------- */
+.hero-under{color:var(--text-secondary);max-width:560px}
+.he-foot{display:flex;justify-content:space-between;gap:12px 48px;margin-top:24px}
+.he-foot p{color:var(--text-secondary);max-width:760px}
+@media (max-width:900px){.he-foot{flex-direction:column}}
+.dir li:has(.caption){display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.dir li .caption{white-space:nowrap}
+
+/* ---------- Как подключить и как пользоваться ---------- */
+.cn{display:flex;flex-direction:column;gap:28px;padding:40px}
+.cn h3 + p{margin-top:4px}
+.cn .step-n,.sec.alt .cn .step-n{background:#fff}
+.cn-foot{margin-top:auto;padding-top:4px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px}
+@media (max-width:768px){.cn{padding:24px}}
+
+/* ---------- Почему МСГ: преимущества и цифры ---------- */
+.why-nums{margin-top:48px;padding-top:40px;border-top:1px solid var(--line)}
+.why-nums .stat b{font-size:36px;line-height:44px}
+@media (max-width:768px){.why-nums{margin-top:32px;padding-top:32px}.why-nums .grid{grid-template-columns:1fr 1fr;gap:24px 16px}.why-nums .stat b{font-size:28px;line-height:36px}}
+
+/* ---------- Расчёт ---------- */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+.calc > *{min-width:0}
+.calc-card{padding:12px 32px 16px}
+.calc-row{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:14px 0;border-bottom:1px solid var(--line)}
+.calc-row:last-child{border-bottom:0}
+.calc-row small{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+.calc-row b{white-space:nowrap}
+.calc-total.last{font-size:var(--fs-l);line-height:28px;font-weight:var(--fw-bold)}
+@media (max-width:1024px){.calc{grid-template-columns:1fr;gap:32px}}
+@media (max-width:768px){.calc-card{padding:8px 20px 12px}.calc-row{gap:16px}}
+
+/* ---------- Входит и не входит ---------- */
+.yn{display:flex;flex-direction:column;gap:20px;padding:32px}
+@media (max-width:768px){.yn{padding:24px}}
+
+/* ---------- Карточки с подробностями ---------- */
+.dc{padding:0}
+.dc summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:14px;padding:24px;border-radius:var(--r-card)}
+.dc summary::-webkit-details-marker{display:none}
+.dc-head{display:flex;gap:12px;align-items:flex-start}
+.dc-head b{display:block;font-size:20px;line-height:28px;font-weight:var(--fw-bold)}
+.dc-head .caption{display:block}
+.dc-list{display:grid;gap:8px;color:var(--text-secondary)}
+.dc-list > span{position:relative;padding-left:16px}
+.dc-list > span::before{content:"\2022";position:absolute;left:0}
+.dc-more{font-weight:var(--fw-bold);color:var(--text-link)}
+.dc-more::after{content:" +"}
+.dc[open] .dc-more::after{content:" \2212"}
+.dc summary:hover .dc-more{color:var(--text-link-hover)}
+.dc-body{padding:0 24px 24px;display:grid;gap:10px;color:var(--text-secondary)}
+.dc-body h5{margin:4px 0 0;font-size:var(--fs-s);color:var(--text-primary);font-weight:var(--fw-bold)}
+.dc-body ul{margin:0;padding-left:20px}
+
+/* ---------- Строка-ссылка ---------- */
+.sec:has(> .wrap > .strip){padding-top:48px;padding-bottom:48px}
+.strip{display:flex;align-items:center;gap:16px;padding:20px 24px;border-radius:var(--r-card);background:var(--bg-alt)}
+.sec.alt .strip{background:#fff}
+.strip .ico{width:32px;flex-shrink:0;text-align:center;font-size:24px}
+.strip p{font-weight:var(--fw-medium)}
+.strip .link-more{margin-left:auto;white-space:nowrap}
+@media (max-width:768px){.strip{flex-wrap:wrap;align-items:flex-start;gap:12px 16px;padding:20px}.strip p{flex:1;min-width:0}.strip .link-more{flex-basis:100%;margin-left:48px}}
+
+/* ---------- Путь в одну строку ---------- */
+.flow{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 16px;font-size:var(--fs-l);line-height:28px;font-weight:var(--fw-medium)}
+.flow li:not(:last-child)::after{content:"\2192";margin-left:16px;color:var(--text-link)}
+@media (max-width:768px){.flow{flex-direction:column}.flow li:not(:last-child)::after{content:"\2193"}}
+
+/* ---------- Группы в детальном описании ---------- */
+.dl-grp{padding:28px 4px 10px;font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-bold);color:var(--text-secondary);border-bottom:1px solid var(--line)}
+.acc > .dl-grp:first-child,.dlist > .dl-grp:first-child{padding-top:16px}
+
+/* ---------- Таблицы: 4 столбца и переключатель на узком экране ---------- */
+.tbl.cols-4 td + td,.tbl.cols-4 th + th{width:19%}
+.tbl th a{color:var(--text-primary)}
+.tbl th a:hover{color:var(--text-link)}
+/* столбец со списком ссылок шире и по левому краю */
+.as-rows .tbl td + td:has(a){width:46%;text-align:left}
+.tbl-tabs{display:none}
+.tbl-tabs .tab-chips{margin-bottom:16px}
+.tbl-tabs .chip{height:auto;min-height:36px;padding:8px 14px;line-height:18px;text-align:left}
+.tt{padding:8px 20px 20px}
+.tt-grp{margin-top:16px;font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-bold);color:var(--text-secondary)}
+.tt-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tt-row b{text-align:right}
+.tt-row .y{color:var(--text-link)}
+.tt-row .n{color:var(--text-secondary)}
+.tt-span{padding:12px 0;border-bottom:1px solid var(--line)}
+.tt-span ul{margin:8px 0 0;padding-left:20px;color:var(--text-secondary)}
+.tt-total{font-weight:var(--fw-bold)}
+.tt-act{margin-top:20px}
+.tt-act .btn{width:100%}
+.tbl-after{margin-top:32px}
+@media (max-width:768px){
+  .tbl-wrap.has-tabs{display:none}
+  .tbl-tabs{display:block}
+  .as-rows thead{display:none}
+  .as-rows .tbl,.as-rows tbody,.as-rows tr,.as-rows td{display:block}
+  .as-rows tr{padding:14px 20px;border-bottom:1px solid var(--line)}
+  .as-rows tr:last-child{border-bottom:0}
+  .as-rows .tbl td,.as-rows .tbl td + td,.as-rows .tbl td + td:has(a){width:auto;padding:2px 0;border:0;text-align:left}
+  .as-rows td:first-child{font-weight:var(--fw-bold)}
+  .as-rows td[data-l]::before{content:attr(data-l) ": ";color:var(--text-secondary)}
+}
+
+/* ---------- Поле «Ваш город» ---------- */
+.geo-find{display:grid;grid-template-columns:400px 1fr;gap:24px 32px;align-items:start;margin-bottom:40px}
+.geo-find:has(.geo-res:empty){grid-template-columns:400px}
+.geo-res{display:grid;gap:12px;min-width:0}
+.geo-hit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:8px 24px;padding:14px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r-card)}
+.geo-hit ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+.geo-hit li::before{content:"\2713";margin-right:8px;color:var(--text-link);font-weight:var(--fw-bold)}
+.geo-hit li.off{color:var(--text-secondary)}
+.geo-hit li.off::before{content:"\2014";color:var(--text-secondary)}
+@media (max-width:1024px){.geo-find,.geo-find:has(.geo-res:empty){grid-template-columns:1fr}}
+@media (max-width:768px){.geo-hit,.geo-hit ul{grid-template-columns:1fr}}
+
+/* ---------- Формы: сервис, дополнительные поля, вопрос ---------- */
+[hidden]{display:none!important}
+.form-svc{padding:12px 16px;border-radius:var(--r-btn);background:var(--accent-soft)}
+.form-svc b{font-weight:var(--fw-bold)}
+.extras{display:flex;flex-wrap:wrap;gap:14px}
+.extras > div{flex:1 1 200px;min-width:0}
+.mode-partner .extras,.mode-partner .form-svc{display:none}
+.field-l{display:block;font-size:var(--fs-s);font-weight:var(--fw-medium);margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg-alt);padding:4px;border-radius:10px}
+.seg label{margin:0;position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:block;padding:10px 8px;border-radius:8px;text-align:center;font:var(--fw-medium) var(--fs-s)/16px var(--font);color:var(--text-secondary)}
+.seg input:checked + span{background:#fff;color:var(--text-primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.seg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.fw-ask,.mode-ask .fw-main,.mode-ask .mtabs{display:none}
+.mode-ask .fw-ask{display:block}

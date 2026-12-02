@@ -26,8 +26,20 @@ def L(name, anchor=''):
     return '../%s/index.html' % FOLDERS[name] + (('#' + anchor) if anchor else '')
 
 
-def M(tab='buy', service=None, tariff=None):
+# какие дополнительные поля нужны в заявке на сервис (см. EXTRA_FIELDS)
+SERVICE_FIELDS = {'Домовой сервис': ['city'], 'Чекап недвижимости': ['city'], 'Приёмка от застройщика': ['city', 'area', 'keys'],
+                  'Оценка недвижимости': ['city', 'bank'], 'Техпомощь на дороге': ['city'], 'Рули с выгодой': ['city'],
+                  'Гарантия на шины и диски': ['city'], 'Шиномонтаж': ['city']}
+
+
+def M(tab='buy', service=None, tariff=None, fields=None):
+    """Кнопка открывает окно заявки. tab: buy, cert, partner или ask (форма вопроса). Заголовок окна берётся из текста кнопки.
+    fields — дополнительные поля; по умолчанию для заявки на сервис берутся из SERVICE_FIELDS."""
     a = ' data-modal data-modal-tab="%s"' % tab
+    if fields is None:
+        fields = SERVICE_FIELDS.get(service, []) if tab == 'buy' else []
+    if fields:
+        a += ' data-modal-fields="%s"' % ' '.join(fields)
     if service:
         a += ' data-modal-service="%s"' % service
     if tariff:
@@ -98,15 +110,16 @@ def hero_media(label, ratio, video=None):
     return '<div class="ph%s hero-video" data-video="%s">%s</div>' % (r, video, inner)
 
 
-def hero(variant='A', h1='', lead=None, bullets=None, buttons=None, img=None, price=None, video=None):
+def hero(variant='A', h1='', lead=None, bullets=None, buttons=None, img=None, price=None, video=None, under=None):
     l = '<p class="lead">%s</p>' % lead if lead else ''
     bl = check_list(bullets) if bullets else ''
     # вариант C — компактный, только заголовок и подзаголовок, без кнопок
     bt = '<div class="btns">%s</div>' % ''.join(buttons) if buttons and variant != 'C' else ''
     if variant == 'D':
-        # вариант D — текст, стоимость и изображение; price = (подпись, значение)
+        # вариант D — текст, стоимость и изображение; price = (подпись, значение), under — строка под ценой
+        u = '<span class="hero-under">%s</span>' % under if under else ''
         pr = ('<div class="hero-price"><span class="caption">%s</span>'
-              '<div class="tariff-price">%s</div></div>' % price) if price else ''
+              '<div class="tariff-price">%s</div>%s</div>' % (price + (u,))) if price else ''
         note = '<p class="caption hero-note">%s</p>' % PRICE_NOTE if price else ''
         body = '<div class="hero-body"><h1>%s</h1>%s%s%s%s%s</div>' % (h1, l, bl, pr, bt, note)
         return '<section class="hero"><div class="wrap hero-a">%s%s</div></section>' % (body, hero_media(img, '4x3', video))
@@ -121,41 +134,48 @@ def hero(variant='A', h1='', lead=None, bullets=None, buttons=None, img=None, pr
 
 
 # ------------------------------------------------------------------ Первый экран с двумя входами
-def hero_entry(h1, lead, buttons, img, help_title, help_text):
-    """Главная: большая карточка «выбрать сервис» и меньшая «уже есть сертификат» с телефоном."""
+def hero_entry(h1, lead, buttons, img, help_title, help_text, foot=None):
+    """Главная: большая карточка «выбрать сервис» и меньшая «уже есть сертификат» с телефоном.
+    foot — 1–2 короткие строки под карточками."""
     main = ('<div class="he-main"><div class="hero-body"><h1>%s</h1><p class="lead">%s</p><div class="btns">%s</div></div>%s</div>'
             % (h1, lead, ''.join(buttons), ph(img, None)))
     side = ('<aside class="he-help"><h2 class="h3">%s</h2><a class="phone-big" href="tel:%s">%s</a>'
             '<span class="caption">Круглосуточно, бесплатно по России</span><p class="muted">%s</p>%s</aside>'
             % (help_title, PHONE_TEL, PHONE, help_text, btn('Оставить заявку', '#', 'secondary', M('cert'))))
-    return '<section class="hero"><div class="wrap he">%s%s</div></section>' % (main, side)
+    f = '<div class="wrap"><div class="he-foot">%s</div></div>' % ''.join('<p>%s</p>' % x for x in foot) if foot else ''
+    return '<section class="hero"><div class="wrap he">%s%s</div>%s</section>' % (main, side, f)
 
 
 # ------------------------------------------------------------------ Выбор по ситуации
-def situation_tabs(groups, h=None, id=None, alt=False):
+def situation_tabs(groups, h=None, id=None, alt=False, cols=3):
     """Вкладки с ситуациями клиента; карточка целиком ведёт на подходящий сервис.
-    groups = [(вкладка, [(значок, ситуация, сервис, ссылка), ...]), ...]."""
+    groups = [(вкладка, [(значок, ситуация, сервис, ссылка), ...]), ...]. Одна группа — карточки без вкладок, cols колонок."""
+    grid = lambda items, n: '<div class="grid g%d">%s</div>' % (n, ''.join(
+        '<a class="card st-card" href="%s"><span class="ico">%s</span><span class="st-body"><b>%s</b>'
+        '<span class="caption">%s</span></span></a>' % (href, ico, t, svc) for ico, t, svc, href in items))
+    if len(groups) == 1:
+        return sec(grid(groups[0][1], cols), id=id, alt=alt, h=h)
     tabs, panels = '', ''
     for i, (name, items) in enumerate(groups):
         tabs += ('<button type="button" class="chip%s" role="tab" aria-selected="%s" data-tab="%d">%s</button>'
                  % (' is-active' if i == 0 else '', 'true' if i == 0 else 'false', i, name))
-        cards = ''.join('<a class="card st-card" href="%s"><span class="ico">%s</span><span class="st-body"><b>%s</b>'
-                        '<span class="caption">%s</span></span></a>' % (href, ico, t, svc) for ico, t, svc, href in items)
-        panels += '<div role="tabpanel" data-panel="%d"%s><div class="grid g3">%s</div></div>' % (i, '' if i == 0 else ' hidden', cards)
+        panels += '<div role="tabpanel" data-panel="%d"%s>%s</div>' % (i, '' if i == 0 else ' hidden', grid(items, cols))
     return sec('<div data-tabs><div class="tab-chips" role="tablist">%s</div>%s</div>' % (tabs, panels), id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Направления
-def directions(items, h=None, id=None, alt=False):
+def directions(items, h=None, id=None, alt=False, note=None):
     """Крупные карточки направлений со списком сервисов.
-    items = [dict(img, title, text, href, links=[(название, ссылка), ...])]."""
+    items = [dict(img, title, text, href, links=[(название, ссылка[, цена]), ...])]."""
     cards = ''
     for d in items:
         cards += ('<article class="card dir">%s<div class="dir-body"><h3><a href="%s">%s<span class="arrow" aria-hidden="true"> →</span></a></h3>'
                   '<p class="muted">%s</p><ul class="plain">%s</ul></div></article>'
                   % (ph(d['img'], '3x2'), d['href'], d['title'], d['text'],
-                     ''.join('<li><a href="%s">%s</a></li>' % (u, t) for t, u in d['links'])))
-    return sec('<div class="grid g3">%s</div>' % cards, id=id, alt=alt, h=h)
+                     ''.join('<li><a href="%s">%s</a>%s</li>' % (x[1], x[0], '<span class="caption">%s</span>' % x[2] if len(x) > 2 else '')
+                             for x in d['links'])))
+    n = '<p class="note-foot">%s</p>' % note if note else ''
+    return sec('<div class="grid g3">%s</div>%s' % (cards, n), id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Подменю
@@ -190,22 +210,26 @@ def svc_card_h(c):
     """Горизонтальная карточка сервиса: слева изображение 3:2, справа информация."""
     img = ph(c['img'], '3x2') if c.get('img') else ''
     price = '<div class="svc-foot"><span class="price">%s</span></div>' % c['price'] if c.get('price') else ''
-    return ('<a class="card svc svc-h" href="%s">%s<div class="svc-body"><h3>%s</h3><p class="muted">%s</p>%s</div></a>'
-            % (c['href'], img, c['title'], c['desc'], price))
+    term = '<span class="caption">%s</span>' % c['term'] if c.get('term') else ''  # «разовая услуга» или «на 1 год»
+    return ('<a class="card svc svc-h" href="%s">%s<div class="svc-body">%s<h3>%s</h3><p class="muted">%s</p>%s</div></a>'
+            % (c['href'], img, term, c['title'], c['desc'], price))
 
 
-def _svc_group(title, lead, items, href='#'):
+def _svc_group(title, lead, items, href='#', more=None):
     cards = ''.join(svc_card_h(c) for c in items)
     # href=None — заголовок без ссылки (когда группа показана на странице самого направления)
     h2 = ('<h2><a href="%s">%s<span class="arrow" aria-hidden="true"> →</span></a></h2>' % (href, title)) if href is not None else ('<h2>%s</h2>' % title if title else '')
     # заголовок и подзаголовок необязательны: без них секция состоит только из карточек
-    head = ('<div class="svc-group-head">%s%s</div>' % (h2 if title else '', '<p class="lead">%s</p>' % lead if lead else '')) if (title or lead) else ''
+    # more = (текст, ссылка) — ссылка справа от заголовка группы
+    m = '<a class="link-more" href="%s">%s →</a>' % (more[1], more[0]) if more else ''
+    head = ('<div class="svc-group-head"><div>%s%s</div>%s</div>'
+            % (h2 if title else '', '<p class="lead">%s</p>' % lead if lead else '', m)) if (title or lead) else ''
     return '<div class="svc-group">%s<div class="svc-stack">%s</div></div>' % (head, cards)
 
 
 def services_groups(groups, id=None, alt=False, note=None):
     """Одна секция с несколькими группами. Группа: заголовок направления и подзаголовок сверху,
-    под ними горизонтальные карточки сервисов в две колонки. groups = [(title, lead, items, href), ...]."""
+    под ними горизонтальные карточки сервисов в две колонки. groups = [(title, lead, items, href[, (текст, ссылка) справа]), ...]."""
     n = '<p class="note-foot center">%s</p>' % note if note else ''
     return sec(''.join(_svc_group(*g) for g in groups) + n, id=id, alt=alt)
 
@@ -252,7 +276,41 @@ PRICE_NOTE = ('* Цены указаны ориентировочно. Стои�
 
 
 # ------------------------------------------------------------------ Таблица сравнения
-def compare_table(cols, rows, total=None, h=None, note=None, id=None, alt=False, buttons=None, first='Услуга'):
+def _table_tabs(cols, rows, totals, buttons):
+    """Таблица на узком экране: переключатель столбцов и строки выбранного столбца."""
+    tabs, panels = '', ''
+    for i, name in enumerate(cols):
+        tabs += ('<button type="button" class="chip%s" role="tab" aria-selected="%s" data-tab="%d">%s</button>'
+                 % (' is-active' if i == 0 else '', 'true' if i == 0 else 'false', i, re.sub('<[^>]+>', '', name)))
+        out, span, left, val = '', [], 0, ''
+        for r in rows:
+            if isinstance(r, str):
+                out += '<p class="tt-grp">%s</p>' % r
+                continue
+            c = r[i + 1]
+            if isinstance(c, dict):  # объединённая ячейка: значение один раз, под ним список услуг
+                span, left, val = [r[0]], c['span'] - 1, c['t'].replace('<br>', ' ')
+            elif c is None and left:
+                span.append(r[0])
+                left -= 1
+            else:
+                v = '<b class="y">✓</b>' if c is True else '<span class="n">—</span>' if c is False else '<b>%s</b>' % c
+                out += '<div class="tt-row"><span>%s</span>%s</div>' % (r[0], v)
+            if span and not left:
+                out += '<div class="tt-span"><b>%s</b><ul>%s</ul></div>' % (val, ''.join('<li>%s</li>' % x for x in span))
+                span = []
+        for t in totals:
+            out += '<div class="tt-row tt-total"><span>%s</span><b>%s</b></div>' % (t[0], t[i + 1])
+        out += '<div class="tt-act">%s</div>' % buttons[i] if buttons else ''
+        panels += '<div class="card tt" role="tabpanel" data-panel="%d"%s>%s</div>' % (i, '' if i == 0 else ' hidden', out)
+    return '<div class="tbl-tabs" data-tabs><div class="tab-chips" role="tablist">%s</div>%s</div>' % (tabs, panels)
+
+
+def compare_table(cols, rows, total=None, h=None, note=None, id=None, alt=False, buttons=None, first='Услуга', mobile=False, after=''):
+    """total — строка итога или список строк. mobile=True — до 768px вместо таблицы переключатель столбцов,
+    mobile='rows' — каждая строка становится блоком «столбец: значение».
+    after — готовый HTML под сноской (например, карточки «Как выбрать тариф»)."""
+    totals = [] if not total else total if isinstance(total, list) else [total]
     th = '<th>%s</th>' % first + ''.join('<th>%s</th>' % c for c in cols)
     body = ''
     for r in rows:
@@ -270,31 +328,41 @@ def compare_table(cols, rows, total=None, h=None, note=None, id=None, alt=False,
             elif c is False:
                 cells += '<td class="n">—</td>'
             else:
-                cells += '<td>%s</td>' % c
+                cells += '<td data-l="%s">%s</td>' % (re.sub('<[^>]+>', '', cols[len(re.findall('<td', cells)) - 1]), c) if mobile == 'rows' else '<td>%s</td>' % c
         body += '<tr>%s</tr>' % cells
-    if total:
-        body += '<tr class="total"><td>%s</td>%s</tr>' % (total[0], ''.join('<td>%s</td>' % x for x in total[1:]))
+    for t in totals:
+        body += '<tr class="total"><td>%s</td>%s</tr>' % (t[0], ''.join('<td>%s</td>' % x for x in t[1:]))
     if buttons:
         body += '<tr class="act"><td></td>%s</tr>' % ''.join('<td>%s</td>' % x for x in buttons)
     n = '<p class="note-foot">%s</p>' % note if note else ''
-    inner = '<div class="tbl-wrap"><table class="tbl"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>%s' % (th, body, n)
+    inner = ('<div class="tbl-wrap%s"><table class="tbl cols-%d"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>%s%s%s'
+             % (' has-tabs' if mobile is True else ' as-rows' if mobile else '', len(cols), th, body,
+                _table_tabs(cols, rows, totals, buttons) if mobile is True else '', n, after))
     return sec(inner, id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Детальное описание
 def details_list(items, h=None, single=True, note=None, id=None, alt=False, variant='A'):
+    """items = [(значок, название, резюме, html), ...]; строка вместо кортежа — заголовок группы."""
     if variant == 'B':
         rows = ''
-        for icon, title, summ, body in items:
+        for it in items:
+            if isinstance(it, str):
+                rows += '<p class="dl-grp">%s</p>' % it
+                continue
+            icon, title, summ, body = it
             rows += ('<div class="dl-row"><div class="dl-head">%s<h4>%s</h4>%s</div><div class="dl-body">%s</div></div>'
                      % (('<span class="ico">%s</span>' % icon) if icon else '', title,
                         '<span class="sum">%s</span>' % summ if summ else '', body))
         n = '<p class="note-foot">%s</p>' % note if note else ''
         return sec('<div class="dlist">%s</div>%s' % (rows, n), id=id, alt=alt, h=h)
     out = ''
-    for i, it in enumerate(items):
+    for it in items:
+        if isinstance(it, str):
+            out += '<p class="dl-grp">%s</p>' % it
+            continue
         icon, title, summ, body = it
-        o = ' open' if i == 0 else ''
+        o = '' if '<details' in out else ' open'
         out += ('<details%s><summary>%s<span>%s</span>%s</summary><div class="acc-body">%s</div></details>'
                 % (o, ('<span class="ico" style="font-size:22px">%s</span>' % icon) if icon else '', title,
                    '<span class="sum">%s</span>' % summ if summ else '', body))
@@ -363,6 +431,58 @@ def advantages(items, h=None, id=None, alt=False):
     return sec('<div class="grid g%d">%s</div>' % (min(len(items), 4), cards), id=id, alt=alt, h=h)
 
 
+# ------------------------------------------------------------------ Почему МСГ
+def why_block(items, figures, title='Почему МСГ', lead=None, id='why', alt=False):
+    """Преимущества, цифры компании и ссылка «О компании» в одной секции. items — как в advantages, figures — как в stats."""
+    cards = ''.join('<div class="adv"><span class="ico">%s</span><h4>%s</h4><p>%s</p></div>' % i for i in items)
+    nums = ''.join('<div class="stat"><b>%s</b><span>%s</span></div>' % i for i in figures)
+    return sec('<div class="grid g%d">%s</div><div class="why-nums"><div class="grid g%d">%s</div></div>' % (min(len(items), 4), cards, len(figures), nums),
+               id=id, alt=alt, h=head(title, lead, right='<a class="link-more" href="%s">О компании →</a>' % L('about')))
+
+
+# ------------------------------------------------------------------ Расчёт
+def calc(title, paras, rows, total, note=None, button=None, id=None, alt=False):
+    """Расчёт по строкам: слева заголовок и пояснение, справа карточка со строками и итогом.
+    rows = [(название, пояснение или None, значение)], total = [(название, значение), ...], последняя строка крупнее."""
+    r = ''.join('<div class="calc-row"><span>%s%s</span><b>%s</b></div>' % (n, '<small>%s</small>' % d if d else '', v) for n, d, v in rows)
+    t = ''.join('<div class="calc-row calc-total%s"><span>%s</span><b>%s</b></div>' % (' last' if i == len(total) - 1 else '', n, v)
+                for i, (n, v) in enumerate(total))
+    nt = '<p class="note-foot">%s</p>' % note if note else ''
+    return sec('<div class="calc"><div class="it-body"><h2>%s</h2>%s%s</div><div><div class="card calc-card">%s%s</div>%s</div></div>'
+               % (title, ''.join('<p>%s</p>' % p for p in paras), button or '', r, t, nt), id=id, alt=alt)
+
+
+# ------------------------------------------------------------------ Входит и не входит
+def yes_no(yes, no, titles=('Входит', 'Не входит'), h=None, note=None, id=None, alt=False):
+    """Две карточки рядом: входит и не входит, подходит и не подходит."""
+    n = '<p class="note-foot">%s</p>' % note if note else ''
+    return sec('<div class="grid g2"><div class="card yn"><h3>%s</h3>%s</div><div class="card yn"><h3>%s</h3>%s</div></div>%s'
+               % (titles[0], check_list(yes), titles[1], check_list(no, 'check dash'), n), id=id, alt=alt, h=h)
+
+
+# ------------------------------------------------------------------ Карточки с подробностями
+def detail_cards(items, h=None, note=None, id=None, alt=False, cols=3):
+    """Карточка с проблемами раскрывается в описание услуги. items = [(значок, заголовок, лимит, [пункты], html подробностей)]."""
+    cards = ''.join('<details class="card dc"><summary><span class="dc-head"><span class="ico">%s</span><span><b>%s</b><span class="caption">%s</span></span></span>'
+                    '<span class="dc-list">%s</span><span class="dc-more">Подробнее</span></summary><div class="dc-body">%s</div></details>'
+                    % (i, t, lim, ''.join('<span>%s</span>' % x for x in pts), body) for i, t, lim, pts, body in items)
+    n = '<p class="note-foot">%s</p>' % note if note else ''
+    return sec('<div class="grid g%d">%s</div>%s' % (cols, cards, n), id=id, alt=alt, h=h)
+
+
+# ------------------------------------------------------------------ Строка-ссылка
+def strip(text, link, icon=None, id=None, alt=False):
+    """Узкая строка с одной ссылкой, например вход для партнёров на страницах физлиц. link = (текст, ссылка)."""
+    i = '<span class="ico">%s</span>' % icon if icon else ''
+    return sec('<div class="strip">%s<p>%s</p><a class="link-more" href="%s">%s →</a></div>' % (i, text, link[1], link[0]), id=id, alt=alt)
+
+
+# ------------------------------------------------------------------ Путь в одну строку
+def flow(items, h=None, id=None, alt=False):
+    """Короткий процесс одной строкой со стрелками: только названия этапов."""
+    return sec('<ol class="flow">%s</ol>' % ''.join('<li>%s</li>' % x for x in items), id=id, alt=alt, h=h)
+
+
 # ------------------------------------------------------------------ Цифры
 def stats(items, h=None, id=None, alt=True, note=None):
     out = ''.join('<div class="stat"><b>%s</b><span>%s</span></div>' % i for i in items)
@@ -390,20 +510,24 @@ def cases(items, h=None, id=None, alt=False):
     return sec(inner, id=id, alt=alt, h=h)
 
 # ------------------------------------------------------------------ География
-def geography(cities, title, lead, note=None, id=None, alt=False):
+def geography(cities, title, lead, note=None, id=None, alt=False, button=None):
     """Список городов на всю ширину; больше 40 городов — кнопка «Показать все»."""
     many = len(cities) > 40
     lis = ''.join('<li>%s</li>' % c for c in cities)
     more = ('<button class="btn btn-secondary btn-sm" data-more style="margin-top:24px">Показать все города (%d)</button>' % len(cities)
             if many else '')
     n = '<p class="note-foot">%s</p>' % note if note else ''
-    return sec('<div class="geo-wrap"><ul class="plain cities cities-lg%s">%s</ul>%s%s</div>' % (' more' if many else '', lis, more, n),
+    b = '<div class="btns" style="margin-top:24px">%s</div>' % button if button else ''
+    return sec('<div class="geo-wrap"><ul class="plain cities cities-lg%s">%s</ul>%s%s%s</div>' % (' more' if many else '', lis, more, n, b),
                id=id, alt=alt, h=head(title, lead))
 
 
 # ------------------------------------------------------------------ География по услугам
-def geo_tabs(groups, title, lead=None, note=None, id=None, alt=False):
-    """Несколько списков городов в одной секции: вкладки-чипы с числом городов. groups = [(название, [города]), ...]."""
+def geo_tabs(groups, title, lead=None, note=None, id=None, alt=False, search=False):
+    """Несколько списков городов в одной секции: вкладки-чипы с числом городов. groups = [(название, [города]), ...].
+    search=True — поле «Ваш город»: показывает, какие из услуг там есть (данные берутся из этих же списков)."""
+    find = ('<div class="geo-find"><div class="field"><label for="geo-city">Ваш город</label><input id="geo-city" type="search" autocomplete="off" '
+            'placeholder="Начните вводить название" data-geo-find></div><div class="geo-res" aria-live="polite"></div></div>') if search else ''
     tabs, panels = '', ''
     for i, (name, cities) in enumerate(groups):
         tabs += ('<button type="button" class="chip%s" role="tab" aria-selected="%s" data-tab="%d">%s <span class="count">%d</span></button>'
@@ -414,7 +538,7 @@ def geo_tabs(groups, title, lead=None, note=None, id=None, alt=False):
         panels += ('<div class="geo-wrap" role="tabpanel" data-panel="%d"%s><ul class="plain cities cities-lg%s">%s</ul>%s</div>'
                    % (i, '' if i == 0 else ' hidden', ' more' if many else '', ''.join('<li>%s</li>' % c for c in cities), more))
     n = '<p class="note-foot">%s</p>' % note if note else ''
-    return sec('<div data-tabs><div class="tab-chips" role="tablist">%s</div>%s</div>%s' % (tabs, panels, n), id=id, alt=alt, h=head(title, lead))
+    return sec('%s<div data-tabs><div class="tab-chips" role="tablist">%s</div>%s</div>%s' % (find, tabs, panels, n), id=id, alt=alt, h=head(title, lead))
 
 
 # ------------------------------------------------------------------ Контакты
@@ -508,7 +632,7 @@ def faq(items, h=None, id=None, alt=False, service=None, ask=True):
     if not ask:
         return sec('<div class="acc" data-single>%s</div>' % out, id=id, alt=alt, h=h)
     ask = ('<aside class="ask"><span class="ico">💬</span><h4>Не нашли ответ?</h4><p class="muted">Задайте вопрос, и специалист ответит '
-           'по телефону или в мессенджере.</p>%s</aside>' % btn('Задать вопрос', '#', 'primary', M('buy', service)))
+           'по телефону, в мессенджере или на почту.</p>%s</aside>' % btn('Задать вопрос', '#', 'primary', M('ask', service)))
     return sec('<div class="faq-grid"><div class="acc" data-single>%s</div>%s</div>' % (out, ask), id=id, alt=alt, h=h)
 
 
@@ -557,7 +681,37 @@ _PHONE_F = lambda: field('Телефон', 'phone', True, 'tel', '+7 ___ ___-__-
 _MAIL_F = lambda req=False: field('E-mail', 'email', req, 'email', 'name@mail.ru')
 _ROW = lambda a, b: '<div class="row2">%s%s</div>' % (a, b)
 
-# Виды форм: обычная заявка, партнёр по продажам, исполнитель услуг, заявление на возврат.
+# Дополнительные поля заявки: показываются у тех сервисов, где от них зависит ответ (SERVICE_FIELDS).
+EXTRA_FIELDS = {'city': field('Город', 'city', True, hint='Например, Казань'), 'area': field('Площадь, м²', 'area', kind='number', hint='Например, 54'),
+                'keys': field('Дата передачи ключей', 'keys', kind='date'), 'bank': field('Банк', 'bank', hint='Куда нужен отчёт')}
+
+
+def extras(names=None):
+    """names=None — все поля скрыты, нужные показывает окно заявки; иначе только перечисленные."""
+    hide = ' hidden' if names is None else ''
+    return '<div class="extras"%s>%s</div>' % (hide, ''.join(
+        '<div data-extra="%s"%s>%s</div>' % (k, hide, EXTRA_FIELDS[k]) for k in (EXTRA_FIELDS if names is None else names)))
+
+
+def svc_line(service=None):
+    """Строка «Сервис: …» в форме. Без сервиса скрыта, её заполняет окно заявки."""
+    return '<p class="form-svc"%s>Сервис: <b>%s</b></p>' % ('' if service else ' hidden', service or '')
+
+
+def ask_fields(extra=''):
+    """Форма вопроса: вопрос, имя и способ ответа; контактное поле зависит от способа."""
+    seg = ''.join('<label><input type="radio" name="reply" value="%s"%s><span>%s</span></label>' % (v, ' checked' if v == 'call' else '', t)
+                  for v, t in (('call', 'Звонок'), ('chat', 'Мессенджер'), ('mail', 'E-mail')))
+    return (field('Ваш вопрос', 'question', True, 'area', 'Опишите ситуацию или спросите об условиях') + extra + field('Имя', 'name', True)
+            + '<div class="field"><span class="field-l">Как ответить</span><div class="seg" role="radiogroup" aria-label="Как ответить">%s</div></div>' % seg
+            + '<div data-reply="call">%s</div>' % _PHONE_F()
+            + '<div data-reply="chat" hidden>%s</div>' % _ROW(
+                '<div class="field"><label>Мессенджер</label><select name="messenger"><option>Telegram</option><option>MAX</option></select></div>',
+                field('Телефон в мессенджере', 'chat', True, 'tel', '+7 ___ ___-__-__'))
+            + '<div data-reply="mail" hidden>%s</div>' % _MAIL_F(True))
+
+
+# Виды форм: обычная заявка, партнёр по продажам, исполнитель услуг, заявление на возврат, вопрос.
 # Поля партнёра, исполнителя и возврата — по ответам клиента от 02.12.2026.
 FORM_KINDS = {
     'sales': (lambda: (_ROW(field('Юридическое наименование', 'company', True), field('ИНН', 'inn', True))
@@ -571,7 +725,9 @@ FORM_KINDS = {
     'refund': (lambda: (field('ФИО', 'name', True) + _ROW(_PHONE_F(), field('Номер сертификата', 'cert', True, hint='Например, ДС-000123'))
                         + field('Причина расторжения', 'reason', True, 'area', 'Опишите причину в свободной форме')),
                'Отправить заявление', 'Оператор свяжется с вами, проверит данные и расскажет о следующих шагах.'),
+    'ask': (ask_fields, 'Отправить вопрос', 'Ответим выбранным способом в течение 30 минут в рабочее время.'),
 }
+OK_TITLES = {'refund': 'Заявление принято', 'ask': 'Вопрос отправлен'}
 
 
 def _agree():
@@ -581,27 +737,30 @@ def _agree():
             % (doc('согласие на обработку персональных данных', 'consent'), doc('Политикой обработки персональных данных', 'privacy')))
 
 
-def form_fields(service=None, modal=False, kind=None):
+def form_fields(service=None, modal=False, kind=None, fields=None):
+    need = SERVICE_FIELDS.get(service, []) if fields is None else fields
+    ex = extras() if modal else extras(need) if need else ''
     if kind:
         fields, send, ok = FORM_KINDS[kind]
+        body = svc_line(service) + ask_fields(ex) if kind == 'ask' else fields()
         return ('<form class="form" novalidate>%s%s<button class="btn btn-primary btn-block" type="submit">%s</button></form>'
                 '<div class="success"><span class="ok">✓</span><h3>%s</h3><p class="muted">%s</p>'
                 '<button class="btn btn-secondary" type="button" data-reset>Отправить ещё одну</button></div>'
-                % (fields(), _agree(), send, 'Заявление принято' if kind == 'refund' else 'Заявка принята', ok))
+                % (body, _agree(), send, OK_TITLES.get(kind, 'Заявка принята'), ok))
     cert = ('<div class="field only-cert"><label>Номер сертификата</label><input name="cert" placeholder="Например, ДС-000123"></div>'
             if modal else '')
     # поля вкладки «Партнёрство» — те же, что на странице «Стать партнёром по продажам»
     partner = (('<div class="only-partner">%s</div>' % _ROW(field('Юридическое наименование', 'company', True), field('ИНН', 'inn', True)),
                 field('Интересующий продукт', 'product', kind='service', cls='only-partner')) if modal else ('', ''))
-    return ('<form class="form" novalidate>%s'
+    return ('<form class="form" novalidate>%s%s'
             '<div class="row2"><div class="field"><label>Имя <i>*</i></label><input name="name" required autocomplete="name"></div>'
             '<div class="field"><label>Телефон <i>*</i></label><input name="phone" type="tel" placeholder="+7 ___ ___-__-__" required></div></div>'
-            '<div class="field"><label>E-mail</label><input name="email" type="email" placeholder="name@mail.ru"></div>%s%s'
+            '<div class="field"><label>E-mail</label><input name="email" type="email" placeholder="name@mail.ru"></div>%s%s%s'
             '<div class="field"><label>Комментарий</label><textarea name="comment" placeholder="Опишите ситуацию или вопрос"></textarea></div>'
             '%s<button class="btn btn-primary btn-block" type="submit">Отправить заявку</button>%s</form>'
             '<div class="success"><span class="ok">✓</span><h3>Заявка принята</h3><p class="muted">Свяжемся с вами в течение 30 минут в рабочее время.</p>'
             '<button class="btn btn-secondary" type="button" %s>%s</button></div>'
-            % (partner[0], partner[1], cert, _agree(),
+            % (svc_line(service), partner[0], ex, partner[1], cert, _agree(),
                ('<p class="form-hint">Срочная помощь по сертификату: <a href="tel:%s">%s</a>, круглосуточно</p>' % (PHONE_TEL, PHONE)) if modal else '',
                'data-close' if modal else 'data-reset', 'Закрыть' if modal else 'Отправить ещё одну'))
 
@@ -609,20 +768,22 @@ def form_fields(service=None, modal=False, kind=None):
 def modal_html():
     return ('<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-t"><div class="modal-box">'
             '<button class="modal-x" aria-label="Закрыть">×</button><h3 id="modal-t">Оставить заявку</h3>'
-            '<p class="muted" style="margin-top:6px">Перезвоним, ответим на вопросы и поможем подобрать сервис</p>'
+            '<p class="muted" id="modal-s" style="margin-top:6px">Перезвоним, ответим на вопросы и поможем подобрать сервис</p>'
             '<div class="mtabs" role="tablist"><button data-mtab="buy" class="is-active">Хочу подключить сервис</button>'
             '<button data-mtab="cert">Уже есть сертификат</button><button data-mtab="partner">Партнёрство</button></div>'
-            '<div class="form-wrap" style="margin-top:20px">%s</div></div></div>' % form_fields(modal=True))
+            '<div class="form-wrap fw-main" style="margin-top:20px">%s</div><div class="form-wrap fw-ask" style="margin-top:20px">%s</div></div></div>'
+            % (form_fields(modal=True), form_fields(modal=True, kind='ask')))
 
 
-def lead_form(title, text, bullets=None, service=None, id='form', alt=True, kind=None, email=None):
-    """kind — вид формы из FORM_KINDS; email = (адрес, подпись) показывается вместо телефона."""
+def lead_form(title, text, bullets=None, service=None, id='form', alt=True, kind=None, email=None, fields=None):
+    """kind — вид формы из FORM_KINDS; email = (адрес, подпись) показывается вместо телефона;
+    fields — дополнительные поля, по умолчанию из SERVICE_FIELDS."""
     b = check_list(bullets) if bullets else ''
     contact = ('<a class="phone-big" href="tel:%s">%s</a><span class="caption">Круглосуточно, бесплатно по России</span>' % (PHONE_TEL, PHONE)
                if not email else '<a class="phone-big" href="mailto:%s">%s</a><span class="caption">%s</span>' % (email[0], email[0], email[1]))
     inner = ('<div class="lead-sec"><div class="it-body"><h2>%s</h2><p class="lead">%s</p>%s'
              '<div class="phone-box">%s</div></div>'
-             '<div class="card form-card form-wrap">%s</div></div>' % (title, text, b, contact, form_fields(service, kind=kind)))
+             '<div class="card form-card form-wrap">%s</div></div>' % (title, text, b, contact, form_fields(service, kind=kind, fields=fields)))
     return sec(inner, id=id, alt=alt)
 
 
@@ -651,13 +812,37 @@ def cert_block(service=None, id='cert', alt=False):
     return sec(inner, id=id, alt=alt)
 
 
+# ------------------------------------------------------------------ Как подключить и как пользоваться
+BUY_STEPS = [('Оставьте заявку', 'Перезвоним в течение 30 минут в рабочее время.'),
+             ('Обсудите условия', 'Расскажем, что входит, и назовём точную цену.'),
+             ('Оплатите', 'Картой или через СБП, ссылку пришлёт менеджер.'),
+             ('Получите сертификат', 'Он придёт на e-mail: номер, состав услуг и срок.')]
+USE_STEPS = [('Позвоните или оставьте заявку', 'Колл-центр принимает обращения круглосуточно.'),
+             ('Назовите данные', 'Номер сертификата, ФИО и телефон. Номер указан в письме, которое пришло после покупки.'),
+             ('Получите помощь', 'Специалист позвонит, согласует время и решит вопрос.')]
+
+
+def connect(service=None, buy=None, use=None, buy_btn='Оформить сервис', titles=('Подключить', 'Воспользоваться'), id='connect', alt=False, fields=None):
+    """Две колонки: как купить и как получить помощь по сертификату. Заменяет «Как получить помощь» и «Уже есть сертификат?»."""
+    col = lambda t, sub, st, foot: (
+        '<div class="card cn"><div><h3>%s</h3><p class="muted">%s</p></div><div class="cert-steps">%s</div><div class="cn-foot">%s</div></div>'
+        % (t, sub, ''.join('<div><span class="step-n">%d</span><div><h4>%s</h4><p class="muted small">%s</p></div></div>' % (i, a, b)
+                           for i, (a, b) in enumerate(st, 1)), foot))
+    tel = ('<div class="phone-box"><a class="phone-big" href="tel:%s">%s</a><span class="caption">Круглосуточно, бесплатно по России</span></div>'
+           % (PHONE_TEL, PHONE))
+    return sec('<div class="grid g2">%s%s</div>' % (
+        col(titles[0], 'Если сертификата ещё нет', buy or BUY_STEPS, btn(buy_btn, '#', 'primary', M('buy', service, fields=fields))),
+        col(titles[1], 'Если сертификат уже есть', use or USE_STEPS, tel + btn('Получить помощь', '#', 'secondary', M('cert', service)))),
+        id=id, alt=alt, h=head('Как подключить и как пользоваться'))
+
+
 # ------------------------------------------------------------------ Партнёрам
-def partner_block(title, lead, points, id=None, alt=False, kicker='Для бизнеса'):
+def partner_block(title, lead, points, id=None, alt=False, kicker='Для бизнеса', button=None):
+    """Кнопка ведёт на «Стать партнёром по продажам»: там условия и форма. button — другая кнопка."""
     pts = ''.join('<div class="pt"><span class="ico">%s</span><div><h4>%s</h4><p>%s</p></div></div>' % p for p in points)
     inner = ('<div class="partner"><div class="it-body"><p class="kicker">%s</p><h2>%s</h2><p class="lead">%s</p>'
-             '<div class="btns">%s%s</div></div><div class="grid">%s</div></div>'
-             % (kicker, title, lead, btn('Стать партнёром', '#', 'primary', M('partner')),
-                btn('Подробнее', L('sales'), 'secondary'), pts))
+             '<div class="btns">%s</div></div><div class="grid">%s</div></div>'
+             % (kicker, title, lead, button or btn('Стать партнёром', L('sales')), pts))
     return sec(inner, id=id, alt=alt)
 
 
@@ -670,12 +855,13 @@ def partner_entries(items, h=None, id=None, alt=False):
 
 
 # ------------------------------------------------------------------ Промо-слайдер
-def promo(banners, id=None, alt=False):
+def promo(banners, id=None, alt=False, h=None, demo=False):
+    tag = 'h3' if h else 'h2'
     out = ''
     for b in banners:
-        out += ('<div class="promo"><div class="promo-body"><h2>%s</h2><p class="lead">%s</p>%s</div>%s</div>'
-                % (b['title'], b['text'], b['button'], ph(b['img'], '4x3')))
-    return sec('<div class="slider one"><div class="slider-track">%s</div>%s</div>' % (out, slider_nav()), id=id, alt=alt)
+        out += ('<div class="promo"><div class="promo-body">%s<%s>%s</%s><p class="lead">%s</p>%s</div>%s</div>'
+                % ('<span class="caption">Демо</span>' if demo else '', tag, b['title'], tag, b['text'], b['button'], ph(b['img'], '4x3')))
+    return sec('<div class="slider one"><div class="slider-track">%s</div>%s</div>' % (out, slider_nav()), id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Наши партнёры

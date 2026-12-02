@@ -123,10 +123,22 @@
 
   /* ---------- Модальное окно «Оставить заявку» ---------- */
   var modal = document.getElementById('modal');
+  var opened = null; // чем открыли окно: вкладка, заголовок, сервис
+  var MODAL_TEXT = {
+    buy: ['Оставить заявку', 'Перезвоним, ответим на\u00a0вопросы и\u00a0поможем подобрать сервис'],
+    cert: ['Получить помощь', 'Укажите номер сертификата, и\u00a0мы организуем помощь'],
+    partner: ['Стать партнёром', 'Сервисный отдел МСГ свяжется с\u00a0вами и\u00a0обсудит условия'],
+    ask: ['Задать вопрос', 'Ответим удобным для\u00a0вас способом']
+  };
   function setMode(mode) {
     var box = modal.querySelector('.modal-box');
     box.classList.toggle('mode-cert', mode === 'cert');
     box.classList.toggle('mode-partner', mode === 'partner');
+    box.classList.toggle('mode-ask', mode === 'ask');
+    // заголовок окна — текст нажатой кнопки; после переключения вкладки — название действия
+    modal.querySelector('#modal-t').textContent = (opened && opened.tab === mode && opened.title) || MODAL_TEXT[mode][0];
+    modal.querySelector('#modal-s').textContent = mode === 'buy' && opened && opened.service
+      ? 'Перезвоним, ответим на вопросы и назовём точную цену' : MODAL_TEXT[mode][1];
     modal.querySelectorAll('.mtabs button').forEach(function (b) {
       var on = b.getAttribute('data-mtab') === mode;
       b.classList.toggle('is-active', on);
@@ -135,22 +147,36 @@
   }
   function openModal(opts) {
     opts = opts || {};
-    var wrap = modal.querySelector('.form-wrap');
-    wrap.classList.remove('is-done');
-    setMode(opts.tab || 'buy');
+    modal.querySelectorAll('.form-wrap').forEach(function (w) { w.classList.remove('is-done'); });
+    modal.querySelectorAll('.field.err').forEach(function (f) { f.classList.remove('err'); });
+    opened = { tab: opts.tab || 'buy', title: opts.title, service: opts.service };
+    setMode(opened.tab);
 
-    var cm = modal.querySelector('textarea');
-    if (cm) cm.value = opts.tariff ? 'Интересует тариф «' + opts.tariff + '»' : '';
+    // выбранный сервис и тариф
+    modal.querySelectorAll('.form-svc').forEach(function (p) {
+      p.hidden = !opts.service;
+      p.querySelector('b').textContent = (opts.service || '') + (opts.tariff ? ', тариф «' + opts.tariff + '»' : '');
+    });
+    // дополнительные поля, которые нужны этому сервису
+    var need = (opts.fields || '').split(' ');
+    modal.querySelectorAll('.extras').forEach(function (box) {
+      box.hidden = !opts.fields;
+      box.querySelectorAll('[data-extra]').forEach(function (x) { x.hidden = need.indexOf(x.getAttribute('data-extra')) < 0; });
+    });
     modal.classList.add('is-open');
     document.body.style.overflow = 'hidden';
-    setTimeout(function () { var f = modal.querySelector('input[name="name"]'); if (f) f.focus(); }, 30);
+    setTimeout(function () {
+      var f = modal.querySelector(opened.tab === 'ask' ? 'textarea[name="question"]' : '.fw-main input[name="name"]');
+      if (f) f.focus();
+    }, 30);
   }
   function closeModal() { modal.classList.remove('is-open'); document.body.style.overflow = ''; }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-modal]');
     if (t) {
       e.preventDefault();
-      openModal({ tab: t.getAttribute('data-modal-tab'), service: t.getAttribute('data-modal-service'), tariff: t.getAttribute('data-modal-tariff') });
+      openModal({ tab: t.getAttribute('data-modal-tab'), service: t.getAttribute('data-modal-service'), tariff: t.getAttribute('data-modal-tariff'),
+        fields: t.getAttribute('data-modal-fields'), title: t.textContent.trim() });
       return;
     }
     if (e.target === modal || e.target.closest('.modal-x') || e.target.closest('[data-close]')) closeModal();
@@ -180,6 +206,12 @@
     if (r) { var w = r.closest('.form-wrap'); if (w) w.classList.remove('is-done'); }
   });
 
+  /* ---------- Форма вопроса: контактное поле зависит от способа ответа ---------- */
+  document.addEventListener('change', function (e) {
+    if (e.target.name !== 'reply') return;
+    e.target.closest('form').querySelectorAll('[data-reply]').forEach(function (x) { x.hidden = x.getAttribute('data-reply') !== e.target.value; });
+  });
+
   /* ---------- Hero с видео: запуск по клику (в прототипе — только смена состояния кнопки) ---------- */
   document.addEventListener('click', function (e) {
     var p = e.target.closest('.hero-video .ph-play');
@@ -204,6 +236,42 @@
     if (!b) return;
     var l = b.closest('.geo-wrap').querySelector('.cities');
     l.classList.remove('more'); b.remove();
+  });
+
+  /* ---------- География: поле «Ваш город» показывает, какие услуги там есть ---------- */
+  document.addEventListener('input', function (e) {
+    if (!e.target.matches('[data-geo-find]')) return;
+    var sec = e.target.closest('section'), res = sec.querySelector('.geo-res');
+    var norm = function (s) { return s.toLowerCase().replace(/ё/g, 'е').replace(/\u00a0/g, ' ').trim(); };
+    var q = norm(e.target.value);
+    res.textContent = '';
+    if (q.length < 2) return;
+    var names = Array.prototype.map.call(sec.querySelectorAll('[data-tab]'), function (b) { return b.firstChild.textContent.trim(); });
+    var hits = {};
+    sec.querySelectorAll('[data-panel]').forEach(function (p, i) {
+      p.querySelectorAll('.cities li').forEach(function (li) {
+        if (norm(li.textContent).indexOf(q) === 0) (hits[li.textContent] = hits[li.textContent] || {})[i] = true;
+      });
+    });
+    var list = Object.keys(hits).sort(function (a, b) { return a.localeCompare(b, 'ru'); }).slice(0, 4);
+    list.forEach(function (city) {
+      var box = document.createElement('div'), b = document.createElement('b'), ul = document.createElement('ul');
+      box.className = 'geo-hit';
+      b.textContent = city;
+      names.forEach(function (n, i) {
+        var li = document.createElement('li');
+        li.textContent = n;
+        if (!hits[city][i]) li.className = 'off';
+        ul.appendChild(li);
+      });
+      box.appendChild(b); box.appendChild(ul); res.appendChild(box);
+    });
+    if (!list.length) {
+      var p = document.createElement('p');
+      p.className = 'muted';
+      p.textContent = 'Такого города нет в\u00a0списках. Специалист приедет и\u00a0на\u00a0расстояние до\u00a050\u00a0км от\u00a0города из\u00a0списка, уточните у\u00a0диспетчера.';
+      res.appendChild(p);
+    }
   });
 
   /* ---------- Вкладки-чипы ---------- */
