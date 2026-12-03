@@ -126,14 +126,7 @@ a.offer:hover{border-color:var(--border-strong);color:var(--text-primary);text-d
 /* ---------- Расчёт ---------- */
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
 .calc > *{min-width:0}
-.calc-card{padding:12px 32px 16px}
-.calc-row{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:14px 0;border-bottom:1px solid var(--line)}
-.calc-row:last-child{border-bottom:0}
-.calc-row small{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
-.calc-row b{white-space:nowrap}
-.calc-total.last{font-size:var(--fs-l);line-height:28px;font-weight:var(--fw-bold)}
 @media (max-width:1024px){.calc{grid-template-columns:1fr;gap:32px}}
-@media (max-width:768px){.calc-card{padding:8px 20px 12px}.calc-row{gap:16px}}
 
 /* ---------- Входит и не входит ---------- */
 .yn{display:flex;flex-direction:column;gap:20px;padding:32px}
@@ -278,3 +271,38 @@ button.link-more:hover{color:var(--text-link-hover)}
 .acc-all button:hover{color:var(--text-primary)}
 .acc-all button:disabled{color:var(--text-secondary);opacity:.4;cursor:default}
 @media (max-width:1024px){.acc-side{grid-template-columns:1fr;gap:24px}.acc-side-h{position:static}}
+
+/* ---------- Расчёт с ценой до и после скидки («Расчёт») ---------- */
+.sv-card{padding:32px}
+.sv-rows{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.sv-rows li{display:flex;justify-content:space-between;align-items:baseline;gap:24px}
+.sv-rows small{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+.sv-price{text-align:right;white-space:nowrap}
+.sv-price s{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+.sv-price b{display:block;font-size:var(--fs-l);line-height:24px}
+.sv-sum{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}
+.sv-sum > div{display:flex;flex-direction:column;padding:20px;border-radius:var(--r-btn);background:var(--bg-alt);color:var(--text-secondary)}
+.sv-sum h4{margin-bottom:12px;font-size:var(--fs-m);line-height:24px}
+.sv-sum p{display:flex;justify-content:space-between;gap:16px;font-size:var(--fs-s);line-height:24px;white-space:nowrap}
+.sv-sum b{margin-top:auto;padding-top:12px;font-size:24px;line-height:32px;text-align:right;white-space:nowrap}
+.sv-sum > div:last-child{background:var(--ink);color:var(--text-inverse-primary)} /* выгодный вариант */
+.sv-sum > div:last-child p{color:var(--text-inverse-secondary)}
+.sv-gain{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:24px;font-size:var(--fs-l);font-weight:var(--fw-bold)}
+.sv-gain b{font-size:36px;line-height:44px;white-space:nowrap}
+@media (max-width:768px){.sv-card{padding:20px}.sv-sum{grid-template-columns:1fr}}
+
+/* ---------- Условия и калькулятор выплаты ---------- */
+.po-when{display:grid;gap:24px}
+.po-then{padding:16px 20px;border-radius:var(--r-btn);background:var(--bg-alt);font-weight:var(--fw-bold)}
+.sec.alt .po-then{background:#fff}
+.po-card{padding:32px}
+.po-debt{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:8px 16px;margin-top:20px}
+.po-debt output{font-size:24px;line-height:32px;font-weight:var(--fw-bold);white-space:nowrap}
+.po-debt input{grid-column:1 / -1;width:100%;height:24px;margin:0;accent-color:var(--accent);cursor:pointer}
+.po-ends{display:flex;justify-content:space-between;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+.po-res{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+.po-res > div{padding:16px;border-radius:var(--r-btn);background:var(--bg-alt)}
+.po-res h4{font-size:var(--fs-m);line-height:24px}
+.po-res b{display:block;margin:8px 0 4px;font-size:24px;line-height:32px;white-space:nowrap}
+.po-res small{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+@media (max-width:768px){.po-card{padding:20px}.po-res{grid-template-columns:1fr}}

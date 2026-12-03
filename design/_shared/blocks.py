@@ -249,6 +249,7 @@ def services_group(title, lead, items, href='#', id=None, alt=False, note=None):
 def img_text(title, paras, img, bullets=None, kicker=None, button=None, id=None, alt=False, side='left', sub=None, video=False):
     """Изображение 4:3 или видео 16:9 и текст, колонки 50 на 50. side — где медиа: 'left' или 'right'.
     Порядок: надзаголовок, заголовок, абзацы, подзаголовок 3-го уровня (sub), список, кнопка. Обязательны заголовок, абзацы и медиа.
+    Пункт списка с заголовком: '<h3>…</h3><p>…</p>', галочки у такого нет.
     Соседние секции ставить с картинкой на разных сторонах. video=True — img описывает ролик."""
     k = '<p class="kicker">%s</p>' % kicker if kicker else ''
     p = ''.join('<p>%s</p>' % x for x in paras)
@@ -443,15 +444,34 @@ def why_block(items, figures, title='Почему МСГ', lead=None, id='why', 
 
 
 # ------------------------------------------------------------------ Расчёт
-def calc(title, paras, rows, total, note=None, button=None, id=None, alt=False):
-    """Расчёт по строкам: слева заголовок и пояснение, справа карточка со строками и итогом.
-    rows = [(название, пояснение или None, значение)], total = [(название, значение), ...], последняя строка крупнее."""
-    r = ''.join('<div class="calc-row"><span>%s%s</span><b>%s</b></div>' % (n, '<small>%s</small>' % d if d else '', v) for n, d, v in rows)
-    t = ''.join('<div class="calc-row calc-total%s"><span>%s</span><b>%s</b></div>' % (' last' if i == len(total) - 1 else '', n, v)
-                for i, (n, v) in enumerate(total))
+def savings(title, paras, rows, compare, gain, note=None, id=None, alt=False):
+    """Расчёт выгоды: цена до и после скидки. rows = [(услуга, скидка, обычная цена, цена со скидкой)],
+    compare = [(название, [(слагаемое, сумма), ...], сумма)] — два блока рядом, второй (выгодный) выделен тёмным; gain = (название, сумма)."""
+    r = ''.join('<li><span>%s<small>%s</small></span><span class="sv-price"><s>%s</s><b>%s</b></span></li>' % x for x in rows)
+    c = ''.join('<div><h4>%s</h4>%s<b>%s</b></div>' % (t, ''.join('<p><span>%s</span><span>%s</span></p>' % p for p in parts), v) for t, parts, v in compare)
     nt = '<p class="note-foot">%s</p>' % note if note else ''
-    return sec('<div class="calc"><div class="it-body"><h2>%s</h2>%s%s</div><div><div class="card calc-card">%s%s</div>%s</div></div>'
-               % (title, ''.join('<p>%s</p>' % p for p in paras), button or '', r, t, nt), id=id, alt=alt)
+    return sec('<div class="calc"><div class="it-body"><h2>%s</h2>%s</div><div><div class="card sv-card"><ul class="sv-rows">%s</ul>'
+               '<div class="sv-sum">%s</div><p class="sv-gain"><span>%s</span><b>%s</b></p></div>%s</div></div>'
+               % (title, ''.join('<p>%s</p>' % p for p in paras), r, c, gain[0], gain[1], nt), id=id, alt=alt)
+
+
+# ------------------------------------------------------------------ Условия и калькулятор выплаты
+def payout(title, lead, when, steps_, then, how, tariffs, debt, rng, pct=10, what=('Сумма долга', 'от долга'), note=None, id=None, alt=False):
+    """Условия выплаты и калькулятор: слева шаги «когда», справа ползунок с суммой долга и выплата по каждому тарифу.
+    steps_ = [(условие, пояснение), ...], tariffs = [(название, лимит), ...], debt — сумма при загрузке, rng = (от, до, шаг); «до» — долг, при котором достигнут самый высокий лимит, дальше выплата не растёт. what — подпись суммы и «от чего» процент. Счёт — в app.js, [data-payout]."""
+    rub = lambda n: format(n, ',').replace(',', '\u00a0') + '\u00a0₽'
+    st = ''.join('<div><span class="step-n">%d</span><div><h4>%s</h4><p class="muted">%s</p></div></div>' % (i, a, b) for i, (a, b) in enumerate(steps_, 1))
+    base = debt * pct // 100
+    tr = ''.join('<div data-limit="%d"><h4>%s</h4><b>%s</b><small>%s</small></div>'
+                 % (lim, t, rub(min(base, lim)), 'Максимум тарифа' if base >= lim else '%d%% %s' % (pct, what[1])) for t, lim in tariffs)
+    card = ('<div class="card po-card" data-payout="%d" data-of="%s"><h3>%s</h3>'
+            '<label class="po-debt"><span>%s</span><output>%s</output><input type="range" min="%d" max="%d" step="%d" value="%d"></label>'
+            '<div class="po-ends"><span>%s</span><span>%s</span></div>'
+            '<div class="po-res" aria-live="polite">%s</div></div>'
+            % (pct, what[1], how, what[0], rub(debt), rng[0], rng[1], rng[2], debt, rub(rng[0]), rub(rng[1]) + ' и больше', tr))
+    n = '<p class="note-foot">%s</p>' % note if note else ''
+    return sec('<div class="calc"><div class="po-when"><h3>%s</h3><div class="cert-steps">%s</div><p class="po-then">%s</p></div><div>%s%s</div></div>'
+               % (when, st, then, card, n), id=id, alt=alt, h=head(title, lead))
 
 
 # ------------------------------------------------------------------ Входит и не входит

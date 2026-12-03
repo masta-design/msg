@@ -513,3 +513,22 @@
   if (SPA) route(); else initSubnav();
   onScroll();
 })();
+
+/* Калькулятор выплаты: процент от суммы, но не больше лимита тарифа */
+document.querySelectorAll('[data-payout]').forEach(function (box) {
+  var pct = +box.dataset.payout, input = box.querySelector('input');
+  function rub(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0₽'; }
+  function draw() {
+    var base = Math.round(input.value * pct / 100);
+    var debt = (input.value === input.max ? 'от ' : '') + rub(+input.value); // правый край — эта сумма и больше
+    box.querySelector('output').textContent = debt;
+    input.setAttribute('aria-valuetext', debt);
+    box.querySelectorAll('[data-limit]').forEach(function (el) {
+      var lim = +el.dataset.limit;
+      el.querySelector('b').textContent = rub(Math.min(base, lim));
+      el.querySelector('small').textContent = base >= lim ? 'Максимум тарифа' : pct + '% ' + box.dataset.of;
+    });
+  }
+  input.addEventListener('input', draw);
+  draw();
+});

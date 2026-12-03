@@ -3,7 +3,7 @@ import blocks as B
 from blocks import (L, M, ph, head, sec, btn, check_list, hero, subnav, services_grid, img_text, compare_table, details_list, steps, stats,
                     cases, geography, gallery, reviews, faq, documents, lead_form, cta, partner_block, partners_slider, intro_cards,
                     steps_image, promo, rich_text, note_block, ann, modal_html, contact_cards, offices, requisites, hero_photo,
-                    situation_tabs, directions, partner_entries, PHONE, PHONE_TEL, connect, why_block, calc,
+                    situation_tabs, directions, partner_entries, PHONE, PHONE_TEL, connect, why_block, savings, payout,
                     yes_no, work_cards, icon_cards, post_cards, acc_side)
 
 # =================================================================== Глобальные элементы

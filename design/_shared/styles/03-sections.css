@@ -103,6 +103,10 @@
 .it{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
 .it-body{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
 .it-body p{color:var(--text-secondary)}
+.it-body .check:has(h3){gap:20px} /* пункты с заголовком и текстом, без галочек */
+.it-body .check li:has(h3){padding-left:0}
+.it-body .check li:has(h3)::before{content:none}
+.it-body .check h3{margin-bottom:4px;font-size:var(--fs-l);line-height:24px;letter-spacing:0}
 
 /* ---------- Карточки со значком ---------- */
 .inc,.adv{display:flex;flex-direction:column;gap:12px}
