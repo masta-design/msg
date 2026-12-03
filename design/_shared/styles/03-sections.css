@@ -101,14 +101,13 @@
 
 /* ---------- Изображение + текст ---------- */
 .it{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
-.about{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
 .it-body{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
 .it-body p{color:var(--text-secondary)}
 
-/* ---------- Что входит ---------- */
-.inc{display:flex;flex-direction:column;gap:12px}
-.inc p{color:var(--text-secondary)}
-.inc ul{margin:0;padding-left:18px;color:var(--text-secondary);font-size:var(--fs-s);line-height:20px;display:grid;gap:4px}
+/* ---------- Карточки со значком ---------- */
+.inc,.adv{display:flex;flex-direction:column;gap:12px}
+.inc p,.adv p{color:var(--text-secondary)}
+.inc ul,.adv ul{margin:0;padding-left:20px;color:var(--text-secondary);display:grid;gap:8px}
 
 /* ---------- Цена (hero D) ---------- */
 .tariff-price{font-size:40px;line-height:48px;font-weight:var(--fw-bold);letter-spacing:-.02em}
@@ -159,11 +158,6 @@
 .ask{background:var(--bg-alt);border-radius:var(--r-card);padding:32px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;position:sticky;top:calc(var(--hdr-h) + 80px)}
 .sec.alt .ask{background:#fff}
 
-/* ---------- Ситуации ---------- */
-.sit{display:flex;flex-direction:column;gap:14px}
-.sit-head{display:flex;gap:12px;align-items:center}
-.sit .check li::before{content:"\2022";color:var(--text-secondary)}
-
 /* ---------- Шаги ---------- */
 .steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:24px;counter-reset:s;position:relative}
 .step{position:relative;display:flex;flex-direction:column;gap:10px;padding-top:4px}
@@ -175,10 +169,6 @@
 .steps.vert .step{flex-direction:row;gap:20px;padding-bottom:28px}
 .steps.vert .step:not(:last-child)::after{top:52px;left:22px;bottom:4px;right:auto;width:1px;height:auto}
 .steps.vert .step > div{display:flex;flex-direction:column;gap:6px;padding-top:8px}
-
-/* ---------- Преимущества ---------- */
-.adv{display:flex;flex-direction:column;gap:12px}
-.adv p{color:var(--text-secondary)}
 
 /* ---------- Цифры ---------- */
 .stats{display:grid;gap:24px}
@@ -215,7 +205,6 @@ figure{margin:0}
 
 /* ---------- Видео ---------- */
 .video .ph{flex-direction:column}
-.video-split{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:center}
 
 /* ---------- Отзывы ---------- */
 .rev{display:flex;flex-direction:column;gap:14px;height:100%}
@@ -226,15 +215,6 @@ figure{margin:0}
 .rev .caption{margin-top:auto}
 .csi{display:flex;align-items:baseline;gap:8px}
 .csi b{font-size:32px}
-
-/* ---------- Документы ---------- */
-/* Документы: компактные карточки */
-.doc{display:flex;flex-direction:column;gap:6px;padding:20px;color:var(--text-primary)}
-.doc:hover{text-decoration:none;border-color:var(--border-strong)}
-.doc .ico{font-size:24px;line-height:1}
-.doc b{font-weight:var(--fw-bold);font-size:var(--fs-m)}
-.doc .meta{font-size:var(--fs-s);color:var(--text-secondary)}
-.doc-dl{margin-top:auto;padding-top:10px;font-weight:var(--fw-bold);color:var(--text-link)}
 
 /* ---------- Форма ---------- */
 .lead-sec{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
@@ -265,12 +245,7 @@ figure{margin:0}
 .cta .ico{font-size:48px}
 .cta .tel{font-weight:var(--fw-bold);font-size:var(--fs-l);color:var(--text-primary)}
 
-/* ---------- Сертификат ---------- */
-.cert{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:48px;border-radius:var(--r-card);border:1px solid var(--line);background:#fff}
-.cert .it-body{gap:0}
-.cert .it-body h2{margin-bottom:24px}
-.cert .caption{margin-top:4px}
-.cert .btns{margin-top:24px}
+/* ---------- Нумерованные шаги в карточке ---------- */
 .cert-steps{display:flex;flex-direction:column;gap:24px}
 .cert-steps > div{display:flex;gap:16px;align-items:flex-start}
 .cert-steps > div > div{display:flex;flex-direction:column;gap:4px}

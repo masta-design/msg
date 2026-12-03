@@ -9,7 +9,7 @@
 }
 @media (max-width:1024px){
   :root{--pad:24px}
-  .hero-a,.it,.about,.lead-sec,.partner,.faq-grid,.cert,.video-split,.promo{grid-template-columns:1fr}
+  .hero-a,.it,.lead-sec,.partner,.faq-grid,.promo{grid-template-columns:1fr}
   .g3{grid-template-columns:repeat(2,1fr)}
   .steps{grid-auto-flow:row}
   .step:not(:last-child)::after{display:none}
@@ -31,7 +31,7 @@
   .ann-box{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-.hero-a>*,.it>*,.about>*,.lead-sec>*,.partner>*,.faq-grid>*,.cert>*,.video-split>*,.promo>*,.grid>*{min-width:0}
+.hero-a>*,.it>*,.lead-sec>*,.partner>*,.faq-grid>*,.promo>*,.grid>*{min-width:0}
 @media (max-width:768px){
   .hdr-phone{display:none}
   .logo-name{font-size:var(--fs-m)}

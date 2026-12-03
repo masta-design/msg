@@ -1,12 +1,10 @@
 # -*- coding: utf-8 -*-
 import blocks as B
-from blocks import (L, M, ph, head, sec, btn, check_list, hero, subnav, services_grid, img_text,
-                    includes, compare_table, details_list, situations, steps, advantages,
-                    stats, cases, geography, gallery, video, reviews, faq, documents,
-                    lead_form, cta, cert_block, partner_block, about_company, partners_slider, rich_media, intro_cards, steps_image, file_list, promo, rich_text, note_block, ann, modal_html,
-                    geo_tabs, contact_cards, offices, requisites, offer_cards, news_cards,
-                    hero_entry, hero_photo, hero_panels, hero_split, try_variants, situation_tabs, directions, partner_entries, PHONE, PHONE_TEL,
-                    connect, why_block, calc, yes_no, detail_cards, work_cards, strip, flow)
+from blocks import (L, M, ph, head, sec, btn, check_list, hero, subnav, services_grid, img_text, compare_table, details_list, steps, stats,
+                    cases, geography, gallery, reviews, faq, documents, lead_form, cta, partner_block, partners_slider, intro_cards,
+                    steps_image, promo, rich_text, note_block, ann, modal_html, contact_cards, offices, requisites, hero_photo,
+                    situation_tabs, directions, partner_entries, PHONE, PHONE_TEL, connect, why_block, calc,
+                    yes_no, work_cards, icon_cards, post_cards)
 
 # =================================================================== Глобальные элементы
 # Навигация по аудиториям: один источник для шапки и футера.
@@ -241,14 +239,6 @@ def partner_card():
 REALTY_CITIES = ['Воронеж', 'Екатеринбург', 'Ижевск', 'Казань', 'Краснодар', 'Москва и область', 'Нижний Новгород', 'Новосибирск',
                  'Омск', 'Пенза', 'Ростов-на-Дону', 'Рязань', 'Санкт-Петербург', 'Саратов', 'Тверь', 'Тула', 'Тюмень', 'Ульяновск',
                  'Челябинск', 'Ярославль']
-
-
-def about_std(alt=False):
-    return about_company('О компании',
-                         ['МультиСервисГарант входит в экосистему САО «ВСК». С 2023 года сервисы приобрели более 500 000 клиентов.',
-                          'Колл-центр принимает обращения круглосуточно, без выходных.'],
-                         'сотрудники МСГ в офисе или колл-центр, 3:2', id='about', alt=alt)
-
 
 
 def partners_std(alt=False):

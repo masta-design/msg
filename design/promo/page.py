@@ -7,6 +7,6 @@ from demo import OFFERS_CLIENTS, OFFERS_PARTNERS, OFFERS_NOTE
 def p_promo():
     h = hero('C', 'Акции', lead='Скидки и подарки для клиентов, программы для партнёров.')
     sn = subnav([('clients', 'Для клиентов'), ('partners', 'Для партнёров')])
-    return (h + sn + offer_cards(OFFERS_CLIENTS[:3], id='clients', h=head('Для клиентов', right='<a class="link-more" href="%s">Все акции для клиентов →</a>' % L('promo-clients')))
-            + offer_cards(OFFERS_PARTNERS[:3], id='partners', alt=True, h=head('Для партнёров', right='<a class="link-more" href="%s">Все акции для партнёров →</a>' % L('promo-partners')), note=OFFERS_NOTE)
+    return (h + sn + post_cards(OFFERS_CLIENTS[:3], id='clients', h=head('Для клиентов', right='<a class="link-more" href="%s">Все акции для клиентов →</a>' % L('promo-clients')))
+            + post_cards(OFFERS_PARTNERS[:3], id='partners', alt=True, h=head('Для партнёров', right='<a class="link-more" href="%s">Все акции для партнёров →</a>' % L('promo-partners')), note=OFFERS_NOTE)
             + lead_form('Не нашли подходящую акцию?', 'Оставьте контакты, и мы подскажем подходящий сервис.', alt=False))

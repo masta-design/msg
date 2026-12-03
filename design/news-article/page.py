@@ -13,5 +13,5 @@ def p_article():
                      '<blockquote>Если машина не заводится, сначала позвоните автомеханику: часть поломок удаётся решить без эвакуатора.</blockquote>'
                      '<h2>Если помощь всё же понадобилась</h2><p>Позвоните по номеру <a href="tel:%s">%s</a>, назовите номер сертификата, ФИО и телефон. Подробнее о сервисе на странице <a href="%s">«Техпомощь на дороге»</a>.</p>'
                      % (ph(n['img'], '16x9'), PHONE_TEL, PHONE, L('roadside')))
-    return (h + body + news_cards(NEWS[1:4], alt=True, h=head('Другие новости', right='<a class="link-more" href="%s">Все новости →</a>' % L('news')))
+    return (h + body + post_cards(NEWS[1:4], alt=True, h=head('Другие новости', right='<a class="link-more" href="%s">Все новости →</a>' % L('news')))
             + lead_form('Остались вопросы?', 'Расскажем о сервисах и поможем выбрать.', alt=False))
