@@ -287,6 +287,26 @@
     box.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== k; });
   });
 
+  /* ---------- Переключатель вариантов секции (служебный, на время согласования) ---------- */
+  document.querySelectorAll('[data-try]').forEach(function (box) {
+    var key = box.getAttribute('data-try');
+    var btns = box.querySelectorAll('[data-try-set]');
+    function show(n) {
+      box.querySelectorAll('[data-try-item]').forEach(function (x) { x.hidden = x.getAttribute('data-try-item') !== n; });
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-try-set') === n ? 'true' : 'false'); });
+    }
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var n = b.getAttribute('data-try-set');
+        show(n);
+        try { history.replaceState(null, '', '?' + key + '=' + n); } catch (e) { /* файл открыт с диска */ }
+        window.scrollTo(0, 0);
+      });
+    });
+    var m = new RegExp('[?&]' + key + '=(\\d+)').exec(location.search);
+    if (m && box.querySelector('[data-try-item="' + m[1] + '"]')) show(m[1]);
+  });
+
   /* ---------- Реквизиты: копирование ---------- */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-copy]');

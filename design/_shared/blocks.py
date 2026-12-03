@@ -146,6 +146,53 @@ def hero_entry(h1, lead, buttons, img, help_title, help_text, foot=None):
     return '<section class="hero"><div class="wrap he">%s%s</div>%s</section>' % (main, side, f)
 
 
+def _he_bar(help_title, partner):
+    """Строка под первым экраном: телефон и заявка по сертификату, справа ссылка партнёрам."""
+    p = '<p class="he-bar-p">%s</p>' % partner if partner else ''
+    return ('<div class="wrap"><div class="he-bar"><div class="he-bar-h"><b>%s</b><a class="he-bar-tel" href="tel:%s">%s</a>'
+            '<a class="link-more" href="#"%s>Оставить заявку</a></div>%s</div></div>' % (help_title, PHONE_TEL, PHONE, M('cert'), p))
+
+
+def hero_photo(h1, lead, buttons, img=None, help_title=None, caption=None, partner=None):
+    """Главная: фото на всю ширину экрана, текст поверх затемнения слева. img — подпись заглушки, без неё фон пустой.
+    С help_title под фото строка для владельцев сертификата и ссылка партнёрам, без него ссылка партнёрам стоит под кнопкой."""
+    cap = [x for x in (caption, None if help_title else partner) if x]
+    c = '<div class="he-cap">%s</div>' % ''.join('<p>%s</p>' % x for x in cap) if cap else ''
+    pic = ph(img, None) if img else '<div class="ph"></div>'
+    return ('<section class="hero he-photo%s"><div class="he-photo-box">%s<div class="wrap"><div class="hero-body"><h1>%s</h1>'
+            '<p class="lead">%s</p><div class="btns">%s</div>%s</div></div></div>%s</section>'
+            % ('' if help_title else ' no-bar', pic, h1, lead, ''.join(buttons), c, _he_bar(help_title, partner) if help_title else ''))
+
+
+def hero_panels(h1, lead, panels, help_title, partner=None):
+    """Главная: заголовок в одну строку с подзаголовком, под ним три фотопанели-ссылки.
+    panels = [dict(img, title, text, href), ...]."""
+    ps = ''.join('<a class="he-panel" href="%s">%s<span class="he-panel-t"><b class="h3">%s <span aria-hidden="true">→</span></b>'
+                 '<span>%s</span></span></a>' % (p['href'], ph(p['img'], None), p['title'], p['text']) for p in panels)
+    return ('<section class="hero he-tri"><div class="wrap"><div class="he-tri-head"><h1>%s</h1><p class="lead">%s</p></div>'
+            '<div class="he-panels">%s</div></div>%s</section>' % (h1, lead, ps, _he_bar(help_title, partner)))
+
+
+def hero_split(h1, lead, buttons, img, help_title, caption=None, partner=None):
+    """Главная: текст слева, крупное фото до правого края экрана, карточка для владельцев сертификата поверх фото."""
+    c = '<p class="caption">%s</p>' % caption if caption else ''
+    p = '<p class="caption">%s</p>' % partner if partner else ''
+    return ('<section class="hero he-split"><div class="he-split-box"><div class="hero-body"><h1>%s</h1><p class="lead">%s</p>'
+            '<div class="btns">%s</div><div>%s%s</div></div><div class="he-split-pic">%s<aside class="he-float"><h2 class="h4">%s</h2>'
+            '<a class="phone-big" href="tel:%s">%s</a><a class="link-more" href="#"%s>Оставить заявку</a></aside></div></div></section>'
+            % (h1, lead, ''.join(buttons), c, p, ph(img, None), help_title, PHONE_TEL, PHONE, M('cert')))
+
+
+# ------------------------------------------------------------------ Переключатель вариантов (служебный, на время согласования)
+def try_variants(items, key='hero', label='Первый экран', active=1):
+    """Показывает один из вариантов секции; снизу экрана служебный переключатель. Вариант открывается и по адресу ?<key>=<номер>.
+    items = [(подпись, короткая подпись для телефона, html секции), ...]."""
+    bar = ''.join('<button type="button" data-try-set="%d" aria-pressed="%s"><span class="tv-l">%s</span><span class="tv-s">%s</span></button>'
+                  % (i, 'true' if i == active else 'false', x[0], x[1]) for i, x in enumerate(items))
+    body = ''.join('<div class="tv-item" data-try-item="%d"%s>%s</div>' % (i, '' if i == active else ' hidden', x[2]) for i, x in enumerate(items))
+    return '<div class="tv" data-try="%s">%s<div class="tv-bar" role="group" aria-label="Варианты: %s">%s</div></div>' % (key, body, label, bar)
+
+
 # ------------------------------------------------------------------ Выбор по ситуации
 def situation_tabs(groups, h=None, id=None, alt=False, cols=3):
     """Вкладки с ситуациями клиента; карточка целиком ведёт на подходящий сервис.

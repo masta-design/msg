@@ -5,7 +5,7 @@ from blocks import (L, M, ph, head, sec, btn, check_list, hero, subnav, services
                     stats, cases, geography, gallery, video, reviews, faq, documents,
                     lead_form, cta, cert_block, partner_block, about_company, partners_slider, rich_media, intro_cards, steps_image, file_list, promo, rich_text, note_block, ann, modal_html,
                     geo_tabs, contact_cards, offices, requisites, offer_cards, news_cards,
-                    hero_entry, situation_tabs, directions, partner_entries, PHONE, PHONE_TEL,
+                    hero_entry, hero_photo, hero_panels, hero_split, try_variants, situation_tabs, directions, partner_entries, PHONE, PHONE_TEL,
                     connect, why_block, calc, yes_no, detail_cards, strip, flow)
 
 # =================================================================== Глобальные элементы
