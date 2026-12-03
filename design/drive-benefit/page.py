@@ -81,5 +81,5 @@ def p_drive():
              id='faq', h=head('Вопросы и ответы'), service=S)
     dc = documents([('Правила оказания услуг «Рули с выгодой»', 'PDF, 453 КБ, от 01.01.2026', 'https://portal.msgrf.ru/~dc0J7')], id='docs', h=head('Документы'))
     return (h + sn + sc + inc + cl + tm + geo + rd + ins + cn + wy + fq + dc
-            + related(['tech', 'tires', 'tirefit'], alt=True, group='auto')
+            + related(['tech', 'tires'], alt=True, group='auto')
             + lead_form('Оформить подписку', 'Оставьте контакты, и мы расскажем о скидках в вашем городе.', ['Подписка на 1 год', 'Сертификат придёт на e-mail'], service=S, alt=True))

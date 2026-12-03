@@ -21,7 +21,7 @@ FOLDERS = {'home': 'home', 'services': 'our-services', 'realty': 'real-estate', 
 
 def L(name, anchor=''):
     """Ссылка на страницу дизайна: каждая страница лежит в своей папке design/<папка>/index.html."""
-    if '#' in name:  # 'auto#tirefit' — страница и якорь одной строкой
+    if '#' in name:  # 'tires#tirefit' — страница и якорь одной строкой
         name, anchor = name.split('#')
     return '../%s/index.html' % FOLDERS[name] + (('#' + anchor) if anchor else '')
 

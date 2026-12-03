@@ -82,5 +82,5 @@ def p_roadside():
                     ('Города базирования: эвакуация', 'PDF, 318 КБ, от 30.10.2026', 'https://portal.msgrf.ru/~JtPZL'),
                     ('Города базирования: аварийный комиссар', 'PDF, 290 КБ, от 30.10.2026', 'https://portal.msgrf.ru/~yKFVE')], id='docs', h=head('Документы'))
     return (h + sn + sit + dl + lm + cars + geo + it + cn + wy + fq + dc
-            + related(['drive', 'tires', 'tirefit'], alt=True, group='auto')
+            + related(['drive', 'tires'], alt=True, group='auto')
             + lead_form('Оформить Техпомощь на дороге', 'Оставьте контакты, и мы оформим сертификат на ваш автомобиль.', ['Ответим в течение 30 минут', 'Сертификат придёт на e-mail'], service=S, alt=True))

@@ -20,7 +20,7 @@ def p_main():
         dict(img='мастер за работой в квартире, 3:2', title='Для недвижимости', text='Ремонт, проверка, приёмка и оценка жилья.', href=L('realty'),
              links=with_price(['home-service', 'checkup', 'acceptance', 'appraisal'])),
         dict(img='эвакуатор на трассе, 3:2', title='Для авто', text='Помощь на дороге, скидки в автосервисах, ремонт шин и дисков.', href=L('auto'),
-             links=with_price(['tech', 'drive', 'tires', 'tirefit'])),
+             links=with_price(['tech', 'drive', 'tires'])),
         dict(img='консультация юриста по видеосвязи, 3:2', title='Для жизни', text='Юрист, налоги, защита от мошенников.', href=L('life'),
              links=with_price(['fin', 'multi', 'expert', 'legal'])),
     ], id='directions', note=B.PRICE_NOTE, h=head('Все сервисы по направлениям', right='<a class="link-more" href="%s">Весь каталог →</a>' % L('services')))
