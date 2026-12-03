@@ -855,3 +855,16 @@ button.link-more:hover{color:var(--text-link-hover)}
   .he-photo-box > .ph::after{background:linear-gradient(0deg,rgba(17,17,17,.85) 0,rgba(17,17,17,.78) 62%,rgba(17,17,17,0) 88%)}
   .he-photo-box .hero-body{padding:0 0 32px;gap:20px}
 }
+
+/* ---------- Аккордеон с заголовком слева, кнопки «Раскрыть все» и «Закрыть все» ---------- */
+.acc-side{display:grid;grid-template-columns:1fr 2fr;gap:64px;align-items:start}
+.acc-side > *{min-width:0}
+.acc-side-h{position:sticky;top:calc(var(--hdr-h) + var(--subnav-h) + 32px)}
+.acc-side .lead{margin-top:12px}
+.sec-head + .acc-box,.sec-head + .faq-grid .acc-box{margin-top:-24px}
+.sec-head + .faq-grid .ask{margin-top:20px} /* верх плашки вровень с верхней линией списка */
+.acc-all{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 24px}
+.acc-all button{padding:12px 0;border:0;background:none;font-family:inherit;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary);cursor:pointer}
+.acc-all button:hover{color:var(--text-primary)}
+.acc-all button:disabled{color:var(--text-secondary);opacity:.4;cursor:default}
+@media (max-width:1024px){.acc-side{grid-template-columns:1fr;gap:24px}.acc-side-h{position:static}}

@@ -222,13 +222,30 @@
     p.textContent = on ? '❚❚' : '▶';
     p.setAttribute('aria-label', on ? 'Пауза' : 'Смотреть видео');
   });
-  /* ---------- Аккордеон «открыт один» ---------- */
+  /* ---------- Мобильное меню: открыт один раздел ---------- */
   document.addEventListener('toggle', function (e) {
     var d = e.target;
     if (d.tagName !== 'DETAILS' || !d.open) return;
     var grp = d.closest('.acc[data-single]');
     if (!grp) return;
     grp.querySelectorAll(':scope > details').forEach(function (x) { if (x !== d) x.open = false; });
+  }, true);
+
+  /* ---------- Аккордеон: «Раскрыть все» и «Закрыть все» ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-acc-all]');
+    if (!b) return;
+    var box = b.closest('.acc-box'), sec = b.closest('section'), open = b.getAttribute('data-acc-all') === 'open';
+    box.querySelectorAll('.acc details').forEach(function (d) { d.open = open; });
+    // после закрытия секция короче: возвращаем к её началу, если оно выше экрана
+    if (!open && sec.getBoundingClientRect().top < 0) sec.scrollIntoView({ behavior: 'instant' });
+  });
+  // кнопка неактивна, если делать ей нечего: всё уже раскрыто или закрыто
+  document.addEventListener('toggle', function (e) {
+    var box = e.target.closest('.acc-box');
+    if (!box) return;
+    var all = box.querySelectorAll('.acc details').length, on = box.querySelectorAll('.acc details[open]').length;
+    box.querySelectorAll('[data-acc-all]').forEach(function (b) { b.disabled = on === (b.getAttribute('data-acc-all') === 'open' ? all : 0); });
   }, true);
 
   /* ---------- География: «Показать все города» ---------- */

@@ -352,7 +352,14 @@ def compare_table(cols, rows, total=None, h=None, note=None, id=None, alt=False,
 
 
 # ------------------------------------------------------------------ Детальное описание
-def details_list(items, h=None, single=True, note=None, id=None, alt=False, variant='A'):
+def acc_box(rows):
+    """Аккордеон с кнопками «Раскрыть все» и «Закрыть все» справа над списком. Открыть можно сколько угодно пунктов."""
+    ctl = ('<div class="acc-all"><button type="button" data-acc-all="open">Раскрыть все</button>'
+           '<button type="button" data-acc-all="close">Закрыть все</button></div>')
+    return '<div class="acc-box">%s<div class="acc">%s</div></div>' % (ctl, rows)
+
+
+def details_list(items, h=None, note=None, id=None, alt=False, variant='A'):
     """items = [(значок, название, резюме, html), ...]; строка вместо кортежа — заголовок группы."""
     if variant == 'B':
         rows = ''
@@ -376,9 +383,18 @@ def details_list(items, h=None, single=True, note=None, id=None, alt=False, vari
         out += ('<details%s><summary>%s<span>%s</span>%s</summary><div class="acc-body">%s</div></details>'
                 % (o, ('<span class="ico" style="font-size:22px">%s</span>' % icon) if icon else '', title,
                    '<span class="sum">%s</span>' % summ if summ else '', body))
-    s = ' data-single' if single else ''
     n = '<p class="note-foot">%s</p>' % note if note else ''
-    return sec('<div class="acc"%s>%s</div>%s' % (s, out, n), id=id, alt=alt, h=h)
+    return sec(acc_box(out) + n, id=id, alt=alt, h=h)
+
+
+# ------------------------------------------------------------------ Аккордеон с заголовком слева
+def acc_side(title, lead, items, id=None, alt=False):
+    """Слева заголовок и подзаголовок, они закреплены при прокрутке; справа аккордеон: при загрузке открыт первый пункт, открыть можно сколько угодно.
+    items = [(название, html), ...]."""
+    rows = ''.join('<details%s><summary><span>%s</span></summary><div class="acc-body">%s</div></details>'
+                   % (' open' if i == 0 else '', t, body) for i, (t, body) in enumerate(items))
+    left = '<div class="acc-side-h"><h2>%s</h2>%s</div>' % (title, '<p class="lead">%s</p>' % lead if lead else '')
+    return sec('<div class="acc-side">%s%s</div>' % (left, acc_box(rows)), id=id, alt=alt)
 
 
 # ------------------------------------------------------------------ Заголовок + текст + карточки
@@ -590,10 +606,10 @@ def faq(items, h=None, id=None, alt=False, service=None, ask=True):
     out = ''.join('<details%s><summary><span>%s</span></summary><div class="acc-body"><p>%s</p></div></details>'
                   % (' open' if i == 0 else '', q, a) for i, (q, a) in enumerate(items))
     if not ask:
-        return sec('<div class="acc" data-single>%s</div>' % out, id=id, alt=alt, h=h)
+        return sec(acc_box(out), id=id, alt=alt, h=h)
     ask = ('<aside class="ask"><span class="ico">💬</span><h4>Не нашли ответ?</h4><p class="muted">Задайте вопрос, и специалист ответит '
            'по телефону, в мессенджере или на почту.</p>%s</aside>' % btn('Задать вопрос', '#', 'primary', M('ask', service)))
-    return sec('<div class="faq-grid"><div class="acc" data-single>%s</div>%s</div>' % (out, ask), id=id, alt=alt, h=h)
+    return sec('<div class="faq-grid">%s%s</div>' % (acc_box(out), ask), id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Документы

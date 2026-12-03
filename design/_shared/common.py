@@ -4,7 +4,7 @@ from blocks import (L, M, ph, head, sec, btn, check_list, hero, subnav, services
                     cases, geography, gallery, reviews, faq, documents, lead_form, cta, partner_block, partners_slider, intro_cards,
                     steps_image, promo, rich_text, note_block, ann, modal_html, contact_cards, offices, requisites, hero_photo,
                     situation_tabs, directions, partner_entries, PHONE, PHONE_TEL, connect, why_block, calc,
-                    yes_no, work_cards, icon_cards, post_cards)
+                    yes_no, work_cards, icon_cards, post_cards, acc_side)
 
 # =================================================================== Глобальные элементы
 # Навигация по аудиториям: один источник для шапки и футера.
