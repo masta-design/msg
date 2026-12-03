@@ -324,8 +324,10 @@ def data_table(cols, rows, first='Услуга', h=None, note=None, id=None, alt
     rows = [[название, значение, ...] или 'Группа']. copy — текст кнопки под таблицей, она копирует все строки («Название: значение»)."""
     n = len(cols) if cols else max(len(r) for r in rows if not isinstance(r, str)) - 1
     hd = '<div class="dt-row dt-head"><div>%s</div>%s</div>' % (first, ''.join('<div>%s</div>' % c for c in cols)) if cols else ''
+    # data-l — подпись столбца у каждого значения: на телефоне строка складывается в столбик и подписи видны над значениями
+    lab = [''] + [' data-l="%s"' % re.sub('<[^>]+>', '', c).replace('"', '&quot;') for c in cols] if cols else []
     body = ''.join('<h4 class="dt-grp">%s</h4>' % r if isinstance(r, str) else
-                   '<div class="dt-row dt-line">%s</div>' % ''.join('<div>%s</div>' % _cell(c) for c in r) for r in rows)
+                   '<div class="dt-row dt-line">%s</div>' % ''.join('<div%s>%s</div>' % (lab[i] if i < len(lab) else '', _cell(c)) for i, c in enumerate(r)) for r in rows)
     nt = '<p class="note-foot">%s</p>' % note if note else ''
     cp = '<button type="button" class="btn btn-secondary dt-copy" data-copy>%s</button>' % copy if copy else ''
     return sec('<div class="dtable" style="--n:%d">%s%s</div>%s%s' % (n, hd, body, cp, nt), id=id, alt=alt, h=h)

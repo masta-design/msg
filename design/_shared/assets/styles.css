@@ -513,7 +513,9 @@ main > [data-cfg][hidden]{display:none !important}
 @media (max-width:768px){
   :root{--h1-fluid:34px; --h2-fluid:28px}
   :root{--sec-py:64px; --same-gap:96px}
-  .g2,.g3,.g4,.row2{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}
+  /* планшет 768: сетки карточек в две колонки (раньше были в одну); на телефоне карточки идут лентой, а карточки только со значком и заголовком — в две колонки */
+  .g2,.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .slider-track,.slider.four .slider-track{grid-auto-columns:88%}
   .hdr-phone .caption,.logo-name small{display:none}
   .cities{columns:2}
@@ -546,8 +548,8 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
 
 /* ---------- Мобильная навигация: одна строка шапки, меню бургера, лента подменю ---------- */
 .hdr-call,.burger,.mnav{display:none}
-/* подменю — лента с прокруткой: до 1200px пункты могут не поместиться */
-@media (max-width:1200px){
+/* подменю — лента с прокруткой: до 1440px пункты могут не поместиться (у «Техпомощи на дороге» не помещались на 1280) */
+@media (max-width:1440px){
   .subnav .wrap{overflow-x:auto;scrollbar-width:none}
   .subnav .wrap::-webkit-scrollbar{display:none}
   .subnav::before,.subnav::after{content:"";position:absolute;top:0;bottom:1px;width:32px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:1}
@@ -592,6 +594,65 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
 }
 @media (max-width:360px){
   .hdr-call{display:none}
+}
+
+/* ---------- Телефон (до 767px): отступ от краёв 16px, ряды карточек — лента с прокруткой вбок ---------- */
+@media (max-width:767px){
+  :root{--pad:16px}
+  /* сетки, которые не стали лентой: в одну колонку; карточки только со значком и заголовком (состав сервиса) — в две */
+  .grid.g2,.grid.g3,.grid.g4{grid-template-columns:1fr}
+  :is(.grid.g2,.grid.g3,.grid.g4):not(:has(> * > :not(.ico,h4))){grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* лента: карточка 84% ширины экрана, край следующей виден справа; лента выходит к краям экрана.
+     Не лентой: документы, «Входит и не входит», «Как подключить» (длинные списки читаются сверху вниз)
+     и общие списки на страницах «Новости» и «Акции» */
+  .page:not([data-page=news],[data-page=promo]) :is(.grid.g2,.grid.g3,.grid.g4):has(> * > :not(.ico,h4)):not(:has(> .file,> .yn,> .cn)),.stats,.steps,.svc-stack{
+    display:grid!important;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;gap:12px;
+    overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
+    margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
+  .grid::-webkit-scrollbar,.stats::-webkit-scrollbar,.steps::-webkit-scrollbar,.svc-stack::-webkit-scrollbar{display:none}
+  .grid.g2 > *,.grid.g3 > *,.grid.g4 > *,.stats > *,.steps > *,.svc-stack > *{scroll-snap-align:start;min-width:0}
+  .card.inc:not(:has(> :not(.ico,h4))){padding:16px}
+  /* подпись заглушки фото в hero D налезала на текст */
+  .hd-photo .ph > span{display:none}
+  .stats{grid-auto-columns:62%}
+  .stat b{font-size:36px;line-height:44px}
+  .slider-track,.slider.four .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
+  .promo-sec .slider-track{margin-inline:0}
+  /* сравнение с агрегатором: вопрос строкой над двумя колонками */
+  .vs-table{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vs-table > div{padding:14px 16px}
+  .vs-table .vs-top{padding-top:20px;padding-bottom:12px}
+  .vs-table .vs-end{padding-bottom:20px}
+  .vs-q{grid-column:1 / -1;padding:16px 0 8px!important}
+  .vs-q.vs-top{display:none}
+  .vs-q + .vs-a,.vs-q + .vs-a + .vs-m{border-top:0}
+}
+
+/* ---------- Таблица тарифов: первая колонка не сжимается, на узких экранах таблица прокручивается вбок ---------- */
+@media (max-width:1440px){
+  .tariffs{--cw:230px!important;grid-template-columns:minmax(200px,1fr) repeat(var(--n),var(--cw));min-width:calc(200px + var(--n) * (var(--cw) + 16px))}
+}
+@media (max-width:1024px){
+  .tariffs{--cw:220px!important}
+}
+@media (max-width:767px){
+  /* на телефоне названия строк закреплены слева, колонки тарифов уезжают под них */
+  .tf-scroll{margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scrollbar-width:thin}
+  .tariffs{grid-template-columns:140px repeat(var(--n),var(--cw));min-width:calc(140px + var(--n) * (var(--cw) + 16px))}
+  .tariffs > :is(.c0,.tf-g){position:sticky;left:0;z-index:3;background:var(--bg);box-shadow:calc(-1 * var(--pad)) 0 0 var(--bg);padding-right:12px}
+  .tariffs > .c0{font-size:var(--fs-s)}
+  .tariffs > .tf-line{z-index:4}
+  .sec.alt .tariffs > :is(.c0,.tf-g){background:var(--bg-alt);box-shadow:calc(-1 * var(--pad)) 0 0 var(--bg-alt)}
+  .tf-h.c0 h2{font-size:var(--h4-fluid)}
+}
+
+/* ---------- Таблица условий до 768px: строка — карточка, у каждого значения подпись столбца (раньше заголовки шли отдельным списком) ---------- */
+@media (max-width:768px){
+  .dt-row.dt-head{display:none}
+  .dt-row{padding:12px 16px}
+  .dt-line > div + div{margin-top:8px}
+  .dtable:has(.dt-head > div:nth-child(3)) .dt-line > div[data-l]::before{content:attr(data-l);display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+  .dt-grp{padding:0 16px}
 }
 /* ---------- Наши партнёры ---------- */
 .logos{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
