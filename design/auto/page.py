@@ -9,7 +9,7 @@ def p_auto():
              bullets=['Диспетчерская 24/7', 'Помощь на дороге по всей России', 'Юристы и автомеханики в штате'],
              buttons=[btn('Оставить заявку', '#', 'primary', M('buy', fields=['city'])), btn('Получить помощь', '#', 'secondary', M('cert'))],
              img='водитель звонит диспетчеру рядом с автомобилем, 4:3')
-    grid = B.services_groups([(None, None, auto_cards(), None)], id='services', note=B.PRICE_NOTE)
+    grid = img_cards(auto_cards(), card='h', id='services', note=B.PRICE_NOTE)
     c = cta('Не знаете, какой сервис нужен?', 'Расскажите об автомобиле и ситуации, и мы подскажем решение.', btn('Оставить заявку', '#', 'primary', M('buy', fields=['city'])), icon='💬')
     ac = auto_cards()
     tb = tariff_table('Чем отличаются сервисы для авто',

@@ -15,7 +15,7 @@ def p_main():
              lead='Выбираете сервис для дома, авто или жизни, платите один раз и получаете помощь, когда она понадобится.',
              buttons=[btn('Подобрать сервис', '#', 'primary', M('buy'))], img='помощь дома, на дороге и в жизни',
              caption=['Работаем по всей России, входим в экосистему САО «ВСК»', 'Продаёте сервисы или выполняете услуги? <a href="#for-partners">Партнёрам</a>'])
-    drs = directions([
+    drs = img_cards([
         dict(img='мастер за работой в квартире, 3:2', title='Для недвижимости', text='Ремонт, проверка, приёмка и оценка жилья.', href=L('realty'),
              links=with_price(['home-service', 'checkup', 'acceptance', 'appraisal'])),
         dict(img='эвакуатор на трассе, 3:2', title='Для авто', text='Помощь на дороге, скидки в автосервисах, ремонт шин и дисков.', href=L('auto'),
@@ -45,5 +45,5 @@ def p_main():
               ('Что делать, если сервис не подошёл?', 'От него можно отказаться. Порядок и сроки описаны на странице <a href="%s">«Отказ от договора и возврат»</a>.' % L('refund'))],
              h=head('Вопросы и ответы', right='<a class="link-more" href="%s">Все вопросы →</a>' % L('faq')))
     pr = promo(PROMO_BANNERS, demo=True, h=head('Акции', right='<a class="link-more" href="%s">Все акции →</a>' % L('promo')))
-    return (h + drs + stats_std() + st + df + rv + pr + fq + pe + partners_std(alt=True) + nw
+    return (h + stats_std() + drs + st + df + rv + pr + fq + pe + partners_std(alt=True) + nw
             + lead_form('Не знаете, какой сервис выбрать?', 'Опишите ситуацию. Специалист перезвонит и подскажет сервис.', ['Бесплатная консультация', 'Ответим в течение 30 минут в рабочее время']))

@@ -38,7 +38,6 @@
 [data-panel][hidden]{display:none}
 
 /* ---------- Контакты ---------- */
-.contact{display:flex;flex-direction:column;gap:10px}
 .contact-v{font-size:var(--fs-l);line-height:28px;font-weight:var(--fw-bold);overflow-wrap:anywhere}
 
 /* ---------- Карточки с изображением: цена до и после ---------- */
@@ -71,21 +70,17 @@
 .field input:disabled{background:var(--bg-alt)}
 
 /* ---------- Выбор по ситуации ---------- */
-.st-card{display:flex;gap:16px;align-items:flex-start;color:var(--text-primary);transition:border-color .15s}
-.st-card:hover{border-color:var(--border-strong);color:var(--text-primary);text-decoration:none}
-.st-card:hover b{color:var(--text-link)}
-.st-card .ico{width:32px;flex-shrink:0;text-align:center}
-.st-body{display:flex;flex-direction:column;gap:6px;min-width:0}
-.st-body b{font-size:var(--fs-l);line-height:28px;font-weight:var(--fw-bold)}
+/* карточка со значком целиком ссылка (ситуация клиента ведёт на сервис) */
+a.inc,a.adv{color:var(--text-primary);transition:border-color .15s}
+a.inc:hover,a.adv:hover{border-color:var(--border-strong);color:var(--text-primary);text-decoration:none}
+a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 
 /* ---------- Направления ---------- */
-.dir{display:flex;flex-direction:column;padding:0;overflow:hidden}
-.dir > .ph{border-radius:0;border-width:0 0 1.5px 0}
-.dir-body{padding:24px;display:flex;flex-direction:column;gap:12px}
-.dir h3 a{color:var(--text-primary)}
-.dir h3 a:hover{color:var(--text-link);text-decoration:none}
-.dir .arrow{color:var(--text-link)}
-.dir li{padding:6px 0}
+.svc h3 a{color:var(--text-primary)}
+.svc h3 a:hover{color:var(--text-link);text-decoration:none}
+.svc h3 .arrow{color:var(--text-link)}
+.svc-body ul.svc-links{padding-left:0;color:inherit;font-size:inherit;line-height:inherit;gap:0}
+.svc-links li{padding:6px 0}
 
 /* ---------- Два входа для партнёров ---------- */
 
@@ -94,8 +89,8 @@
 
 /* ---------- Цена в hero: строка под ценой ---------- */
 .hero-under{color:var(--text-secondary);max-width:560px}
-.dir li:has(.caption){display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.dir li .caption{white-space:nowrap}
+.svc-links li:has(.caption){display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.svc-links li .caption{white-space:nowrap}
 
 /* ---------- Как подключить и как пользоваться ---------- */
 .cn{display:flex;flex-direction:column;gap:28px;padding:40px}
@@ -105,9 +100,8 @@
 @media (max-width:768px){.cn{padding:24px}}
 
 /* ---------- Почему МСГ: преимущества и цифры ---------- */
-.why-nums{margin-top:48px;padding-top:40px;border-top:1px solid var(--line)}
-.why-nums .stat b{font-size:36px;line-height:44px}
-@media (max-width:768px){.why-nums{margin-top:32px;padding-top:32px}.why-nums .grid{grid-template-columns:1fr 1fr;gap:24px 16px}.why-nums .stat b{font-size:28px;line-height:36px}}
+.why-nums{margin-top:64px} /* цифры того же вида, что и без преимуществ */
+@media (max-width:768px){.why-nums{margin-top:40px}}
 
 /* ---------- Расчёт ---------- */
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
@@ -187,7 +181,8 @@
 .vs-table > div{padding:18px 24px;border-top:1px solid var(--line)}
 .vs-table .vs-top{border-top:0;padding-top:28px;padding-bottom:16px}
 .vs-q{padding-left:0!important;font-weight:var(--fw-medium)}
-.vs-a{background:#fff}
+.vs-a{background:var(--bg-alt)} /* столбец агрегатора контрастен фону секции: на белой — серый, на серой — белый */
+.sec.alt .vs-a{background:#fff}
 .vs-m{background:var(--ink);color:var(--text-inverse-primary);font-weight:var(--fw-bold);border-top-color:rgba(255,255,255,.14)!important}
 .vs-a.vs-top{border-radius:var(--r-card) 0 0 0}
 .vs-m.vs-top{border-radius:0 var(--r-card) 0 0}

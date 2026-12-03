@@ -9,7 +9,7 @@ def p_life():
              bullets=['Консультации по телефону и в чате', 'Юристы, налоговые и финансовые эксперты', 'Помощь по всей России'],
              buttons=[btn('Оставить заявку', '#', 'primary', M('buy')), btn('Получить помощь', '#', 'secondary', M('cert'))],
              img='человек советуется с экспертом по видеосвязи, 4:3')
-    grid = B.services_groups([(None, None, life_cards(), None)], id='services', note=B.PRICE_NOTE)
+    grid = img_cards(life_cards(), card='h', id='services', note=B.PRICE_NOTE)
     c = cta('Не знаете, какой сервис нужен?', 'Опишите ситуацию, и мы подскажем решение.', btn('Оставить заявку', '#', 'primary', M('buy')), icon='💬')
     lc = life_cards()
     tb = tariff_table('Чем отличаются сервисы для жизни',

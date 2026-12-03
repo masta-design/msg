@@ -2,8 +2,8 @@
 import blocks as B
 from blocks import (L, M, ph, head, sec, btn, check_list, hero, subnav, img_cards, img_text, tariff_table, data_table, vs_table, accordion, steps,
                     geography, gallery, reviews, documents, lead_form, cta, partner_block, partners_slider,
-                    promo, rich_text, note_block, ann, modal_html, contact_cards,
-                    situation_tabs, directions, PHONE, PHONE_TEL, connect, why_block, savings, payout,
+                    promo, rich_text, note_block, ann, modal_html,
+                    PHONE, PHONE_TEL, connect, why_block, savings, payout,
                     yes_no, icon_cards, page_tabs)
 
 # =================================================================== Глобальные элементы
@@ -46,13 +46,13 @@ def header(active='services', page=''):
     realty = [('Домовой сервис', L('home-service')), ('Чекап недвижимости', L('checkup')),
               ('Приёмка от застройщика', L('acceptance')), ('Оценка недвижимости', L('appraisal'))]
     links = lambda items: [(t, L(k)) for t, k in items]
-    col = lambda title, href, sub, links: (
-        '<div class="mega-col"><h4><a href="%s">%s</a></h4><p class="caption">%s</p><ul class="plain">%s</ul></div>'
-        % (href, title, sub, ''.join('<li><a href="%s">%s</a></li>' % (l[1], l[0]) for l in links)))
+    col = lambda title, href, links: (
+        '<div class="mega-col"><h4><a href="%s">%s</a></h4><ul class="plain">%s</ul></div>'
+        % (href, title, ''.join('<li><a href="%s">%s</a></li>' % (l[1], l[0]) for l in links)))
     mega = ('<div class="mega"><div class="mega-grid">%s%s%s</div></div>'
-            % (col('Сервисы для недвижимости', L('realty'), 'Ремонт, проверка и оценка жилья', realty),
-               col('Сервисы для авто', L('auto'), 'Помощь на дороге, скидки, шины', links(NAV_AUTO)),
-               col('Сервисы для жизни', L('life'), 'Юрист, налоги, защита от мошенников', links(NAV_LIFE))))
+            % (col('Сервисы для недвижимости', L('realty'), realty),
+               col('Сервисы для авто', L('auto'), links(NAV_AUTO)),
+               col('Сервисы для жизни', L('life'), links(NAV_LIFE))))
     droplist = lambda items: '<div class="drop">%s</div>' % ''.join('<a href="%s">%s</a>' % (L(k), t) for t, k in items)
     search = search_box()
 

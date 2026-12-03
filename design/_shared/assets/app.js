@@ -460,63 +460,129 @@
 
   /* ---------- Библиотека секций: ярлыки-пометки вместо карточек в потоке ---------- */
   function closeAnnPops(except) {
-    document.querySelectorAll('.ann-pop.is-open').forEach(function (p) { if (p !== except) p.classList.remove('is-open'); });
+    document.querySelectorAll('.ann-pop.is-open').forEach(function (p) {
+      if (p === except) return;
+      p.classList.remove('is-open');
+      if (p._btn) p._btn.setAttribute('aria-expanded', 'false');
+    });
   }
-  function makeBgSwitch(sec) {
-    var bg = document.createElement('div');
-    bg.className = 'ann-bg';
-    bg.setAttribute('role', 'group');
-    bg.setAttribute('aria-label', 'Фон секции');
-    function sync() {
-      var isAlt = sec.classList.contains('alt');
-      Array.prototype.forEach.call(bg.children, function (b) {
-        b.classList.toggle('is-active', (b.getAttribute('data-bg') === 'alt') === isAlt);
-      });
-    }
-    [['', 'Белый'], ['alt', 'Серый']].forEach(function (o) {
+  function makeBtn(text) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ann-tag';
+    b.textContent = text;
+    b.setAttribute('aria-expanded', 'false');
+    return b;
+  }
+  function bindPop(btn, pop) {
+    pop._btn = btn;
+    btn.onclick = function (e) {
+      e.stopPropagation();
+      closeAnnPops(pop);
+      var open = pop.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+  }
+  // условие проверяется по цепочке: настройка, от которой зависит эта, тоже должна быть видна
+  function cfgOn(g, s) {
+    if (!s.when) return true;
+    var up = g.conf.settings.filter(function (x) { return x.key === s.when[0]; })[0];
+    return cfgOn(g, up) && s.when[1].indexOf(g.state[s.when[0]]) >= 0;
+  }
+  function cfgCode(g) {
+    // настройка, скрытая условием, в сочетании всегда со значением по умолчанию (как при сборке)
+    return g.conf.settings.map(function (s) { return s.key + '=' + (cfgOn(g, s) ? g.state[s.key] : s.default); }).join('|');
+  }
+  function segRow(label, options, value, pick) {
+    var row = document.createElement('div');
+    row.className = 'set-row';
+    var l = document.createElement('span');
+    l.textContent = label;
+    var seg = document.createElement('div');
+    seg.className = 'set-seg';
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', label);
+    options.forEach(function (o) {
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = o[1];
-      b.setAttribute('data-bg', o[0]);
-      b.onclick = function (e) {
-        e.stopPropagation();
-        sec.classList.toggle('alt', o[0] === 'alt');
-        sync();
-        joinSections(sec.parentNode);
-      };
-      bg.appendChild(b);
+      b.className = o[0] === value ? 'is-active' : '';
+      b.setAttribute('aria-pressed', o[0] === value ? 'true' : 'false');
+      b.onclick = function (e) { e.stopPropagation(); pick(o[0]); };
+      seg.appendChild(b);
     });
-    sync();
-    bg._sync = sync;
-    return bg;
+    row.appendChild(l);
+    row.appendChild(seg);
+    return row;
   }
+  // окно «Настройки» у каждого сочетания одно и то же: перерисовываем все по общему состоянию группы
+  function drawSettings(g) {
+    g.els.forEach(function (el) {
+      if (!el._set) return;
+      var box = document.createElement('div');
+      box.className = 'ann-set';
+      var h = document.createElement('p');
+      h.className = 'set-title';
+      h.textContent = g.title;
+      box.appendChild(h);
+      g.conf.settings.forEach(function (s) {
+        if (!cfgOn(g, s)) return;
+        box.appendChild(segRow(s.label, s.options, g.state[s.key], function (v) { g.state[s.key] = v; applyCfg(g); }));
+      });
+      if (g.bg) box.appendChild(segRow('Фон', [['', 'белый'], ['alt', 'серый']], g.alt ? 'alt' : '', function (v) { g.alt = v === 'alt'; applyCfg(g); }));
+      if (box.children.length === 1) {
+        var none = document.createElement('p');
+        none.className = 'set-none';
+        none.textContent = 'Настроек нет';
+        box.appendChild(none);
+      }
+      el._set.pop.replaceChildren(box);
+    });
+  }
+  function applyCfg(g) {
+    var code = cfgCode(g), shown = null, wasOpen = g.els.some(function (el) { return el._set && el._set.pop.classList.contains('is-open'); });
+    g.els.forEach(function (el) {
+      if (el.matches('section.sec')) el.classList.toggle('alt', g.alt);
+      if (!el.hasAttribute('data-cfg')) return;
+      var on = el.getAttribute('data-cfg') === code;
+      el.hidden = !on;
+      if (on) shown = el;
+    });
+    drawSettings(g);
+    closeAnnPops();
+    // окно остаётся открытым на показанном сочетании
+    if (wasOpen && shown && shown._set) { shown._set.pop.classList.add('is-open'); shown._set.btn.setAttribute('aria-expanded', 'true'); }
+    joinSections(g.els[0].parentNode);
+    window.dispatchEvent(new Event('resize')); // слайдеры в бывших скрытых сочетаниях пересчитывают ширину
+  }
+  /* Секция собрана во всех сочетаниях настроек (атрибут data-cfg="ключ=значение|…"), видно одно.
+     Окно «Настройки» меняет сочетание и фон; настройки описаны в data-settings у пометки .ann (library/page.py, функция opt). */
   function initAnnotations() {
     var anns = document.querySelectorAll('.ann');
     if (!anns.length) return;
     anns.forEach(function (ann) {
-      var box = ann.querySelector('.ann-box');
       var code = ann.querySelector('.id').textContent;
-      var label = null;
-      // секции этой пометки — все соседи до следующей пометки; подпись варианта относится к следующей секции
+      var conf = JSON.parse(ann.getAttribute('data-settings') || '{"settings":[],"bg":false}');
+      var g = { els: [], state: {}, conf: conf, alt: false };
+      conf.settings.forEach(function (s) { g.state[s.key] = s.default; });
       for (var el = ann.nextElementSibling; el && !el.classList.contains('ann'); el = el.nextElementSibling) {
-        if (el.classList.contains('grp')) continue;
-        var vl = el.querySelector(':scope > .var-label');
-        if (vl) { label = vl.textContent; el.classList.add('var-src'); continue; }
-        var tag = document.createElement('button');
-        tag.type = 'button';
-        tag.className = 'ann-tag';
-        tag.textContent = code + (label ? ' · ' + label : '');
-        var pop = document.createElement('div');
-        pop.className = 'ann-pop';
-        pop.appendChild(box.cloneNode(true));
-        tag.onclick = (function (p) { return function (e) { e.stopPropagation(); closeAnnPops(p); p.classList.toggle('is-open'); }; })(pop);
-        if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-        el.appendChild(tag);
-        el.appendChild(pop);
-        // переключатель фона секции (кроме hero)
-        if (el.matches('section.sec') && el.querySelector(':scope > .wrap')) el.appendChild(makeBgSwitch(el));
-        label = null;
+        if (!el.classList.contains('grp')) g.els.push(el);
       }
+      g.bg = conf.bg && g.els.some(function (el) { return el.matches('section.sec'); });
+      ann._grp = g;
+      g.title = code + ' ' + ann.querySelector('.ann-box b').textContent;
+      // одна кнопка на секцию: номер и название; окно — название и настройки
+      g.els.forEach(function (el) {
+        var b = makeBtn(g.title), p = document.createElement('div');
+        b.className = 'ann-tag ann-btn';
+        p.className = 'ann-pop set';
+        bindPop(b, p);
+        el._set = { btn: b, pop: p };
+        if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+        el.appendChild(b);
+        el.appendChild(p);
+      });
+      drawSettings(g);
     });
     document.documentElement.classList.add('ann-ready');
     document.addEventListener('click', function (e) {
@@ -532,7 +598,7 @@
   function joinSections(main) {
     var prev = null;
     Array.prototype.forEach.call(main.children, function (el) {
-      if (el.matches('.ann, .grp') || el.querySelector(':scope > .var-label')) return;
+      if (el.hidden || el.matches('.ann, .grp')) return;
       var isSec = el.matches('section.sec');
       el.classList.remove('sec-join');
       var alt = el.classList.contains('alt');
@@ -544,11 +610,12 @@
     if (!m.querySelector(':scope > .ann')) return;
     // в библиотеке фон секций чередуется: белый, серый, белый, серый…
     var n = 0;
-    Array.prototype.forEach.call(m.querySelectorAll(':scope > section.sec'), function (s) {
-      var bg = s.querySelector(':scope > .ann-bg');
-      if (!bg) return;
-      s.classList.toggle('alt', n % 2 === 1);
-      if (bg._sync) bg._sync();
+    m.querySelectorAll(':scope > .ann').forEach(function (a) {
+      var g = a._grp;
+      if (!g || !g.bg) return;
+      g.alt = n % 2 === 1;
+      g.els.forEach(function (el) { if (el.matches('section.sec')) el.classList.toggle('alt', g.alt); });
+      drawSettings(g);
       n++;
     });
     joinSections(m);

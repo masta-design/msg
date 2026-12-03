@@ -38,7 +38,7 @@
 .mega{left:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)));right:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)));padding:32px}
 .mega-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
 .mega-col h4{display:flex;gap:8px;align-items:center;font-size:var(--fs-m);line-height:24px}
-.mega-col .caption{margin-bottom:12px}
+.mega-col h4 + ul{margin-top:12px}
 .mega-col h4 a{color:var(--text-primary)}
 .mega-col li a{display:block;padding:6px 0;color:var(--text-secondary);font-size:var(--fs-m)}
 .mega-col li a:hover{color:var(--text-link)}
