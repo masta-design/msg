@@ -33,4 +33,4 @@ def p_realty():
               ('Что если мастер сделал работу плохо?', 'На работы по Домовому сервису действует гарантия 1 год. Мы организуем повторный выезд.')],
              h=head('Вопросы и ответы'))
     lf = lead_form('Оставьте заявку', 'Подберём сервис для вашей квартиры и ответим на вопросы.', fields=['city'])
-    return h + grid + c + pick + cn + wy + geo + partner_strip(alt=True) + fq + lf
+    return h + grid + c + pick + cn + wy + geo + partner_card() + fq + lf

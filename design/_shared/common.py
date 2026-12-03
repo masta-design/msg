@@ -6,7 +6,7 @@ from blocks import (L, M, ph, head, sec, btn, check_list, hero, subnav, services
                     lead_form, cta, cert_block, partner_block, about_company, partners_slider, rich_media, intro_cards, steps_image, file_list, promo, rich_text, note_block, ann, modal_html,
                     geo_tabs, contact_cards, offices, requisites, offer_cards, news_cards,
                     hero_entry, hero_photo, hero_panels, hero_split, try_variants, situation_tabs, directions, partner_entries, PHONE, PHONE_TEL,
-                    connect, why_block, calc, yes_no, detail_cards, strip, flow)
+                    connect, why_block, calc, yes_no, detail_cards, work_cards, strip, flow)
 
 # =================================================================== Глобальные элементы
 # Навигация по аудиториям: один источник для шапки и футера.
@@ -134,7 +134,7 @@ def get_cards():
   return {
     'home-service': dict(title='Домовой сервис', cat='Сервисы для недвижимости', catkey='realty',
                          desc='Сантехник, электрик, слесарь, уборка и юрист по одному сертификату.',
-                         price='от 5 000 ₽ <small>/ год</small>', term='На 1 год',
+                         price='от 5 000 ₽ <small>/ год</small>', term='От 1 года',
                          img='мастер-сантехник в квартире клиента, 3:2', href=L('home-service')),
     'checkup': dict(title='Чекап недвижимости', cat='Сервисы для недвижимости', catkey='realty',
                     desc='Эксперт проверит жильё перед покупкой или арендой.',
@@ -227,9 +227,14 @@ def why(items, alt=False, **kw):
     return why_block(items, FIGURES, alt=alt, **kw)
 
 
-def partner_strip(alt=False):
-    """Вход для партнёров на страницах физлиц."""
-    return strip('Продаёте недвижимость, автомобили или финансовые продукты?', ('Условия для партнёров', L('sales')), icon='🤝', alt=alt)
+def partner_card():
+    """Вход для партнёров на каталогах физлиц: партнёрский блок в серой карточке, на белой секции."""
+    return partner_block('Продаёте недвижимость, автомобили или финансовые продукты?',
+                         'Предлагайте клиентам сервисы МСГ вместе со своим продуктом и получайте комиссию.',
+                         [('💰', 'Комиссия за проданные сервисы', 'Условия обсуждаем индивидуально.'),
+                          ('📦', 'Пакет под ваш продукт', 'Подберём сервисы и схему продаж для вашей аудитории.'),
+                          ('🤝', 'Клиентам помогает МСГ', 'Заявки, качество и претензии на нашей стороне.')],
+                         kicker='Партнёрам', button=btn('Условия для партнёров', L('sales')), card=True)
 
 
 # Чекап, приёмка и оценка работают в одних и тех же городах (решение пользователя 2026-12-03)

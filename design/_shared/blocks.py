@@ -517,6 +517,22 @@ def detail_cards(items, h=None, note=None, id=None, alt=False, cols=3):
     return sec('<div class="grid g%d">%s</div>%s' % (cols, cards, n), id=id, alt=alt, h=h)
 
 
+def work_cards(items, h=None, note=None, id=None, alt=False, cols=3):
+    """Карточка услуги: заголовок, список работ, кнопка «Подробнее». Кнопка открывает окошко рядом, поверх страницы, без затемнения.
+    items = [(значок, заголовок, [работы], html окошка или [html, html] для окошка в две колонки), ...]."""
+    cards = ''
+    for k, (i, t, pts, more) in enumerate(items, 1):
+        wide = isinstance(more, (list, tuple))
+        body = ''.join('<div>%s</div>' % x for x in (more if wide else [more]))
+        pid = '%s-pop-%d' % (id or 'wc', k)
+        cards += ('<article class="card wc"><h3 class="dc-head"><span class="ico">%s</span><b>%s</b></h3><div class="dc-list">%s</div>'
+                  '<div class="pop"><button type="button" class="dc-more" data-pop aria-expanded="false" aria-controls="%s">Подробнее</button>'
+                  '<div class="pop-box%s" id="%s" role="group" aria-label="%s" hidden><button type="button" class="pop-x" data-pop-close aria-label="Закрыть">×</button>%s</div></div></article>'
+                  % (i, t, ''.join('<span>%s</span>' % x for x in pts), pid, ' wide' if wide else '', pid, t, body))
+    n = '<p class="note-foot">%s</p>' % note if note else ''
+    return sec('<div class="grid g%d">%s</div>%s' % (cols, cards, n), id=id, alt=alt, h=h)
+
+
 # ------------------------------------------------------------------ Строка-ссылка
 def strip(text, link, icon=None, id=None, alt=False):
     """Узкая строка с одной ссылкой, например вход для партнёров на страницах физлиц. link = (текст, ссылка)."""
@@ -884,12 +900,13 @@ def connect(service=None, buy=None, use=None, buy_btn='Оформить серв
 
 
 # ------------------------------------------------------------------ Партнёрам
-def partner_block(title, lead, points, id=None, alt=False, kicker='Для бизнеса', button=None):
-    """Кнопка ведёт на «Стать партнёром по продажам»: там условия и форма. button — другая кнопка."""
+def partner_block(title, lead, points, id=None, alt=False, kicker='Для бизнеса', button=None, card=False):
+    """Кнопка ведёт на «Стать партнёром по продажам»: там условия и форма. button — другая кнопка.
+    card=True — блок в серой карточке, для белой секции."""
     pts = ''.join('<div class="pt"><span class="ico">%s</span><div><h4>%s</h4><p>%s</p></div></div>' % p for p in points)
-    inner = ('<div class="partner"><div class="it-body"><p class="kicker">%s</p><h2>%s</h2><p class="lead">%s</p>'
+    inner = ('<div class="partner%s"><div class="it-body"><p class="kicker">%s</p><h2>%s</h2><p class="lead">%s</p>'
              '<div class="btns">%s</div></div><div class="grid">%s</div></div>'
-             % (kicker, title, lead, button or btn('Стать партнёром', L('sales')), pts))
+             % (' partner-card' if card else '', kicker, title, lead, button or btn('Стать партнёром', L('sales')), pts))
     return sec(inner, id=id, alt=alt)
 
 

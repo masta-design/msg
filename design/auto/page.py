@@ -45,4 +45,4 @@ def p_auto():
               ('Можно ли купить сервис без КАСКО?', 'Да. КАСКО нужно только для «Шиномонтажа», подойдёт полис любой страховой компании.')],
              h=head('Вопросы и ответы'))
     lf = lead_form('Оставьте заявку', 'Подберём сервис для вашего автомобиля и ответим на вопросы.', fields=['city'])
-    return h + grid + c + tb + tf + cn + wy + partner_strip(alt=True) + fq + lf
+    return h + grid + c + tb + tf + cn + wy + partner_card() + fq + lf

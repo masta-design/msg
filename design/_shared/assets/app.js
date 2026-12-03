@@ -307,6 +307,35 @@
     if (m && box.querySelector('[data-try-item="' + m[1] + '"]')) show(m[1]);
   });
 
+  /* ---------- Окошко «Подробнее» рядом с кнопкой ---------- */
+  function closePops(except) {
+    document.querySelectorAll('[data-pop][aria-expanded="true"]').forEach(function (b) {
+      if (b === except) return;
+      b.setAttribute('aria-expanded', 'false');
+      document.getElementById(b.getAttribute('aria-controls')).hidden = true;
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pop]');
+    if (!b) {
+      if (e.target.closest('[data-pop-close]') || !e.target.closest('.pop-box')) closePops();
+      return;
+    }
+    closePops(b);
+    var box = document.getElementById(b.getAttribute('aria-controls')), open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    box.hidden = !open;
+    if (!open) return;
+    // снизу не помещается, а сверху (под закреплённым подменю) места хватает — открыть вверх
+    box.classList.remove('up');
+    var r = b.getBoundingClientRect(), h = box.offsetHeight + 16;
+    if (r.bottom + h > window.innerHeight && r.top - h > 64) box.classList.add('up');
+  });
+  document.addEventListener('keydown', function (e) {
+    var b = e.key === 'Escape' && document.querySelector('[data-pop][aria-expanded="true"]');
+    if (b) { closePops(); b.focus(); }
+  });
+
   /* ---------- Реквизиты: копирование ---------- */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-copy]');
