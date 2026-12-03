@@ -405,12 +405,14 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-copy]');
     if (!b || !navigator.clipboard) return;
-    var text = Array.prototype.map.call(b.parentElement.querySelectorAll('dl > div'), function (r) {
-      return r.querySelector('dt').textContent + ': ' + r.querySelector('dd').textContent;
+    var label = b.dataset.label || (b.dataset.label = b.textContent);
+    var text = Array.prototype.map.call(b.closest('section').querySelectorAll('.dt-line'), function (r) {
+      var c = Array.prototype.map.call(r.children, function (x) { return x.textContent.trim(); });
+      return c[0] + ': ' + c.slice(1).join(', ');
     }).join('\n');
     navigator.clipboard.writeText(text).then(function () {
       b.textContent = 'Скопировано';
-      setTimeout(function () { b.textContent = 'Скопировать реквизиты'; }, 2000);
+      setTimeout(function () { b.textContent = label; }, 2000);
     });
   });
 

@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 import blocks as B
-from blocks import (L, M, ph, head, sec, btn, check_list, hero, subnav, services_grid, img_text, compare_table, details_list, steps, stats,
-                    cases, geography, gallery, reviews, faq, documents, lead_form, cta, partner_block, partners_slider, intro_cards,
-                    steps_image, promo, rich_text, note_block, ann, modal_html, contact_cards, offices, requisites, hero_photo,
-                    situation_tabs, directions, partner_entries, PHONE, PHONE_TEL, connect, why_block, savings, payout,
-                    yes_no, work_cards, icon_cards, post_cards, page_tabs, acc_side)
+from blocks import (L, M, ph, head, sec, btn, check_list, hero, subnav, img_cards, img_text, tariff_table, data_table, vs_table, accordion, steps,
+                    geography, gallery, reviews, documents, lead_form, cta, partner_block, partners_slider,
+                    promo, rich_text, note_block, ann, modal_html, contact_cards,
+                    situation_tabs, directions, PHONE, PHONE_TEL, connect, why_block, savings, payout,
+                    yes_no, icon_cards, page_tabs)
 
 # =================================================================== Глобальные элементы
 # Навигация по аудиториям: один источник для шапки и футера.
@@ -117,14 +117,15 @@ def footer(active='', page=''):
             '<div class="ftr-bottom"><span>© 2026 ООО «МультиСервисГарант»</span>'
             '<a href="%s">Политика обработки персональных данных</a>'
             '<a href="%s">Согласие на обработку персональных данных</a>'
-            '<a href="%s">Библиотека секций (для команды)</a></div></div></footer>'
+            '<a href="%s">Библиотека секций (для команды)</a>'
+            '<a href="%s">Демо-страница вариантов (временно)</a></div></div></footer>'
             % (L('home'), PHONE_TEL, PHONE, lead_btn(active, page, 'secondary'),
                col('Наши сервисы', [('Все сервисы', L('services')), ('Сервисы для недвижимости', L('realty')),
                                     ('Сервисы для авто', L('auto')), ('Сервисы для жизни', L('life')), ('Акции', L('promo'))]),
                col('Клиентам', links(NAV_CLIENTS)),
                col('Партнёрам', links(NAV_PARTNERS)),
                col('Информация', links(NAV_INFO)),
-               L('privacy'), L('consent'), L('blocks')))
+               L('privacy'), L('consent'), L('blocks'), L('lab')))
 
 
 HOME = ('Главная', None)
@@ -210,7 +211,7 @@ def life_cards():
 
 def related(keys, alt=False, group='realty'):
     page, text = RELATED_ALL[group]
-    return services_grid([CARDS[k] for k in keys], variant='slider', id='related', alt=alt,
+    return img_cards([CARDS[k] for k in keys], variant='slider', id='related', alt=alt,
                          h=head('Связанные сервисы', right='<a class="link-more" href="%s">%s →</a>' % (L(page), text)))
 
 
@@ -220,7 +221,13 @@ FIGURES = [('500 000+', 'клиентов с 2023 года'), ('1 500+', 'исп
 
 
 def stats_std(alt=False):
-    return stats(FIGURES, alt=alt)
+    """«Почему МСГ», вариант «Только цифры»: общие цифры компании."""
+    return why_block(None, FIGURES, id=None, alt=alt)
+
+
+def faq(items, ask=True, **kw):
+    """«Вопросы и ответы»: аккордеон с плашкой «Не нашли ответ?» (ask=False — без неё, ask='partner' — для партнёров)."""
+    return accordion(items, ask=ask, **kw)
 
 
 def why(items, alt=False, **kw):

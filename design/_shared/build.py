@@ -50,6 +50,7 @@ PAGES = [
     ('consent', 'p_consent', 'Согласие на обработку персональных данных', '', lambda: C(('Согласие на обработку персональных данных', None))),
     ('privacy', 'p_privacy', 'Политика обработки персональных данных', '', lambda: C(('Политика обработки персональных данных', None))),
     ('stub', 'p_stub', 'Страница не найдена', '', lambda: C(('Страница не найдена', None))),
+    ('lab', 'p_lab', 'Демо-страница вариантов', '', lambda: C(('Демо-страница вариантов', None))),
 ]
 
 FONT = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
