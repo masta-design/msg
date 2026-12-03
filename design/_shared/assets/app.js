@@ -163,6 +163,7 @@
       box.hidden = !opts.fields;
       box.querySelectorAll('[data-extra]').forEach(function (x) { x.hidden = need.indexOf(x.getAttribute('data-extra')) < 0; });
     });
+    if (opts.city) modal.querySelectorAll('input[name="city"]').forEach(function (x) { x.value = opts.city; });
     modal.classList.add('is-open');
     document.body.style.overflow = 'hidden';
     setTimeout(function () {
@@ -176,7 +177,7 @@
     if (t) {
       e.preventDefault();
       openModal({ tab: t.getAttribute('data-modal-tab'), service: t.getAttribute('data-modal-service'), tariff: t.getAttribute('data-modal-tariff'),
-        fields: t.getAttribute('data-modal-fields'), title: t.textContent.trim() });
+        fields: t.getAttribute('data-modal-fields'), title: t.textContent.trim(), city: t.getAttribute('data-modal-city') });
       return;
     }
     if (e.target === modal || e.target.closest('.modal-x') || e.target.closest('[data-close]')) closeModal();
@@ -239,18 +240,20 @@
   });
 
   /* ---------- География: поле «Ваш город» показывает, какие услуги там есть ---------- */
-  document.addEventListener('input', function (e) {
-    if (!e.target.matches('[data-geo-find]')) return;
-    var sec = e.target.closest('section'), res = sec.querySelector('.geo-res');
+  // exact — клик по городу в списке: только этот город, без похожих
+  function geoShow(sec, value, exact) {
+    var res = sec.querySelector('.geo-res'), pick = sec.querySelector('.geo-pick');
     var norm = function (s) { return s.toLowerCase().replace(/ё/g, 'е').replace(/\u00a0/g, ' ').trim(); };
-    var q = norm(e.target.value);
+    var q = norm(value);
     res.textContent = '';
     if (q.length < 2) return;
     var names = Array.prototype.map.call(sec.querySelectorAll('[data-tab]'), function (b) { return b.firstChild.textContent.trim(); });
+    if (!names.length) names = ['Услуга доступна'];
     var hits = {};
-    sec.querySelectorAll('[data-panel]').forEach(function (p, i) {
+    sec.querySelectorAll('.geo-wrap').forEach(function (p, i) {
       p.querySelectorAll('.cities li').forEach(function (li) {
-        if (norm(li.textContent).indexOf(q) === 0) (hits[li.textContent] = hits[li.textContent] || {})[i] = true;
+        var n = norm(li.textContent);
+        if (exact ? n === q : n.indexOf(q) === 0) (hits[li.textContent] = hits[li.textContent] || {})[i] = true;
       });
     });
     var list = Object.keys(hits).sort(function (a, b) { return a.localeCompare(b, 'ru'); }).slice(0, 4);
@@ -264,14 +267,36 @@
         if (!hits[city][i]) li.className = 'off';
         ul.appendChild(li);
       });
-      box.appendChild(b); box.appendChild(ul); res.appendChild(box);
+      box.appendChild(b); box.appendChild(ul);
+      if (pick) {
+        var act = pick.content.firstElementChild.cloneNode(true);
+        act.setAttribute('data-modal-city', city.replace(/ /g, ' '));
+        box.appendChild(act);
+      }
+      res.appendChild(box);
     });
     if (!list.length) {
-      var p = document.createElement('p');
-      p.className = 'muted';
-      p.textContent = 'Такого города нет в\u00a0списках. Специалист приедет и\u00a0на\u00a0расстояние до\u00a050\u00a0км от\u00a0города из\u00a0списка, уточните у\u00a0диспетчера.';
-      res.appendChild(p);
+      var none = document.createElement('div'), p = document.createElement('p'), act = sec.querySelector('.geo-btn .btn');
+      none.className = 'geo-hit geo-none';
+      p.textContent = 'В\u00a0этом городе услуги нет';
+      none.appendChild(p);
+      if (act) none.appendChild(act.cloneNode(true));
+      res.appendChild(none);
     }
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target.matches('[data-geo-find]')) geoShow(e.target.closest('section'), e.target.value);
+  });
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-city]');
+    if (!c) return;
+    var sec = c.closest('section'), name = c.textContent.replace(/ /g, ' ');
+    sec.querySelector('[data-geo-find]').value = name;
+    geoShow(sec, name, true);
+    sec.querySelector('.geo-res .btn').focus({ preventScroll: true });
+    // карточка города выше списка: если она не видна, прокручиваем к заголовку секции
+    var head = sec.querySelector('.sec-head');
+    if (head.getBoundingClientRect().top < parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) head.scrollIntoView({ behavior: 'smooth' });
   });
 
   /* ---------- Вкладки-чипы ---------- */

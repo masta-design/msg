@@ -206,16 +206,22 @@ a.offer:hover{border-color:var(--border-strong);color:var(--text-primary);text-d
 }
 
 /* ---------- Поле «Ваш город» ---------- */
-.geo-find{display:grid;grid-template-columns:400px 1fr;gap:24px 32px;align-items:start;margin-bottom:40px}
-.geo-find:has(.geo-res:empty){grid-template-columns:400px}
-.geo-res{display:grid;gap:12px;min-width:0}
+.geo-find{flex:0 0 400px}
+.geo-res{display:grid;gap:12px}
+.geo-res:not(:empty){margin-bottom:32px}
 .geo-hit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:8px 24px;padding:14px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r-card)}
 .geo-hit ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
 .geo-hit li::before{content:"\2713";margin-right:8px;color:var(--text-link);font-weight:var(--fw-bold)}
 .geo-hit li.off{color:var(--text-secondary)}
 .geo-hit li.off::before{content:"\2014";color:var(--text-secondary)}
-@media (max-width:1024px){.geo-find,.geo-find:has(.geo-res:empty){grid-template-columns:1fr}}
-@media (max-width:768px){.geo-hit,.geo-hit ul{grid-template-columns:1fr}}
+.geo-hit:has(> .btn){grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) auto;align-items:center}
+button.link-more{padding:0;border:0;background:none;font-family:inherit;font-size:var(--fs-m);line-height:24px;color:var(--text-link);cursor:pointer}
+button.link-more:hover{color:var(--text-link-hover)}
+.cities button{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.cities button:hover{color:var(--text-link)}
+.geo-none{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+@media (max-width:1024px){.geo-find{flex-basis:300px}}
+@media (max-width:768px){.geo-find{flex:none;width:100%}.geo-hit,.geo-hit:has(> .btn),.geo-hit ul{grid-template-columns:1fr}}
 
 /* ---------- Формы: сервис, дополнительные поля, вопрос ---------- */
 [hidden]{display:none!important}

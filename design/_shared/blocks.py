@@ -490,26 +490,33 @@ def cases(items, h=None, id=None, alt=False):
     return sec(inner, id=id, alt=alt, h=h)
 
 # ------------------------------------------------------------------ География
-def geography(groups, title, lead=None, note=None, id=None, alt=False, button=None, search=False):
+def geography(groups, title, lead=None, note=None, id=None, alt=False, button=None, search=False, pick=None):
     """Где доступна услуга. groups — список городов или [(название, [города]), ...]: тогда вкладки-чипы с числом городов.
-    Больше 40 городов — кнопка «Показать все». search=True (нужны вкладки) — поле «Ваш город»: показывает, какие из услуг там есть."""
+    Больше 40 городов — ссылка «Показать все города». search=True (для длинных списков) — поле «Ваш город» справа от заголовка, ответ полосой под заголовком.
+    button — кнопка под списком; если города нет, поиск показывает её и в ответе.
+    pick (нужен search=True) — кнопка заявки для карточки города: города в списке становятся кликабельными, клик открывает ту же карточку, что и поиск."""
+    li = '<li><button type="button" data-city>%s</button></li>' if pick else '<li>%s</li>'
+
     def cities(items):
         many = len(items) > 40
-        more = ('<button type="button" class="btn btn-secondary btn-sm" data-more style="margin-top:24px">Показать все города (%d)</button>' % len(items)
+        more = ('<button type="button" class="link-more" data-more style="margin-top:24px">Показать все города (%d)</button>' % len(items)
                 if many else '')
-        return '<ul class="plain cities cities-lg%s">%s</ul>%s' % (' more' if many else '', ''.join('<li>%s</li>' % c for c in items), more)
+        return '<ul class="plain cities cities-lg%s">%s</ul>%s' % (' more' if many else '', ''.join(li % c for c in items), more)
     n = '<p class="note-foot">%s</p>' % note if note else ''
-    b = '<div class="btns" style="margin-top:24px">%s</div>' % button if button else ''
+    b = '<div class="btns geo-btn" style="margin-top:24px">%s</div>' % button if button else ''
+    find = ('<div class="field geo-find"><label for="geo-city">Ваш город</label><input id="geo-city" type="search" autocomplete="off" '
+            'placeholder="Начните вводить название" data-geo-find></div>') if search else None
+    res = '<div class="geo-res" aria-live="polite"></div>' if search else ''
+    res += '<template class="geo-pick">%s</template>' % pick if pick else ''
+    h = head(title, lead, right=find)
     if isinstance(groups[0], str):
-        return sec('<div class="geo-wrap">%s</div>%s%s' % (cities(groups), n, b), id=id, alt=alt, h=head(title, lead))
-    find = ('<div class="geo-find"><div class="field"><label for="geo-city">Ваш город</label><input id="geo-city" type="search" autocomplete="off" '
-            'placeholder="Начните вводить название" data-geo-find></div><div class="geo-res" aria-live="polite"></div></div>') if search else ''
+        return sec('%s<div class="geo-wrap">%s</div>%s%s' % (res, cities(groups), n, b), id=id, alt=alt, h=h)
     tabs, panels = '', ''
     for i, (name, items) in enumerate(groups):
         tabs += ('<button type="button" class="chip%s" role="tab" aria-selected="%s" data-tab="%d">%s <span class="count">%d</span></button>'
                  % (' is-active' if i == 0 else '', 'true' if i == 0 else 'false', i, name, len(items)))
         panels += '<div class="geo-wrap" role="tabpanel" data-panel="%d"%s>%s</div>' % (i, '' if i == 0 else ' hidden', cities(items))
-    return sec('%s<div data-tabs><div class="tab-chips" role="tablist">%s</div>%s</div>%s%s' % (find, tabs, panels, n, b), id=id, alt=alt, h=head(title, lead))
+    return sec('%s<div data-tabs><div class="tab-chips" role="tablist">%s</div>%s</div>%s%s' % (res, tabs, panels, n, b), id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Контакты
