@@ -72,14 +72,34 @@ a.offer:hover{border-color:var(--border-strong);color:var(--text-primary);text-d
 .offer-body{padding:20px 24px 24px;display:flex;flex-direction:column;gap:12px;flex:1}
 .offer h5{margin:0 0 6px;font-size:var(--fs-s);font-weight:var(--fw-bold)}
 .offer ul{margin:0;padding-left:18px;color:var(--text-secondary);font-size:var(--fs-s);line-height:20px;display:grid;gap:4px}
-.offer-foot{margin-top:auto;padding-top:8px}
+.offer-foot{margin-top:auto;padding-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.offer-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.offer-price span{flex-basis:100%;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+.offer-price s{color:var(--text-secondary)}
+.offer-price b{font-size:24px;line-height:32px}
+
+.rich .svc-h h3{margin-top:0} /* карточка сервиса в конце статьи */
+
+/* ---------- Вкладки на всю страницу («Акции») ---------- */
+.page-tabs > .wrap > .tab-chips{margin-bottom:0}
+.page-tabs > [data-panel] > .sec:first-child{padding-top:40px}
+
+/* ---------- Контакты: крупный блок колл-центра и карточки рядом ---------- */
+.ct-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.ct-main{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:32px;padding:40px;border:0;background:var(--bg-alt)}
+.sec.alt .ct-main{background:#fff}
+.ct-tel{color:var(--text-primary)}
+.ct-links{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+@media (max-width:900px){.ct-grid{grid-template-columns:1fr}.ct-main{grid-column:auto;grid-row:auto;padding:24px}}
 
 /* ---------- Формы: выпадающий список и поля партнёра ---------- */
 .field select{width:100%;height:48px;border:1px solid var(--line);border-radius:var(--r-btn);padding:0 14px;font:var(--fs-m) var(--font);color:var(--text-primary);background:#fff}
 .field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .field.err textarea,.field.err select{border-color:var(--text-error)}
-.only-partner{display:none}
-.mode-partner .only-partner{display:block}
+.form-part{display:grid;gap:14px}
+.form-part .agree{margin-top:-4px}
+.field .form-hint{margin-top:4px}
+.field input:disabled{background:var(--bg-alt)}
 
 /* ---------- Выбор по ситуации ---------- */
 .st-card{display:flex;gap:16px;align-items:flex-start;color:var(--text-primary);transition:border-color .15s}
@@ -222,7 +242,7 @@ button.link-more:hover{color:var(--text-link-hover)}
 .form-svc b{font-weight:var(--fw-bold)}
 .extras{display:flex;flex-wrap:wrap;gap:14px}
 .extras > div{flex:1 1 200px;min-width:0}
-.mode-partner .extras,.mode-partner .form-svc{display:none}
+.form-svc span{display:block}
 .field-l{display:block;font-size:var(--fs-s);font-weight:var(--fw-medium);margin-bottom:6px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg-alt);padding:4px;border-radius:10px}
 .seg label{margin:0;position:relative;cursor:pointer}
@@ -230,8 +250,11 @@ button.link-more:hover{color:var(--text-link-hover)}
 .seg span{display:block;padding:10px 8px;border-radius:8px;text-align:center;font:var(--fw-medium) var(--fs-s)/16px var(--font);color:var(--text-secondary)}
 .seg input:checked + span{background:#fff;color:var(--text-primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .seg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
-.fw-ask,.mode-ask .fw-main,.mode-ask .mtabs{display:none}
-.mode-ask .fw-ask{display:block}
+.seg-2{grid-template-columns:repeat(2,1fr)}
+.fw-ask,.fw-partner,.mode-ask .fw-main,.mode-partner .fw-main,.mode-ask .mtabs{display:none}
+.mode-ask .fw-ask,.mode-partner .fw-partner{display:block}
+.fw-partner > .form-wrap{margin-top:14px}
+.mode-cert .not-cert{display:none}
 
 /* ---------- Первый экран главной ----------
    Высота фото считается от высоты окна, чтобы строка под ним помещалась на первый экран. */

@@ -4,6 +4,8 @@ import re
 
 PHONE = '+7 804 700-02-24'
 PHONE_TEL = '+78047000224'
+PARTNER_MAIL = 'service@msgrf.ru'  # партнёрам и исполнителям клиент просил указывать только её
+WORK_HOURS = 'по будням с 9:00 до 18:00 по Москве'  # часы офиса от клиента; будни и часовой пояс демо
 
 
 # внутреннее имя страницы → папка в design/
@@ -16,7 +18,7 @@ FOLDERS = {'home': 'home', 'services': 'our-services', 'realty': 'real-estate', 
            # клиентам, партнёрам, информация, акции
            'howto': 'how-to-get', 'refund': 'refund', 'faq': 'faq', 'sales': 'sales-partner', 'contractor': 'contractor',
            'contacts': 'contacts', 'docs': 'legal-info', 'about': 'about', 'news': 'news', 'article': 'news-article',
-           'promo': 'promo', 'promo-clients': 'promo-clients', 'promo-partners': 'promo-partners'}
+           'promo': 'promo'}
 
 
 def L(name, anchor=''):
@@ -32,9 +34,10 @@ SERVICE_FIELDS = {'Домовой сервис': ['city'], 'Чекап недв�
                   'Гарантия на шины и диски': ['city'], 'Шиномонтаж': ['city']}
 
 
-def M(tab='buy', service=None, tariff=None, fields=None):
+def M(tab='buy', service=None, tariff=None, fields=None, promo=None, who=None):
     """Кнопка открывает окно заявки. tab: buy, cert, partner или ask (форма вопроса). Заголовок окна берётся из текста кнопки.
-    fields — дополнительные поля; по умолчанию для заявки на сервис берутся из SERVICE_FIELDS."""
+    fields — дополнительные поля; по умолчанию для заявки на сервис берутся из SERVICE_FIELDS. promo — название акции, оно попадает в заявку.
+    who — какая заявка открыта на вкладке «Партнёрство»: sales (продавать) или contractor (выполнять услуги)."""
     a = ' data-modal data-modal-tab="%s"' % tab
     if fields is None:
         fields = SERVICE_FIELDS.get(service, []) if tab == 'buy' else []
@@ -44,6 +47,10 @@ def M(tab='buy', service=None, tariff=None, fields=None):
         a += ' data-modal-service="%s"' % service
     if tariff:
         a += ' data-modal-tariff="%s"' % tariff
+    if promo:
+        a += ' data-modal-promo="%s"' % promo
+    if who:
+        a += ' data-modal-who="%s"' % who
     return a
 
 
@@ -110,20 +117,22 @@ def hero_media(label, ratio, video=None):
     return '<div class="ph%s hero-video" data-video="%s">%s</div>' % (r, video, inner)
 
 
-def hero(variant='A', h1='', lead=None, bullets=None, buttons=None, img=None, price=None, video=None, under=None):
+def hero(variant='A', h1='', lead=None, bullets=None, buttons=None, img=None, price=None, video=None, under=None, offer=None):
+    """under — строка под ценой (D) или под кнопками и текстом (остальные варианты); offer — строка об акции под ценой (D)."""
     l = '<p class="lead">%s</p>' % lead if lead else ''
     bl = check_list(bullets) if bullets else ''
     # вариант C — компактный, только заголовок и подзаголовок, без кнопок
     bt = '<div class="btns">%s</div>' % ''.join(buttons) if buttons and variant != 'C' else ''
     if variant == 'D':
         # вариант D — текст, стоимость и изображение; price = (подпись, значение), under — строка под ценой
-        u = '<span class="hero-under">%s</span>' % under if under else ''
+        u = ''.join('<span class="hero-under">%s</span>' % x for x in (offer, under) if x)
         pr = ('<div class="hero-price"><span class="caption">%s</span>'
               '<div class="tariff-price">%s</div>%s</div>' % (price + (u,))) if price else ''
         note = '<p class="caption hero-note">%s</p>' % PRICE_NOTE if price else ''
         body = '<div class="hero-body"><h1>%s</h1>%s%s%s%s%s</div>' % (h1, l, bl, pr, bt, note)
         return '<section class="hero"><div class="wrap hero-a">%s%s</div></section>' % (body, hero_media(img, '4x3', video))
-    body = '<div class="hero-body"><h1>%s</h1>%s%s%s</div>' % (h1, l, bl, bt)
+    u = '<p class="hero-under">%s</p>' % under if under else ''
+    body = '<div class="hero-body"><h1>%s</h1>%s%s%s%s</div>' % (h1, l, bl, bt, u)
     if variant == 'A':
         return '<section class="hero"><div class="wrap hero-a">%s%s</div></section>' % (body, hero_media(img, '4x3', video))
     if variant == 'B':
@@ -556,8 +565,16 @@ def geography(groups, title, lead=None, note=None, id=None, alt=False, button=No
 
 
 # ------------------------------------------------------------------ Контакты
-def contact_cards(items, h=None, id=None, alt=False):
-    """Способы связи: значок, назначение, крупная ссылка или значение, пояснение. items = [(ico, title, value_html, desc), ...]."""
+def contact_cards(items, h=None, id=None, alt=False, main=None):
+    """Способы связи: значок, назначение, крупная ссылка или значение, пояснение. items = [(ico, title, value_html, desc), ...].
+    main=(ico, title, текст, крупное значение, подсказка, кнопка) — вариант B: главный способ связи крупным блоком, остальные карточками рядом и ниже;
+    desc в нём — <span> с пояснением и ссылки, каждая с новой строки."""
+    if main:
+        big = ('<div class="card ct-main"><div class="it-body"><span class="ico">%s</span><h2>%s</h2><p>%s</p>%s</div>'
+               '<div class="it-body"><p>%s</p>%s</div></div>' % main)
+        return sec('<div class="ct-grid">%s%s</div>' % (big, ''.join(
+            '<div class="card contact"><span class="ico">%s</span><h4>%s</h4><div class="contact-v">%s</div><div class="muted small ct-links">%s</div></div>' % i
+            for i in items)), id=id, alt=alt, h=h)
     cards = ''.join('<div class="card contact"><span class="ico">%s</span><h4>%s</h4><div class="contact-v">%s</div><p class="muted small">%s</p></div>' % i
                     for i in items)
     return sec('<div class="grid g3">%s</div>' % cards, id=id, alt=alt, h=h)
@@ -582,11 +599,14 @@ def requisites(rows, h=None, note=None, id=None, alt=False):
 # ------------------------------------------------------------------ Карточки акций и новостей
 def post_cards(items, h=None, note=None, id=None, alt=False, demo=True):
     """Изображение 3:2, подпись, заголовок, текст. Новость: date, tag, href — карточка целиком ссылка.
-    Акция: until, terms (условия, необязательно), button. items = [dict(img, title, text, ...)]."""
+    Акция: until, price (необязательно; (подпись или None, цена до, цена после)), terms (условия, необязательно), button. items = [dict(img, title, text, ...)]."""
     cards = ''
     for c in items:
         cap = c['until'] if c.get('until') else '%s, %s' % (c['date'], c['tag'])
         terms = '<div><h5>Условия</h5><ul>%s</ul></div>' % ''.join('<li>%s</li>' % t for t in c['terms']) if c.get('terms') else ''
+        if c.get('price'):
+            lb, old, new = c['price']
+            terms = '<p class="offer-price">%s<s>%s</s><b>%s</b></p>' % ('<span>%s</span>' % lb if lb else '', old, new) + terms
         foot = '<div class="offer-foot">%s</div>' % c['button'] if c.get('button') else ''
         tag, attr = ('a', ' href="%s"' % c['href']) if c.get('href') else ('article', '')
         cards += ('<%s class="card offer"%s>%s<div class="offer-body"><span class="caption">%s%s</span><h3>%s</h3><p class="muted">%s</p>%s%s</div></%s>'
@@ -596,6 +616,16 @@ def post_cards(items, h=None, note=None, id=None, alt=False, demo=True):
 
 
 # ------------------------------------------------------------------ Галерея
+def page_tabs(items):
+    """Вкладки на всю страницу: переключают все секции под ними. items = [(якорь, название, секции), ...]; ссылка с якорем открывает свою вкладку."""
+    chips, panels = '', ''
+    for i, (key, name, html) in enumerate(items):
+        chips += ('<button type="button" class="chip%s" role="tab" aria-selected="%s" data-tab="%d" data-tab-id="%s">%s</button>'
+                  % (' is-active' if i == 0 else '', 'true' if i == 0 else 'false', i, key, name))
+        panels += '<div role="tabpanel" data-panel="%d"%s>%s</div>' % (i, '' if i == 0 else ' hidden', html)
+    return '<div class="page-tabs" data-tabs><div class="wrap"><div class="tab-chips" role="tablist">%s</div></div>%s</div>' % (chips, panels)
+
+
 def gallery(items, variant='B', h=None, id=None, alt=False, cols=4):
     if variant == 'A':
         slides = ''.join('<figure class="gal-item">%s<figcaption>%s</figcaption></figure>' % (ph(i, '21x9'), c) for i, c in items)
@@ -622,13 +652,17 @@ def reviews(items, h=None, csi=None, id=None, alt=False, demo=True):
 
 # ------------------------------------------------------------------ FAQ
 def faq(items, h=None, id=None, alt=False, service=None, ask=True):
-    """ask=False — без плашки «Не нашли ответ?» (когда на странице несколько групп вопросов)."""
+    """ask=False — без плашки «Не нашли ответ?» (когда на странице несколько групп вопросов);
+    ask='partner' — для партнёрских страниц: почта сервисного отдела и кнопка к форме заявки внизу."""
     out = ''.join('<details%s><summary><span>%s</span></summary><div class="acc-body"><p>%s</p></div></details>'
                   % (' open' if i == 0 else '', q, a) for i, (q, a) in enumerate(items))
     if not ask:
         return sec(acc_box(out), id=id, alt=alt, h=h)
-    ask = ('<aside class="ask"><span class="ico">💬</span><h4>Не нашли ответ?</h4><p class="muted">Задайте вопрос, и специалист ответит '
-           'по телефону, в мессенджере или на почту.</p>%s</aside>' % btn('Задать вопрос', '#', 'primary', M('ask', service)))
+    text, b = ('Задайте вопрос, и специалист ответит по телефону, в мессенджере или на почту.', btn('Задать вопрос', '#', 'primary', M('ask', service)))
+    if ask == 'partner':
+        text, b = ('Напишите в сервисный отдел на <a href="mailto:%s">%s</a> или оставьте заявку.' % (PARTNER_MAIL, PARTNER_MAIL),
+                   btn('Оставить заявку', '#form', 'primary'))
+    ask = '<aside class="ask"><span class="ico">💬</span><h4>Не нашли ответ?</h4><p class="muted">%s</p>%s</aside>' % (text, b)
     return sec('<div class="faq-grid">%s%s</div>' % (acc_box(out), ask), id=id, alt=alt, h=h)
 
 
@@ -656,16 +690,28 @@ SERVICE_NAMES = ['Домовой сервис', 'Чекап недвижимос
                  'Гарантия на шины и диски', 'Шиномонтаж', 'Финансовый защитник', 'МультиЗащита', 'Личный эксперт для самозанятых', 'Юридическая помощь']
 
 
-def field(label, name, req=False, kind='text', hint='', cls=''):
+def field(label, name, req=False, kind='text', hint='', cls='', tip=None):
+    """kind: тип поля ввода, 'area', 'service' (список сервисов) или список вариантов; hint — подсказка внутри поля, tip — строка под ним."""
     r = ' <i>*</i>' if req else ''
     q = ' required' if req else ''
-    if kind == 'area':
+    if kind == 'service':
+        kind, hint = SERVICE_NAMES, hint or 'Выберите сервис'
+    if isinstance(kind, (list, tuple)):
+        inp = '<select name="%s"%s><option value="">%s</option>%s</select>' % (name, q, hint or 'Выберите', ''.join('<option value="%s">%s</option>' % (x, x) for x in kind))
+    elif kind == 'area':
         inp = '<textarea name="%s" placeholder="%s"%s></textarea>' % (name, hint, q)
-    elif kind == 'service':
-        inp = '<select name="%s"%s><option value="">Выберите сервис</option>%s</select>' % (name, q, ''.join('<option>%s</option>' % x for x in SERVICE_NAMES))
     else:
         inp = '<input name="%s" type="%s" placeholder="%s"%s>' % (name, kind, hint, q)
-    return '<div class="field%s"><label>%s%s</label>%s</div>' % ((' ' + cls) if cls else '', label, r, inp)
+    t = '<p class="form-hint">%s</p>' % tip if tip else ''
+    return '<div class="field%s"><label>%s%s</label>%s%s</div>' % ((' ' + cls) if cls else '', label, r, inp, t)
+
+
+def seg(label, name, options, cls=''):
+    """Переключатель: options = [(значение, подпись), ...], выбран первый."""
+    o = ''.join('<label><input type="radio" name="%s" value="%s"%s><span>%s</span></label>' % (name, v, ' checked' if i == 0 else '', t)
+                for i, (v, t) in enumerate(options))
+    return ('<div class="field"><span class="field-l">%s</span><div class="seg%s" role="radiogroup" aria-label="%s">%s</div></div>'
+            % (label, (' ' + cls) if cls else '', label, o))
 
 
 _PHONE_F = lambda: field('Телефон', 'phone', True, 'tel', '+7 ___ ___-__-__')
@@ -685,16 +731,16 @@ def extras(names=None):
 
 
 def svc_line(service=None):
-    """Строка «Сервис: …» в форме. Без сервиса скрыта, её заполняет окно заявки."""
-    return '<p class="form-svc"%s>Сервис: <b>%s</b></p>' % ('' if service else ' hidden', service or '')
+    """Строки «Сервис: …» и «Акция: …» в форме. Пустые скрыты, их заполняет окно заявки."""
+    h = '' if service else ' hidden'
+    return ('<p class="form-svc"%s><span data-line="service"%s>Сервис: <b>%s</b></span><span data-line="promo" hidden>Акция: <b></b></span></p>'
+            % (h, h, service or ''))
 
 
 def ask_fields(extra=''):
     """Форма вопроса: вопрос, имя и способ ответа; контактное поле зависит от способа."""
-    seg = ''.join('<label><input type="radio" name="reply" value="%s"%s><span>%s</span></label>' % (v, ' checked' if v == 'call' else '', t)
-                  for v, t in (('call', 'Звонок'), ('chat', 'Мессенджер'), ('mail', 'E-mail')))
     return (field('Ваш вопрос', 'question', True, 'area', 'Опишите ситуацию или спросите об условиях') + extra + field('Имя', 'name', True)
-            + '<div class="field"><span class="field-l">Как ответить</span><div class="seg" role="radiogroup" aria-label="Как ответить">%s</div></div>' % seg
+            + seg('Как ответить', 'reply', [('call', 'Звонок'), ('chat', 'Мессенджер'), ('mail', 'E-mail')])
             + '<div data-reply="call">%s</div>' % _PHONE_F()
             + '<div data-reply="chat" hidden>%s</div>' % _ROW(
                 '<div class="field"><label>Мессенджер</label><select name="messenger"><option>Telegram</option><option>MAX</option></select></div>',
@@ -703,20 +749,43 @@ def ask_fields(extra=''):
 
 
 # Виды форм: обычная заявка, партнёр по продажам, исполнитель услуг, заявление на возврат, вопрос.
-# Поля партнёра, исполнителя и возврата — по ответам клиента от 02.12.2026.
+# Поля партнёра, исполнителя и возврата — по ответам клиента от 02.12.2026. Добавлено по решению пользователя 2026-12-03 (аудит, часть 2):
+# статус и города у исполнителя; e-mail, сервис, место покупки и «Не помню номер» у возврата.
+# Функция полей получает extra — готовый HTML дополнительных полей (в заявке партнёра он заменяет «Интересующий продукт»).
+_PARTNER_OK = 'Сервисный отдел МСГ свяжется с вами в течение 1 рабочего дня и обсудит условия.'
+
+
+def _contractor(extra=''):
+    inn = field('ИНН', 'inn', True)
+    org = _ROW(field('Юридическое наименование', 'company', True), inn) + _ROW(field('Контактное лицо', 'name', True), _PHONE_F()) + _MAIL_F(True)
+    person = _ROW(field('ФИО', 'name', True), inn) + _ROW(_PHONE_F(), _MAIL_F(True))
+    return (seg('Кто вы', 'status', [('org', 'Компания'), ('ip', 'ИП'), ('self', 'Самозанятый')])
+            + '<div class="form-part" data-status="org ip">%s</div><div class="form-part" data-status="self" hidden>%s</div>' % (org, person)
+            + field('Города', 'cities', True, hint='Например, Казань и Набережные Челны')
+            + field('Какие услуги выполняете', 'works', True, 'area', 'Перечислите услуги') + extra)
+
+
+def _refund(extra=''):
+    cert = (field('Номер сертификата', 'cert', True, hint='Например, ДС-000123', tip='Указан в письме, которое пришло после покупки')
+            + '<label class="agree"><input type="checkbox" name="nocert" data-nocert> <span>Не помню номер, найдите по ФИО и телефону</span></label>')
+    return (field('ФИО', 'name', True, tip='Владельца сертификата')
+            + _ROW(field('Телефон', 'phone', True, 'tel', '+7 ___ ___-__-__', tip='Чтобы подтвердить заявление'),
+                   field('E-mail для подтверждения', 'email', True, 'email', 'name@mail.ru', tip='Пришлём копию заявления'))
+            + _ROW(field('Сервис', 'service', True, SERVICE_NAMES + ['Не помню'], 'Выберите сервис'),
+                   field('Где оформляли', 'place', True, ['В МСГ', 'У партнёра']))
+            + '<div class="form-part">%s</div>' % cert
+            + field('Причина расторжения', 'reason', True, 'area', 'Опишите в свободной форме') + extra)
+
+
 FORM_KINDS = {
-    'sales': (lambda: (_ROW(field('Юридическое наименование', 'company', True), field('ИНН', 'inn', True))
+    'sales': (lambda extra='': (_ROW(field('Юридическое наименование', 'company', True), field('ИНН', 'inn', True))
                        + _ROW(field('Контактное лицо', 'name', True), _PHONE_F()) + _MAIL_F(True)
-                       + field('Интересующий продукт', 'product', kind='service')),
-              'Отправить заявку', 'Сервисный отдел МСГ свяжется с вами и обсудит условия.'),
-    'contractor': (lambda: (_ROW(field('Юридическое наименование', 'company', True), field('ИНН', 'inn', True))
-                            + _ROW(field('Контактное лицо', 'name', True), _PHONE_F()) + _MAIL_F(True)
-                            + field('Какие услуги выполняете', 'works', True, 'area', 'Перечислите услуги и города')),
-                   'Отправить заявку', 'Сервисный отдел МСГ свяжется с вами и обсудит условия.'),
-    'refund': (lambda: (field('ФИО', 'name', True) + _ROW(_PHONE_F(), field('Номер сертификата', 'cert', True, hint='Например, ДС-000123'))
-                        + field('Причина расторжения', 'reason', True, 'area', 'Опишите причину в свободной форме')),
-               'Отправить заявление', 'Оператор свяжется с вами, проверит данные и расскажет о следующих шагах.'),
-    'ask': (ask_fields, 'Отправить вопрос', 'Ответим выбранным способом в течение 30 минут в рабочее время.'),
+                       + (extra or field('Интересующий продукт', 'product', kind='service'))),
+              'Отправить заявку', _PARTNER_OK),
+    'contractor': (_contractor, 'Отправить заявку', _PARTNER_OK),
+    # номер и дату в data-ref подставляет app.js
+    'refund': (_refund, 'Отправить заявление', '<b data-ref></b>Копию пришлём на e-mail. Оператор свяжется с вами, проверит данные и расскажет о следующих шагах.'),
+    'ask': (ask_fields, 'Отправить вопрос', 'Ответим выбранным способом в течение 30 минут в рабочее время: %s.' % WORK_HOURS),
 }
 OK_TITLES = {'refund': 'Заявление принято', 'ask': 'Вопрос отправлен'}
 
@@ -728,31 +797,34 @@ def _agree():
             % (doc('согласие на обработку персональных данных', 'consent'), doc('Политикой обработки персональных данных', 'privacy')))
 
 
-def form_fields(service=None, modal=False, kind=None, fields=None):
+def form_fields(service=None, modal=False, kind=None, fields=None, extra=''):
+    """extra — готовый HTML дополнительных полей: список акций, сервис в вопросе, программа для партнёра."""
     need = SERVICE_FIELDS.get(service, []) if fields is None else fields
     ex = extras() if modal else extras(need) if need else ''
     if kind:
         fields, send, ok = FORM_KINDS[kind]
-        body = svc_line(service) + ask_fields(ex) if kind == 'ask' else fields()
+        body = svc_line(service) + ask_fields(ex + extra) if kind == 'ask' else fields(extra)
         return ('<form class="form" novalidate>%s%s<button class="btn btn-primary btn-block" type="submit">%s</button></form>'
                 '<div class="success"><span class="ok">✓</span><h3>%s</h3><p class="muted">%s</p>'
                 '<button class="btn btn-secondary" type="button" data-reset>Отправить ещё одну</button></div>'
                 % (body, _agree(), send, OK_TITLES.get(kind, 'Заявка принята'), ok))
     cert = ('<div class="field only-cert"><label>Номер сертификата</label><input name="cert" placeholder="Например, ДС-000123"></div>'
             if modal else '')
-    # поля вкладки «Партнёрство» — те же, что на странице «Стать партнёром по продажам»
-    partner = (('<div class="only-partner">%s</div>' % _ROW(field('Юридическое наименование', 'company', True), field('ИНН', 'inn', True)),
-                field('Интересующий продукт', 'product', kind='service', cls='only-partner')) if modal else ('', ''))
-    return ('<form class="form" novalidate>%s%s'
+    hours = 'Свяжемся с вами в течение 30 минут в рабочее время: %s.' % WORK_HOURS
+    # владельцу сертификата рабочие часы не показываем: колл-центр принимает обращения круглосуточно
+    ok = ('<p class="muted not-cert">%s</p><p class="muted only-cert">Оператор свяжется с вами. Если помощь нужна срочно, позвоните: '
+          '<a href="tel:%s">%s</a>, круглосуточно.</p>' % (hours, PHONE_TEL, PHONE) if modal else '<p class="muted">%s</p>' % hours)
+    return ('<form class="form" novalidate>%s'
             '<div class="row2"><div class="field"><label>Имя <i>*</i></label><input name="name" required autocomplete="name"></div>'
             '<div class="field"><label>Телефон <i>*</i></label><input name="phone" type="tel" placeholder="+7 ___ ___-__-__" required></div></div>'
-            '<div class="field"><label>E-mail</label><input name="email" type="email" placeholder="name@mail.ru"></div>%s%s%s'
+            '<div class="field"><label>E-mail</label><input name="email" type="email" placeholder="name@mail.ru"></div>%s%s'
             '<div class="field"><label>Комментарий</label><textarea name="comment" placeholder="Опишите ситуацию или вопрос"></textarea></div>'
             '%s<button class="btn btn-primary btn-block" type="submit">Отправить заявку</button>%s</form>'
-            '<div class="success"><span class="ok">✓</span><h3>Заявка принята</h3><p class="muted">Свяжемся с вами в течение 30 минут в рабочее время.</p>'
+            '<div class="success"><span class="ok">✓</span><h3>Заявка принята</h3>%s'
             '<button class="btn btn-secondary" type="button" %s>%s</button></div>'
-            % (svc_line(service), partner[0], ex, partner[1], cert, _agree(),
-               ('<p class="form-hint">Срочная помощь по сертификату: <a href="tel:%s">%s</a>, круглосуточно</p>' % (PHONE_TEL, PHONE)) if modal else '',
+            % (svc_line(service), ex + extra, cert, _agree(),
+               ('<p class="form-hint"><span class="not-cert">Перезваниваем %s. </span>Срочная помощь по сертификату: <a href="tel:%s">%s</a>, круглосуточно</p>'
+                % (WORK_HOURS, PHONE_TEL, PHONE)) if modal else '', ok,
                'data-close' if modal else 'data-reset', 'Закрыть' if modal else 'Отправить ещё одну'))
 
 
@@ -762,27 +834,33 @@ def modal_html():
             '<p class="muted" id="modal-s" style="margin-top:6px">Перезвоним, ответим на вопросы и поможем подобрать сервис</p>'
             '<div class="mtabs" role="tablist"><button data-mtab="buy" class="is-active">Хочу подключить сервис</button>'
             '<button data-mtab="cert">Уже есть сертификат</button><button data-mtab="partner">Партнёрство</button></div>'
-            '<div class="form-wrap fw-main" style="margin-top:20px">%s</div><div class="form-wrap fw-ask" style="margin-top:20px">%s</div></div></div>'
-            % (form_fields(modal=True), form_fields(modal=True, kind='ask')))
+            '<div class="form-wrap fw-main" style="margin-top:20px">%s</div><div class="form-wrap fw-ask" style="margin-top:20px">%s</div>'
+            '<div class="fw-partner" style="margin-top:20px">%s<div class="form-wrap" data-who="sales">%s</div>'
+            '<div class="form-wrap" data-who="contractor" hidden>%s</div></div></div></div>'
+            % (form_fields(modal=True), form_fields(modal=True, kind='ask'),
+               # вкладка «Партнёрство»: те же формы, что на партнёрских страницах
+               seg('Что вы хотите', 'who', [('sales', 'Продавать сервисы'), ('contractor', 'Выполнять услуги')], 'seg-2'),
+               form_fields(kind='sales'), form_fields(kind='contractor')))
 
 
-def lead_form(title, text, bullets=None, service=None, id='form', alt=True, kind=None, email=None, fields=None):
+def lead_form(title, text, bullets=None, service=None, id='form', alt=True, kind=None, email=None, fields=None, extra=''):
     """kind — вид формы из FORM_KINDS; email = (адрес, подпись) показывается вместо телефона;
-    fields — дополнительные поля, по умолчанию из SERVICE_FIELDS."""
+    fields — дополнительные поля, по умолчанию из SERVICE_FIELDS; extra — готовый HTML ещё одного поля."""
     b = check_list(bullets) if bullets else ''
     contact = ('<a class="phone-big" href="tel:%s">%s</a><span class="caption">Круглосуточно, бесплатно по России</span>' % (PHONE_TEL, PHONE)
                if not email else '<a class="phone-big" href="mailto:%s">%s</a><span class="caption">%s</span>' % (email[0], email[0], email[1]))
     inner = ('<div class="lead-sec"><div class="it-body"><h2>%s</h2><p class="lead">%s</p>%s'
              '<div class="phone-box">%s</div></div>'
-             '<div class="card form-card form-wrap">%s</div></div>' % (title, text, b, contact, form_fields(service, kind=kind, fields=fields)))
+             '<div class="card form-card form-wrap">%s</div></div>' % (title, text, b, contact, form_fields(service, kind=kind, fields=fields, extra=extra)))
     return sec(inner, id=id, alt=alt)
 
 
 # ------------------------------------------------------------------ CTA
 def cta(title, sub=None, button=None, phone=True, icon=None, id=None, alt=False):
+    """phone='big' — крупный телефон."""
     i = '<span class="ico">%s</span>' % icon if icon else ''
     s = '<p class="muted">%s</p>' % sub if sub else ''
-    p = '<a class="tel" href="tel:%s">%s</a>' % (PHONE_TEL, PHONE) if phone else ''
+    p = '<a class="%s" href="tel:%s">%s</a>' % ('phone-big' if phone == 'big' else 'tel', PHONE_TEL, PHONE) if phone else ''
     inner = ('<div class="cta">%s<div class="cta-body"><h3>%s</h3>%s</div>%s%s</div>'
              % (i, title, s, p, button or ''))
     return sec(inner, id=id, alt=alt)

@@ -29,6 +29,7 @@
 .ann-pop.is-open{display:block}
 .ann-pop .ann-box{grid-template-columns:1fr 1fr;box-shadow:0 12px 32px rgba(0,0,0,.12)}
 .var-gap{height:56px}
+.ann-ready .page-tabs{padding-top:64px} /* место для ярлыка над вкладками */
 .toc{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
 .toc h4{font-size:var(--fs-m);margin-bottom:10px}
 .toc li{padding:3px 0;font-size:var(--fs-s)}
@@ -39,4 +40,6 @@
 /* P0 */
 .stub{padding:120px 0 160px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px}
 .stub .ico{font-size:56px}
+.stub .search{flex:none;width:100%;text-align:left}
+.stub .phone-box{align-items:center}
 

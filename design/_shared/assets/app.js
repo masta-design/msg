@@ -134,6 +134,12 @@
     var box = modal.querySelector('.modal-box');
     box.classList.toggle('mode-cert', mode === 'cert');
     box.classList.toggle('mode-partner', mode === 'partner');
+    // «Партнёрство»: вид заявки задаёт кнопка, которой открыли окно
+    if (mode === 'partner' && opened && opened.who) {
+      var r = modal.querySelector('input[name="who"][value="' + opened.who + '"]');
+      r.checked = true;
+      showParts(modal.querySelector('.fw-partner'), 'data-who', r.value);
+    }
     box.classList.toggle('mode-ask', mode === 'ask');
     // заголовок окна — текст нажатой кнопки; после переключения вкладки — название действия
     modal.querySelector('#modal-t').textContent = (opened && opened.tab === mode && opened.title) || MODAL_TEXT[mode][0];
@@ -149,13 +155,18 @@
     opts = opts || {};
     modal.querySelectorAll('.form-wrap').forEach(function (w) { w.classList.remove('is-done'); });
     modal.querySelectorAll('.field.err').forEach(function (f) { f.classList.remove('err'); });
-    opened = { tab: opts.tab || 'buy', title: opts.title, service: opts.service };
+    opened = { tab: opts.tab || 'buy', title: opts.title, service: opts.service, who: opts.who };
     setMode(opened.tab);
 
-    // выбранный сервис и тариф
+    // выбранный сервис, тариф и акция
+    var lines = { service: (opts.service || '') + (opts.tariff ? ', тариф «' + opts.tariff + '»' : ''), promo: opts.promo || '' };
     modal.querySelectorAll('.form-svc').forEach(function (p) {
-      p.hidden = !opts.service;
-      p.querySelector('b').textContent = (opts.service || '') + (opts.tariff ? ', тариф «' + opts.tariff + '»' : '');
+      p.hidden = !lines.service && !lines.promo;
+      p.querySelectorAll('[data-line]').forEach(function (s) {
+        var text = lines[s.getAttribute('data-line')];
+        s.hidden = !text;
+        s.querySelector('b').textContent = text;
+      });
     });
     // дополнительные поля, которые нужны этому сервису
     var need = (opts.fields || '').split(' ');
@@ -167,7 +178,7 @@
     modal.classList.add('is-open');
     document.body.style.overflow = 'hidden';
     setTimeout(function () {
-      var f = modal.querySelector(opened.tab === 'ask' ? 'textarea[name="question"]' : '.fw-main input[name="name"]');
+      var f = modal.querySelector(opened.tab === 'ask' ? 'textarea[name="question"]' : opened.tab === 'partner' ? 'input[name="who"]:checked' : '.fw-main input[name="name"]');
       if (f) f.focus();
     }, 30);
   }
@@ -177,7 +188,8 @@
     if (t) {
       e.preventDefault();
       openModal({ tab: t.getAttribute('data-modal-tab'), service: t.getAttribute('data-modal-service'), tariff: t.getAttribute('data-modal-tariff'),
-        fields: t.getAttribute('data-modal-fields'), title: t.textContent.trim(), city: t.getAttribute('data-modal-city') });
+        fields: t.getAttribute('data-modal-fields'), title: t.textContent.trim(), city: t.getAttribute('data-modal-city'),
+        promo: t.getAttribute('data-modal-promo'), who: t.getAttribute('data-modal-who') });
       return;
     }
     if (e.target === modal || e.target.closest('.modal-x') || e.target.closest('[data-close]')) closeModal();
@@ -200,6 +212,9 @@
       if (bad) ok = false;
     });
     if (!ok) { var first = f.querySelector('.err input, .err textarea, .err select, input[type=checkbox][required]:not(:checked)'); if (first) first.focus(); return; }
+    // заявление на возврат: номер и дата, чтобы у клиента осталось подтверждение (в прототипе номер условный)
+    var ref = f.parentElement.querySelector('[data-ref]');
+    if (ref) ref.textContent = 'Заявление №\u00a0' + String(Date.now()).slice(-6) + ' от\u00a0' + new Date().toLocaleDateString('ru-RU') + '. ';
     f.parentElement.classList.add('is-done');
   });
   document.addEventListener('click', function (e) {
@@ -208,9 +223,29 @@
   });
 
   /* ---------- Форма вопроса: контактное поле зависит от способа ответа ---------- */
+  function showParts(root, attr, value) {
+    root.querySelectorAll('[' + attr + ']').forEach(function (x) { x.hidden = x.getAttribute(attr).split(' ').indexOf(value) < 0; });
+  }
   document.addEventListener('change', function (e) {
-    if (e.target.name !== 'reply') return;
-    e.target.closest('form').querySelectorAll('[data-reply]').forEach(function (x) { x.hidden = x.getAttribute('data-reply') !== e.target.value; });
+    var t = e.target;
+    if (t.name === 'reply') showParts(t.closest('form'), 'data-reply', t.value);
+    if (t.name === 'status') showParts(t.closest('form'), 'data-status', t.value); // исполнитель: компания, ИП или самозанятый
+    if (t.name === 'who') showParts(t.closest('.fw-partner'), 'data-who', t.value); // окно «Партнёрство»: продавать или выполнять
+    // возврат: «Не помню номер» отключает поле номера
+    if (t.matches('[data-nocert]')) {
+      var inp = t.closest('form').querySelector('input[name="cert"]');
+      inp.disabled = t.checked;
+      inp.required = !t.checked;
+      if (t.checked) { inp.value = ''; inp.closest('.field').classList.remove('err'); }
+    }
+  });
+
+  /* ---------- Кнопка подставляет вариант в список формы: data-pick="имя поля=вариант" ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pick]');
+    if (!b) return;
+    var p = b.getAttribute('data-pick').split('=');
+    activeRoot().querySelector('main select[name="' + p[0] + '"]').value = p[1];
   });
 
   /* ---------- Hero с видео: запуск по клику (в прототипе — только смена состояния кнопки) ---------- */
@@ -315,6 +350,14 @@
     var head = sec.querySelector('.sec-head');
     if (head.getBoundingClientRect().top < parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) head.scrollIntoView({ behavior: 'smooth' });
   });
+
+  /* ---------- Вкладки страницы: ссылка с якорем открывает нужную ---------- */
+  function openPageTab() {
+    var b = location.hash && document.querySelector('.page-tabs [data-tab-id="' + location.hash.slice(1) + '"]');
+    if (b) b.click();
+  }
+  window.addEventListener('hashchange', openPageTab);
+  setTimeout(openPageTab, 0);
 
   /* ---------- Вкладки-чипы ---------- */
   document.addEventListener('click', function (e) {

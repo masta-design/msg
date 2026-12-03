@@ -13,6 +13,7 @@ sys.path.insert(0, HERE)
 import blocks as B  # noqa: E402
 from common import C, L, header, footer  # noqa: E402
 from typo import nbsp  # noqa: E402
+from demo import NEWS  # noqa: E402
 
 # (папка, функция в page.py, заголовок вкладки, активный пункт меню, хлебные крошки)
 SVC = lambda *more: C(('Наши сервисы', L('services')), ('Сервисы для недвижимости', L('realty')), *more)
@@ -43,14 +44,12 @@ PAGES = [
     ('legal-info', 'p_docs', 'Правовая информация и документы', 'info', lambda: C(('Правовая информация и документы', None))),
     ('about', 'p_about', 'О компании', 'about', lambda: C(('О компании', None))),
     ('news', 'p_news', 'Новости', 'info', lambda: C(('Новости', None))),
-    ('news-article', 'p_article', 'Новость', 'info', lambda: C(('Новости', L('news')), ('Новость', None))),
+    ('news-article', 'p_article', NEWS[0]['title'], 'info', lambda: C(('Новости', L('news')), ('Новость', None))),
     ('promo', 'p_promo', 'Акции', 'promo', lambda: C(('Акции', None))),
-    ('promo-clients', 'p_promo_clients', 'Акции для клиентов', 'promo', lambda: C(('Акции', L('promo')), ('Для клиентов', None))),
-    ('promo-partners', 'p_promo_partners', 'Акции для партнёров', 'promo', lambda: C(('Акции', L('promo')), ('Для партнёров', None))),
     ('library', 'p_blocks', 'Библиотека секций', '', lambda: C(('Библиотека секций', None))),
     ('consent', 'p_consent', 'Согласие на обработку персональных данных', '', lambda: C(('Согласие на обработку персональных данных', None))),
     ('privacy', 'p_privacy', 'Политика обработки персональных данных', '', lambda: C(('Политика обработки персональных данных', None))),
-    ('stub', 'p_stub', 'Раздел в разработке', '', lambda: C(('Раздел в разработке', None))),
+    ('stub', 'p_stub', 'Страница не найдена', '', lambda: C(('Страница не найдена', None))),
 ]
 
 FONT = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -80,7 +79,7 @@ def build():
     for folder, fn, title, active, crumbs in PAGES:
         content = getattr(load(folder), fn)()
         page = B.no_dot('<div class="page" data-page="%s">%s%s<main>%s</main>%s</div>'
-                        % (folder, header(active), crumbs(), content, footer()))
+                        % (folder, header(active, folder), crumbs(), content, footer(active, folder)))
         html = ('<!doctype html><html lang="ru"><head>%s<title>%s — МСГ</title>%s'
                 '<link rel="stylesheet" href="../_shared/assets/styles.css"></head>'
                 '<body>%s%s<script charset="utf-8" src="../_shared/assets/app.js"></script></body></html>\n'

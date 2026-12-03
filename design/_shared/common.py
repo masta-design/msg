@@ -4,23 +4,43 @@ from blocks import (L, M, ph, head, sec, btn, check_list, hero, subnav, services
                     cases, geography, gallery, reviews, faq, documents, lead_form, cta, partner_block, partners_slider, intro_cards,
                     steps_image, promo, rich_text, note_block, ann, modal_html, contact_cards, offices, requisites, hero_photo,
                     situation_tabs, directions, partner_entries, PHONE, PHONE_TEL, connect, why_block, savings, payout,
-                    yes_no, work_cards, icon_cards, post_cards, acc_side)
+                    yes_no, work_cards, icon_cards, post_cards, page_tabs, acc_side)
 
 # =================================================================== Глобальные элементы
 # Навигация по аудиториям: один источник для шапки и футера.
-# «Акции» и «О нас» — самостоятельные пункты меню, поэтому в списках ниже их нет.
+# «Акции» и «О компании» — самостоятельные пункты меню без подменю.
 # Партнёрские пункты — только в «Партнёрам» и названы так, как их назвал клиент на встрече
 # (две разные группы: продающие продукты и исполнители).
 # каждый пункт — (название, имя страницы)
 NAV_CLIENTS = [('Как получить сервис', 'howto'), ('Отказ от договора и возврат', 'refund'), ('Вопросы и ответы', 'faq')]
 NAV_PARTNERS = [('Стать партнёром по продажам', 'sales'), ('Стать исполнителем услуг', 'contractor')]
 NAV_INFO = [('Контакты', 'contacts'), ('Правовая информация и документы', 'docs'), ('О компании', 'about'), ('Новости', 'news')]
-NAV_PROMO = [('Все акции', 'promo'), ('Для клиентов', 'promo-clients'), ('Для партнёров', 'promo-partners')]
 NAV_AUTO = [('Техпомощь на дороге', 'roadside'), ('Рули с выгодой', 'drive'), ('Гарантия на шины и диски', 'tires')]  # «Шиномонтаж» — секция на странице «Гарантия на шины и диски», в меню и карточках его нет
 NAV_LIFE = [('Финансовый защитник', 'fin'), ('МультиЗащита', 'multi'), ('Личный эксперт для самозанятых', 'expert'), ('Юридическая помощь', 'legal')]
 
 
-def header(active='services'):
+def lead_btn(active, page, kind):
+    """«Оставить заявку» в шапке и футере. На партнёрских страницах сразу открывает «Партнёрство» с подходящей заявкой."""
+    m = M('partner', who='contractor' if page == 'contractor' else 'sales') if active == 'partners' else M('buy')
+    return btn('Оставить заявку', '#', kind, m)
+
+
+def search_box():
+    return ('<div class="search"><span class="search-ico">🔍</span>'
+           '<input type="search" placeholder="Поиск по сервисам" aria-label="Поиск по сервисам">'
+           '<div class="search-drop"><p class="caption">Популярные запросы</p><div class="search-chips">'
+           '<a class="chip" href="%s">Сантехник</a><a class="chip" href="%s">Электрик</a><a class="chip" href="%s">Приёмка квартиры</a>'
+           '<a class="chip" href="%s">Оценка для ипотеки</a><a class="chip" href="%s">Эвакуатор</a></div>'
+           '<p class="caption">Сервисы</p><div class="search-res">'
+           '<a href="%s"><span>Домовой сервис</span><span class="caption">Недвижимость</span></a>'
+           '<a href="%s"><span>Чекап недвижимости</span><span class="caption">Недвижимость</span></a>'
+           '<a href="%s"><span>Техпомощь на дороге</span><span class="caption">Авто</span></a></div>'
+           '<a class="search-all" href="%s">Все сервисы →</a></div></div>'
+           % (L('home-service'), L('home-service'), L('acceptance'), L('appraisal'), L('roadside'),
+              L('home-service'), L('checkup'), L('roadside'), L('services')))
+
+
+def header(active='services', page=''):
     def cls(k):
         return 'nav-link is-active' if k == active else 'nav-link'
     realty = [('Домовой сервис', L('home-service')), ('Чекап недвижимости', L('checkup')),
@@ -34,19 +54,7 @@ def header(active='services'):
                col('Сервисы для авто', L('auto'), 'Помощь на дороге, скидки, шины', links(NAV_AUTO)),
                col('Сервисы для жизни', L('life'), 'Юрист, налоги, защита от мошенников', links(NAV_LIFE))))
     droplist = lambda items: '<div class="drop">%s</div>' % ''.join('<a href="%s">%s</a>' % (L(k), t) for t, k in items)
-    drop = droplist(NAV_PROMO)
-    search = ('<div class="search"><span class="search-ico">🔍</span>'
-              '<input type="search" placeholder="Поиск по сервисам" aria-label="Поиск по сервисам">'
-              '<div class="search-drop"><p class="caption">Популярные запросы</p><div class="search-chips">'
-              '<a class="chip" href="%s">Сантехник</a><a class="chip" href="%s">Электрик</a><a class="chip" href="%s">Приёмка квартиры</a>'
-              '<a class="chip" href="%s">Оценка для ипотеки</a><a class="chip" href="%s">Эвакуатор</a></div>'
-              '<p class="caption">Сервисы</p><div class="search-res">'
-              '<a href="%s"><span>Домовой сервис</span><span class="caption">Недвижимость</span></a>'
-              '<a href="%s"><span>Чекап недвижимости</span><span class="caption">Недвижимость</span></a>'
-              '<a href="%s"><span>Техпомощь на дороге</span><span class="caption">Авто</span></a></div>'
-              '<a class="search-all" href="%s">Все сервисы →</a></div></div>'
-              % (L('home-service'), L('home-service'), L('acceptance'), L('appraisal'), L('roadside'),
-                 L('home-service'), L('checkup'), L('roadside'), L('services')))
+    search = search_box()
 
     # меню бургера (экраны до 1024px): поиск, разделы аккордеоном, телефон
     def m_links(items):
@@ -65,10 +73,10 @@ def header(active='services'):
                   + m_group('Сервисы для недвижимости', L('realty'), realty)
                   + m_group('Сервисы для авто', L('auto'), links(NAV_AUTO))
                   + m_group('Сервисы для жизни', L('life'), links(NAV_LIFE)))
-    mnav = ('<div class="mnav" hidden>%s<div class="acc" data-single>%s%s%s%s%s<a class="mnav-link" href="%s">О нас</a></div>'
+    mnav = ('<div class="mnav" hidden>%s<div class="acc" data-single>%s<a class="mnav-link" href="%s">Акции</a>%s%s%s<a class="mnav-link" href="%s">О компании</a></div>'
             '<div class="mnav-phone"><a class="phone-big" href="tel:%s">%s</a><span class="caption">Круглосуточно, бесплатно по России</span></div></div>'
             % (search, m_sec('Наши сервисы', 'services', m_services, True),
-               m_sec('Акции', 'promo', m_stub(NAV_PROMO)),
+               L('promo'),
                m_sec('Партнёрам', 'partners', m_stub(NAV_PARTNERS)),
                m_sec('Клиентам', 'clients', m_stub(NAV_CLIENTS)),
                m_sec('Информация', 'info', m_stub([x for x in NAV_INFO if x[1] != 'about'])),
@@ -80,14 +88,14 @@ def header(active='services'):
             '%s<div class="hdr-phone"><a href="tel:%s">%s</a><span class="caption">Круглосуточно, бесплатно по России</span></div>%s%s</div>%s'
             '<nav class="hdr-nav" aria-label="Основное меню"><div class="wrap" style="position:static"><ul>'
             '<li class="has-mega"><a class="%s" href="%s">Наши сервисы <span class="caret">▼</span></a>%s</li>'
-            '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Акции <span class="caret">▼</span></a>%s</li>'
+            '<li><a class="%s" href="%s">Акции</a></li>'
             '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Партнёрам <span class="caret">▼</span></a>%s</li>'
             '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Клиентам <span class="caret">▼</span></a>%s</li>'
             '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Информация <span class="caret">▼</span></a>%s</li>'
-            '<li><a class="%s" href="%s">О нас</a></li>'
+            '<li><a class="%s" href="%s">О компании</a></li>'
             '</ul></div></nav></header>'
-            % (L('home'), search, PHONE_TEL, PHONE, btn('Оставить заявку', '#', 'primary', M('buy')), mobile_btns, mnav,
-               cls('services'), L('services'), mega, cls('promo'), L('promo'), drop,
+            % (L('home'), search, PHONE_TEL, PHONE, lead_btn(active, page, 'primary'), mobile_btns, mnav,
+               cls('services'), L('services'), mega, cls('promo'), L('promo'),
                cls('partners'), L('sales'), droplist(NAV_PARTNERS), cls('clients'), L('howto'), droplist(NAV_CLIENTS),
                cls('info'), L('contacts'), droplist([x for x in NAV_INFO if x[1] != 'about']), cls('about'), L('about')))
 
@@ -98,7 +106,7 @@ def crumbs(items):
     return '<nav class="wrap crumbs" aria-label="Хлебные крошки">%s</nav>' % '<span>/</span>'.join(out)
 
 
-def footer():
+def footer(active='', page=''):
     def col(title, links):
         return '<div><h4>%s</h4><ul class="plain">%s</ul></div>' % (title, ''.join('<li><a href="%s">%s</a></li>' % (l[1], l[0]) for l in links))
     links = lambda items: [(t, L(k)) for t, k in items]
@@ -110,7 +118,7 @@ def footer():
             '<a href="%s">Политика обработки персональных данных</a>'
             '<a href="%s">Согласие на обработку персональных данных</a>'
             '<a href="%s">Библиотека секций (для команды)</a></div></div></footer>'
-            % (L('home'), PHONE_TEL, PHONE, btn('Оставить заявку', '#', 'secondary', M('buy')),
+            % (L('home'), PHONE_TEL, PHONE, lead_btn(active, page, 'secondary'),
                col('Наши сервисы', [('Все сервисы', L('services')), ('Сервисы для недвижимости', L('realty')),
                                     ('Сервисы для авто', L('auto')), ('Сервисы для жизни', L('life')), ('Акции', L('promo'))]),
                col('Клиентам', links(NAV_CLIENTS)),
