@@ -50,7 +50,9 @@ h4,.h4{font-size:var(--h4-fluid);line-height:1.4;font-weight:var(--fw-bold)}
 .muted{color:var(--text-secondary)}
 ul.plain{list-style:none;margin:0;padding:0}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
-.page{min-height:100vh}
+/* страница не ниже экрана, футер всегда внизу: на короткой странице main растягивается и прижимает футер к низу */
+.page{min-height:100vh;display:flex;flex-direction:column}
+.page > main{flex:1 0 auto}
 .page[hidden]{display:none}
 
 /* ---------- Кнопки ---------- */
@@ -306,10 +308,14 @@ a.svc:hover h3{color:var(--text-link)}
 .step p{color:var(--text-secondary)}
 
 /* ---------- Цифры ---------- */
-.stats{display:grid;gap:24px}
-.stat{display:flex;flex-direction:column;gap:6px}
+/* «Цифры»: значения и подписи по центру колонок, между колонками вертикальные линии; шапка и сноска тоже по центру */
+.stats{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.stat{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 24px;text-align:center}
+.stat + .stat{border-left:1px solid var(--line)}
 .stat b{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em} /* как номера «Шагов» */
 .stat span{color:var(--text-secondary)}
+.sec:has(> .wrap > .stats) .sec-head{justify-content:center;text-align:center}
+.sec:has(> .wrap > .stats) .note-foot{text-align:center}
 
 /* стоимость работ в карточке с изображением */
 .case-cost{display:flex;align-items:baseline;gap:12px;color:var(--text-secondary)}
@@ -320,16 +326,25 @@ a.svc:hover h3{color:var(--text-link)}
 
 
 /* ---------- География ---------- */
-.cities{columns:4;column-gap:24px;font-size:var(--fs-m);line-height:30px;color:var(--text-secondary)}
+/* «Список городов»: слева заголовок, сноска, кнопка и карточка города; справа поиск, вкладки и города в три узкие колонки */
+.geo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:128px;align-items:start}
+.geo-side{display:flex;flex-direction:column;gap:24px}
+.geo-side .sec-head{margin-bottom:0}
+.geo-side .note-foot{margin-top:0}
+.geo-list .tab-chips{margin-bottom:24px}
+.cities{columns:3;column-gap:32px;font-size:var(--fs-l);line-height:36px;color:var(--text-secondary)}
 .cities li{break-inside:avoid}
-.cities-lg{font-size:var(--fs-l);line-height:40px;color:var(--text-primary)}
-.cities.more li:nth-child(n+41){display:none}
+.cities.more li:nth-child(n+25){display:none}
+/* весь список — в области до половины высоты экрана с прокруткой (колонки внутри не ломаются: высоту ограничивает обёртка) */
+.geo-scroll{max-height:max(320px,50vh);overflow-y:auto;overscroll-behavior:contain}
+.geo-more{margin-top:16px}
 
 /* ---------- Галерея ---------- */
-.gal-thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:12px}
-.gal-thumbs button{padding:0;border:2px solid transparent;border-radius:10px;background:none;cursor:pointer}
-.gal-thumbs button.is-active{border-color:var(--ink)}
-.gal-thumbs .ph{border-radius:8px;font-size:var(--fs-s);line-height:20px;padding:6px}
+/* «Галерея»: 4 и больше изображений — слайдер на всю ширину экрана, стрелки у заголовка, точки под слайдером по центру */
+.gal{--edge:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)))}
+.gal-sl .sec-head{align-items:flex-end}
+.gal-sl .slider-track{grid-auto-columns:calc(55% - 16px);padding:0 var(--edge);scroll-padding:0 var(--edge)}
+.gal-sl .gal-nav{justify-content:center;margin-top:32px}
 .gal-item figcaption{margin-top:10px;font-size:var(--fs-s);color:var(--text-secondary)}
 figure{margin:0}
 
@@ -337,12 +352,25 @@ figure{margin:0}
 .video .ph{flex-direction:column}
 
 /* ---------- Отзывы ---------- */
-.rev{display:flex;flex-direction:column;gap:14px;height:100%}
-.rev-who{display:flex;gap:12px;align-items:center}
-.ava{width:44px;height:44px;border-radius:50%;background:var(--ph);border:1.5px dashed var(--ph-line);display:flex;align-items:center;justify-content:center;font-weight:var(--fw-bold);font-size:var(--fs-s);color:var(--text-secondary);flex-shrink:0}
-.stars{display:flex;gap:4px;color:var(--text-primary)}
-.rev p{color:var(--text-secondary)}
-.rev .caption{margin-top:auto}
+/* слева заголовок и средняя оценка, справа слайдер по две карточки; карточки на подложке (на белом фоне серая, на сером белая) */
+.rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:64px;align-items:start}
+.rv-side{display:flex;flex-direction:column;gap:16px;padding-top:68px}
+.rv-score{display:flex;flex-direction:column;gap:12px;margin-top:24px}
+.rv-score > b{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em}
+.rv-big{display:flex;gap:4px}
+/* звезда в синем квадрате; --fill — сколько квадрата закрашено (последний — на дробную часть оценки), остаток контрастен фону */
+.rv-big span{display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--text-inverse-primary);font-size:26px;
+  background:linear-gradient(90deg,var(--accent) var(--fill),var(--bg-alt) var(--fill))}
+.sec.alt .rv-big span{background:linear-gradient(90deg,var(--accent) var(--fill),#fff var(--fill))}
+.rv-slider{display:flex;flex-direction:column-reverse}
+.rv-slider .slider-nav{margin:0 0 24px;justify-content:flex-end}
+.rv-slider .dots{display:none}
+.rv-slider .slider-track{grid-auto-columns:calc((100% - 24px)/2)}
+.rv-card{display:flex;flex-direction:column;gap:20px;min-height:340px;padding:32px;border-radius:var(--r-card);background:var(--bg-alt)}
+.sec.alt .rv-card{background:#fff}
+.rv-stars{display:flex;gap:2px;font-size:20px}
+.rv-text{font-size:var(--fs-l);line-height:28px;font-weight:var(--fw-medium)}
+.rv-foot{margin-top:auto;display:flex;justify-content:space-between;gap:16px;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 .csi{display:flex;align-items:baseline;gap:8px}
 .csi b{font-size:var(--num-csi)}
 
@@ -369,11 +397,12 @@ figure{margin:0}
 .is-done > .success{display:flex}
 
 /* ---------- CTA ---------- */
-.cta{display:flex;align-items:center;gap:40px;padding:40px 48px;border-radius:var(--r-card);background:var(--bg-alt)}
+/* «Призыв к действию»: всё по центру карточки на подложке */
+.cta{display:flex;flex-direction:column;align-items:center;gap:16px;padding:80px 48px;border-radius:var(--r-card);background:var(--bg-alt);text-align:center}
 .sec.alt .cta{background:#fff}
-.cta-body{flex:1;display:flex;flex-direction:column;gap:8px}
 .cta .ico{font-size:48px}
-.cta .tel{font-weight:var(--fw-bold);font-size:var(--fs-l);color:var(--text-primary)}
+.cta .lead{max-width:720px}
+.cta .btns{justify-content:center;margin-top:16px}
 
 /* ---------- Нумерованные шаги в карточке ---------- */
 .cert-steps{display:flex;flex-direction:column;gap:24px}
@@ -413,21 +442,28 @@ figure{margin:0}
 /* ==========================================================
    G02 Футер
    ========================================================== */
-.ftr{background:var(--ink);color:var(--text-inverse-secondary);padding:64px 0 0;font-size:var(--fs-s)}
+/* тёмная полоса на всю ширину экрана, содержимое в ширину контента */
+.ftr{background:var(--ink);color:var(--text-inverse-secondary)}
+.ftr-card{max-width:var(--wrap);margin:0 auto;display:flex;flex-direction:column;gap:120px;min-height:560px;padding:72px var(--pad) 48px}
 .ftr a{color:var(--text-inverse-primary)}
 .ftr a:hover{color:var(--text-inverse-link)}
-.ftr-grid{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:40px;padding-bottom:48px}
-.ftr .logo{color:var(--text-inverse-primary)}
-.ftr .logo-mark{background:#fff;color:var(--text-primary)}
-.ftr .logo-name small{color:var(--text-inverse-secondary)}
-.ftr h4{color:var(--text-inverse-primary);font-size:var(--fs-m);margin-bottom:16px}
-.ftr li{padding:5px 0}
-.ftr-brand{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
-.ftr-brand .tel{font-size:var(--fs-l);font-weight:var(--fw-bold);color:var(--text-inverse-primary)}
+/* колонки разделов сайта, промежуток, «Контакты» */
+.ftr-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 64px minmax(0,1fr);column-gap:40px}
+.ftr-cols > .ftr-contacts{grid-column:6}
+.ftr h4{font-size:var(--fs-m);line-height:24px;font-weight:var(--fw-regular);color:var(--text-inverse-secondary);margin-bottom:16px}
+.ftr-cols li{font-size:var(--fs-l);line-height:28px;padding:4px 0}
+.ftr-cols li a.ftr-tel{font-weight:var(--fw-bold)}
+.ftr-cols .btn{margin-top:20px}
 .ftr .btn-secondary{background:transparent;color:var(--text-inverse-primary);border-color:#fff}
 .ftr .btn-secondary:hover{background:#fff;color:var(--text-primary)}
-.ftr-bottom{border-top:1px solid #333;padding:20px 0 28px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:var(--fs-s);line-height:20px;color:var(--text-inverse-secondary)}
-.ftr-bottom a{color:var(--text-inverse-secondary);text-decoration:underline}
+.ftr-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+.ftr-brand{display:flex;flex-direction:column;gap:20px}
+.ftr-brand p{max-width:360px;font-size:var(--fs-s);line-height:20px}
+a.ftr-logo{display:flex;align-items:center;justify-content:center;width:160px;height:160px;border-radius:24px;background:#fff;color:var(--text-primary);font-size:48px;font-weight:var(--fw-bold);letter-spacing:.02em}
+a.ftr-logo:hover{color:var(--text-primary);text-decoration:none}
+.ftr-legal{display:flex;flex-direction:column;align-items:flex-end;gap:20px;font-size:var(--fs-s);line-height:20px;text-align:right}
+.ftr-legal li{padding:2px 0}
+.ftr-legal a{color:var(--text-inverse-secondary)}
 
 /* ==========================================================
    G04 Модальное окно
@@ -498,7 +534,6 @@ main > [data-cfg][hidden]{display:none !important}
 @media (max-width:1200px){
   .g4{grid-template-columns:repeat(2,1fr)}
   .slider.four .slider-track{grid-auto-columns:calc((100% - 24px)/2)}
-  .cities{columns:3}
   .ann-box{grid-template-columns:1fr 1fr}
 }
 @media (max-width:1024px){
@@ -511,7 +546,13 @@ main > [data-cfg][hidden]{display:none !important}
   .ha-top{gap:24px}
   .hd-bar{gap:20px}
   .hd-terms{padding-left:0;border-left:0}
-  .ftr-grid{grid-template-columns:1fr 1fr}
+  .ftr-card{padding:56px var(--pad) 40px;gap:64px}
+  .ftr-cols{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:40px}
+  .ftr-cols > .ftr-contacts{grid-column:auto}
+  .rv{grid-template-columns:minmax(0,1fr);gap:32px}
+  .rv-side{padding-top:0}
+  .sec .lg-head{flex-basis:40%;min-height:360px;padding:32px}
+  .sec .lg-logo{flex-basis:240px}
   .toc-list{columns:2}
 }
 @media (max-width:768px){
@@ -522,9 +563,20 @@ main > [data-cfg][hidden]{display:none !important}
   .slider-track,.slider.four .slider-track{grid-auto-columns:88%}
   .hdr-phone .caption,.logo-name small{display:none}
   .cities{columns:2}
-  .cta{flex-direction:column;align-items:flex-start;padding:32px}
+  .geo{grid-template-columns:minmax(0,1fr);gap:40px}
+  .cta{padding:48px 24px}
   .sec-head{flex-direction:column;align-items:flex-start}
-  .ftr-grid{grid-template-columns:1fr}
+  .ftr-cols{grid-template-columns:1fr 1fr}
+  .ftr-bottom{flex-direction:column;align-items:flex-start}
+  .ftr-legal{align-items:flex-start;text-align:left}
+  a.ftr-logo{width:96px;height:96px;font-size:28px;border-radius:var(--r-card)}
+  .rv-slider .slider-track{grid-auto-columns:88%}
+  .gal-sl .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:0}
+  .gal-sl .slider-arrows{display:none}
+  .sec .lg{flex-direction:column}
+  .sec .lg-head{flex-basis:auto;min-height:0;padding:24px}
+  .sec .lg-run{height:200px;flex:none}
+  .sec .lg-logo{flex-basis:200px;font-size:var(--fs-l)}
   .ann-box{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
@@ -542,10 +594,8 @@ main > [data-cfg][hidden]{display:none !important}
   .hd-crumbs > a:last-child{color:var(--text-inverse-primary)}
   .hd-photo:has(.hd-crumbs) .hd-text{padding-top:20px}
 }
-.gal-thumbs button,.gal-thumbs .ph{min-width:0}
 @media (max-width:520px){
   .logo-name{display:none}
-  .gal-thumbs .ph span{display:none}
 }
 .hdr-nav .nav-link{white-space:nowrap}
 :root{color-scheme:light;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -622,7 +672,7 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
   /* Hero D с видео: текст на всю ширину, кнопка play внизу справа */
   .hd-photo > .hero-video .ph-play{top:auto;bottom:24px;left:auto;right:var(--pad);transform:none;width:56px;height:56px;font-size:20px}
   .hd-photo:has(> .hero-video) .hd-text{max-width:none}
-  .stats{grid-auto-columns:62%}
+  .stats{grid-template-columns:none;grid-auto-columns:62%}
   .slider-track,.slider.four .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
   .promo-sec .slider-track{margin-inline:0}
   /* сравнение с агрегатором: вопрос строкой над двумя колонками */
@@ -686,22 +736,23 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
 .logos{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .logos-track{display:flex;width:max-content;animation:logos-run 40s linear infinite}
 .logos:hover .logos-track{animation-play-state:paused}
-.logos-group{display:flex;gap:24px;padding-right:24px}
-.p-logo{flex:0 0 200px}
-.p-logo .ph{height:88px;padding:8px;background:#fff}
+.logos-group{display:flex;gap:8px;padding-right:8px}
+/* «Логотипы»: карточка заголовка на треть ширины, справа лента карточек-логотипов (на белом фоне серые, на сером белые) */
+.lg{display:flex;gap:8px}
+.lg-head{flex:0 0 calc(100% / 3);min-height:480px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:40px;border-radius:var(--r-card);background:var(--bg-alt)}
+.sec.alt .lg-head{background:#fff}
+.lg-foot{display:flex;flex-direction:column;gap:20px}
+.lg-foot p{color:var(--text-secondary)}
+.lg-run{flex:1;min-width:0}
+.lg-run .logos-track{height:100%}
+.lg-logo{flex:0 0 320px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-card);background:var(--bg-alt);font-size:var(--h3-fluid);font-weight:var(--fw-bold);letter-spacing:.06em;color:var(--text-secondary)}
+.sec.alt .lg-logo{background:#fff}
 @keyframes logos-run{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.logos-track{animation:none}.logos{overflow-x:auto}}
 
 
-/* ---------- Карточки со значком: текст справа от заголовка, кнопка внизу ---------- */
-.ic-top{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;margin-bottom:56px}
-.ic-text{display:flex;flex-direction:column;gap:16px;color:var(--text-secondary)}
-.ic-text .btns{margin-top:8px;align-items:center}
+/* ---------- Карточки со значком: кнопка внизу ---------- */
 .inc-foot{margin-top:auto;padding-top:8px}
-
-@media (max-width:900px){
-  .ic-top{grid-template-columns:1fr;gap:24px}
-}
 
 /* ---------- Заголовок группы секций (библиотека) ---------- */
 .grp{padding:72px 0 0}
@@ -759,6 +810,15 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
 
 /* ---------- Выбор по ситуации ---------- */
 /* карточка со значком целиком ссылка (ситуация клиента ведёт на сервис) */
+/* «Карточки с иконкой»: карточки на подложке без рамки (на белом фоне серая, на сером белая), иконки толще — под жирный заголовок,
+   у карточки-ссылки стрелка в правом верхнем углу */
+.ic-grid > .inc{position:relative;border:0;background:var(--bg-alt);padding:32px;gap:12px}
+.sec.alt .ic-grid > .inc{background:#fff}
+.ic-grid .ico .ms{font-variation-settings:"FILL" 0,"wght" 500,"GRAD" 0,"opsz" 24}
+.ic-go{position:absolute;top:24px;right:24px;width:36px;height:36px;border-radius:var(--r-btn);background:#fff;display:flex;align-items:center;justify-content:center;font-size:var(--fs-m);color:var(--text-primary);transition:background .15s,color .15s}
+.sec.alt .ic-go{background:var(--bg-alt)}
+a.inc:hover .ic-go{background:var(--accent);color:var(--text-inverse-primary)}
+.ic-grid > a.inc h4{padding-right:44px}
 a.inc,a.adv{color:var(--text-primary);transition:border-color .15s}
 a.inc:hover,a.adv:hover{border-color:var(--border-strong);color:var(--text-primary);text-decoration:none}
 a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
@@ -896,23 +956,29 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
   .dt-row > div{padding:2px 0}
 }
 
-/* ---------- Поле «Ваш город» ---------- */
-.geo-find{flex:0 0 400px}
+/* ---------- Поле «Найти город»: без заливки и рамки, линия снизу, крупный текст; карточка города слева под кнопкой ---------- */
+.geo-find{position:relative;margin-bottom:32px}
+.geo-find input{height:64px;padding:0 0 0 44px;border:0;border-bottom:1px solid var(--border-strong);border-radius:0;background:transparent;font-size:var(--h4-fluid)}
+.geo-find input:focus{border-color:var(--accent);box-shadow:none}
+.geo-find input::placeholder{color:var(--text-secondary)}
+.geo-find .ms{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:28px;color:var(--text-secondary);pointer-events:none}
 .geo-res{display:grid;gap:12px}
-.geo-res:not(:empty){margin-bottom:32px}
-.geo-hit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:8px 24px;padding:14px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r-card)}
+.geo-res:not(:empty){margin-top:8px}
+.geo-hit{display:grid;grid-template-columns:1fr;gap:12px;padding:20px 24px;background:#fff;border:1px solid var(--line);border-radius:var(--r-card)}
+.geo-hit .btn{justify-self:start}
 .geo-hit ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
 .geo-hit li::before{content:"check";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;margin-right:8px;color:inherit;vertical-align:-.125em}
 .geo-hit li.off{color:var(--text-secondary)}
 .geo-hit li.off::before{content:"remove"}
-.geo-hit:has(> .btn){grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) auto;align-items:center}
 button.link-more{padding:0;border:0;background:none;font-family:inherit;font-size:var(--fs-m);line-height:24px;color:var(--text-link);cursor:pointer}
 button.link-more:hover{color:var(--text-link-hover)}
 .cities button{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .cities button:hover{color:var(--text-link)}
+/* выбранный город: синий, с крестиком — второй клик снимает выбор */
+.cities button.is-picked{color:var(--text-link)}
+.cities button.is-picked::after{content:"close";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 500,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;margin-left:6px;vertical-align:-.15em}
 .geo-none{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
-@media (max-width:1024px){.geo-find{flex-basis:300px}}
-@media (max-width:768px){.geo-find{flex:none;width:100%}.geo-hit,.geo-hit:has(> .btn),.geo-hit ul{grid-template-columns:1fr}}
+@media (max-width:768px){.geo-hit ul{grid-template-columns:1fr}}
 
 /* ---------- Формы: сервис, дополнительные поля, вопрос ---------- */
 [hidden]{display:none!important}
@@ -1026,4 +1092,3 @@ button.link-more:hover{color:var(--text-link-hover)}
 .lab-sets .wrap{display:flex;align-items:center;gap:16px}
 .lab-sets span{font-size:var(--fs-s);color:var(--ann-ink)}
 .lab-sets .tab-chips{margin:0}
-

@@ -4,7 +4,6 @@
 @media (max-width:1200px){
   .g4{grid-template-columns:repeat(2,1fr)}
   .slider.four .slider-track{grid-auto-columns:calc((100% - 24px)/2)}
-  .cities{columns:3}
   .ann-box{grid-template-columns:1fr 1fr}
 }
 @media (max-width:1024px){
@@ -17,7 +16,13 @@
   .ha-top{gap:24px}
   .hd-bar{gap:20px}
   .hd-terms{padding-left:0;border-left:0}
-  .ftr-grid{grid-template-columns:1fr 1fr}
+  .ftr-card{padding:56px var(--pad) 40px;gap:64px}
+  .ftr-cols{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:40px}
+  .ftr-cols > .ftr-contacts{grid-column:auto}
+  .rv{grid-template-columns:minmax(0,1fr);gap:32px}
+  .rv-side{padding-top:0}
+  .sec .lg-head{flex-basis:40%;min-height:360px;padding:32px}
+  .sec .lg-logo{flex-basis:240px}
   .toc-list{columns:2}
 }
 @media (max-width:768px){
@@ -28,9 +33,20 @@
   .slider-track,.slider.four .slider-track{grid-auto-columns:88%}
   .hdr-phone .caption,.logo-name small{display:none}
   .cities{columns:2}
-  .cta{flex-direction:column;align-items:flex-start;padding:32px}
+  .geo{grid-template-columns:minmax(0,1fr);gap:40px}
+  .cta{padding:48px 24px}
   .sec-head{flex-direction:column;align-items:flex-start}
-  .ftr-grid{grid-template-columns:1fr}
+  .ftr-cols{grid-template-columns:1fr 1fr}
+  .ftr-bottom{flex-direction:column;align-items:flex-start}
+  .ftr-legal{align-items:flex-start;text-align:left}
+  a.ftr-logo{width:96px;height:96px;font-size:28px;border-radius:var(--r-card)}
+  .rv-slider .slider-track{grid-auto-columns:88%}
+  .gal-sl .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:0}
+  .gal-sl .slider-arrows{display:none}
+  .sec .lg{flex-direction:column}
+  .sec .lg-head{flex-basis:auto;min-height:0;padding:24px}
+  .sec .lg-run{height:200px;flex:none}
+  .sec .lg-logo{flex-basis:200px;font-size:var(--fs-l)}
   .ann-box{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
@@ -48,10 +64,8 @@
   .hd-crumbs > a:last-child{color:var(--text-inverse-primary)}
   .hd-photo:has(.hd-crumbs) .hd-text{padding-top:20px}
 }
-.gal-thumbs button,.gal-thumbs .ph{min-width:0}
 @media (max-width:520px){
   .logo-name{display:none}
-  .gal-thumbs .ph span{display:none}
 }
 .hdr-nav .nav-link{white-space:nowrap}
 :root{color-scheme:light;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -128,7 +142,7 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
   /* Hero D с видео: текст на всю ширину, кнопка play внизу справа */
   .hd-photo > .hero-video .ph-play{top:auto;bottom:24px;left:auto;right:var(--pad);transform:none;width:56px;height:56px;font-size:20px}
   .hd-photo:has(> .hero-video) .hd-text{max-width:none}
-  .stats{grid-auto-columns:62%}
+  .stats{grid-template-columns:none;grid-auto-columns:62%}
   .slider-track,.slider.four .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
   .promo-sec .slider-track{margin-inline:0}
   /* сравнение с агрегатором: вопрос строкой над двумя колонками */

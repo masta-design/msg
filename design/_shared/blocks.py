@@ -231,8 +231,8 @@ def img_text(title, paras, img, bullets=None, kicker=None, button=None, id=None,
 
 
 # ------------------------------------------------------------------ Карточки со значком
-def icon_card(it, k=1, frame=True, id=None):
-    """Карточка со значком (состав — в icon_cards)."""
+def icon_card(it, k=1, frame=True, id=None, go=False):
+    """Карточка со значком (состав — в icon_cards). go — стрелка в правом верхнем углу у карточки-ссылки."""
     if not isinstance(it, dict):
         d = it[2] if len(it) > 2 else None
         it = dict(ico=it[0], title=it[1], **({'list': d} if isinstance(d, (list, tuple)) else {'text': d}))
@@ -249,25 +249,30 @@ def icon_card(it, k=1, frame=True, id=None):
                  % (pid, ' wide' if wide else '', pid, it['title'], ''.join('<div>%s</div>' % x for x in (m if wide else [m]))))
     body += '<div class="inc-foot">%s</div>' % it['button'] if it.get('button') else ''
     tag, attr = ('a', ' href="%s"' % it['href']) if it.get('href') else ('div', '')
-    return '<%s class="%s"%s><span class="ico">%s</span><h4>%s</h4>%s</%s>' % (tag, 'card inc' if frame else 'adv', attr, it['ico'], it['title'], body, tag)
+    arrow = '<span class="ic-go">%s</span>' % I('arrow_outward') if go and it.get('href') else ''
+    return '<%s class="%s"%s><span class="ico">%s</span>%s<h4>%s</h4>%s</%s>' % (tag, 'card inc' if frame else 'adv', attr, it['ico'], arrow, it['title'], body, tag)
 
 
-def icon_cards(items, cols=3, h=None, note=None, id=None, alt=False, img=None, frame=True, intro=None):
-    """Состав, ситуации, преимущества, входы для партнёров, способы связи. Значок сверху, под ним заголовок и содержимое.
+def ic_cols(n):
+    """Колонок не больше 4: до 4 карточек — все в ряд (одна — на половину ширины); 5, 6 и 9 — по три; остальное — по четыре."""
+    if n <= 4:
+        return max(n, 2)
+    return 3 if n in (5, 6, 9) else 4
+
+
+def icon_cards(items, h=None, note=None, id=None, alt=False, img=None):
+    """Состав, ситуации, преимущества, входы для партнёров, способы связи. Карточки на подложке (на белом фоне серая, на сером белая), без рамки;
+    значок сверху, под ним заголовок и содержимое. Шапка (h) всегда над карточками, кнопки и ссылки — справа от заголовка (head(..., right=...)).
+    Колонки — по числу карточек (ic_cols), не больше 4.
     items = [(значок, заголовок[, описание или [пункты]]) или dict(ico, title, value, text, links, list, button, more, href), ...]:
     value — крупное значение под заголовком (телефон, почта), text — описание, links = [(текст, ссылка), ...] — ссылки столбиком,
-    list — пункты, button — кнопка внизу карточки, href — карточка целиком ссылка (ситуация клиента ведёт на сервис),
+    list — пункты, button — кнопка внизу карточки, href — карточка целиком ссылка (в правом верхнем углу стрелка),
     more — html окошка или [html, html] для окошка в две колонки: кнопка «Подробнее» внизу карточки открывает окошко рядом, поверх страницы.
-    frame=False — без рамок; img — широкая картинка 21:9 над сеткой;
-    intro = (заголовок, [абзацы], кнопка или None, ссылка или None) — заголовок слева, текст с кнопкой и ссылкой справа (вместо h)."""
+    img — широкая картинка 21:9 над сеткой."""
     n = '<p class="note-foot">%s</p>' % note if note else ''
-    g = '<div class="grid g%d">%s</div>' % (cols, ''.join(icon_card(it, k, frame, id) for k, it in enumerate(items, 1)))
+    g = '<div class="grid g%d ic-grid">%s</div>' % (ic_cols(len(items)), ''.join(icon_card(it, k, True, id, go=True) for k, it in enumerate(items, 1)))
     if img:
         g = '<div class="inc-wide">%s%s</div>' % (ph(img, '21x9'), g)
-    if intro:
-        t, paras, b, link = (list(intro) + [None, None])[:4]
-        acts = '<div class="btns">%s%s</div>' % (b or '', link or '') if (b or link) else ''
-        g = ('<div class="ic-top"><h2>%s</h2><div class="ic-text">%s%s</div></div>' % (t, ''.join('<p>%s</p>' % x for x in paras), acts)) + g
     return sec('%s%s' % (g, n), id=id, alt=alt, h=h)
 
 
@@ -441,9 +446,10 @@ def why_block(items, facts, title='Почему выбирают МСГ', lead=N
 
 # ------------------------------------------------------------------ Цифры
 def stats(figures, id=None, alt=False, h=None, note=None):
-    """Цифры компании: крупные значения в ряд с подписями. figures = [(значение, подпись)]; h — шапка по желанию, note — сноска-источник."""
+    """Цифры компании: значения с подписями по центру колонок, между колонками вертикальные линии. figures = [(значение, подпись)];
+    знак примерного количества — часть значения («500 000+»). h — шапка по желанию (по центру), note — сноска-источник."""
     n = '<p class="note-foot">%s</p>' % note if note else ''
-    return sec('<div class="stats g%d" style="display:grid">%s</div>%s' % (len(figures), ''.join('<div class="stat"><b>%s</b><span>%s</span></div>' % i for i in figures), n),
+    return sec('<div class="stats" style="--n:%d">%s</div>%s' % (len(figures), ''.join('<div class="stat"><b>%s</b><span>%s</span></div>' % i for i in figures), n),
                id=id, alt=alt, h=h)
 
 
@@ -501,32 +507,36 @@ def yes_no(yes, no, titles=('Входит', 'Не входит'), h=None, note=N
 
 # ------------------------------------------------------------------ География
 def geography(groups, title, lead=None, note=None, id=None, alt=False, button=None, search=False, pick=None):
-    """Где доступна услуга. groups — список городов или [(название, [города]), ...]: тогда вкладки-чипы с числом городов.
-    Больше 40 городов — ссылка «Показать все города». search=True (для длинных списков) — поле «Ваш город» справа от заголовка, ответ полосой под заголовком.
-    button — кнопка под списком; если города нет, поиск показывает её и в ответе.
-    pick (нужен search=True) — кнопка заявки для карточки города: города в списке становятся кликабельными, клик открывает ту же карточку, что и поиск."""
-    li = '<li><button type="button" data-city>%s</button></li>' if pick else '<li>%s</li>'
+    """Где доступна услуга. Слева заголовок, подзаголовок, сноска, кнопка и карточка выбранного города; справа поле поиска,
+    вкладки услуг (если групп несколько) и города в три узкие колонки.
+    groups — список городов или [(название, [города]), ...]: тогда вкладки-чипы с числом городов.
+    Больше 24 городов — видно 24 и ссылка «Показать все города»; весь список открывается в области высотой до половины экрана с прокруткой.
+    search=True (для длинных списков) — поле «Найти город» без подписи над списком; ответ — карточка города слева, под кнопкой.
+    button — кнопка слева под подзаголовком; если города нет, поиск показывает её и в ответе.
+    pick (нужен search=True) — кнопка заявки для карточки города: города в списке кликабельные, клик открывает ту же карточку, что и поиск;
+    выбранный город синий с крестиком, второй клик снимает выбор и закрывает карточку."""
+    li = '<li><button type="button" data-city aria-pressed="false">%s</button></li>' if pick else '<li>%s</li>'
 
     def cities(items):
-        many = len(items) > 40
-        more = ('<button type="button" class="link-more" data-more style="margin-top:24px">Показать все города (%d)</button>' % len(items)
-                if many else '')
-        return '<ul class="plain cities cities-lg%s">%s</ul>%s' % (' more' if many else '', ''.join(li % c for c in items), more)
-    n = '<p class="note-foot">%s</p>' % note if note else ''
-    b = '<div class="btns geo-btn" style="margin-top:24px">%s</div>' % button if button else ''
-    find = ('<div class="field geo-find"><label for="geo-city">Ваш город</label><input id="geo-city" type="search" autocomplete="off" '
-            'placeholder="Начните вводить название" data-geo-find></div>') if search else None
+        many = len(items) > 24
+        more = ('<button type="button" class="link-more geo-more" data-more>Показать все города (%d)</button>' % len(items) if many else '')
+        return '<div class="geo-scroll"><ul class="plain cities geo-cities%s">%s</ul></div>%s' % (' more' if many else '', ''.join(li % c for c in items), more)
+    find = ('<div class="field geo-find"><input type="search" autocomplete="off" aria-label="Найти город" placeholder="Найти город" data-geo-find>'
+            '%s</div>' % I('search')) if search else ''
     res = '<div class="geo-res" aria-live="polite"></div>' if search else ''
     res += '<template class="geo-pick">%s</template>' % pick if pick else ''
-    h = head(title, lead, right=find)
+    n = '<p class="note-foot">%s</p>' % note if note else ''
+    b = '<div class="btns">%s</div>' % button if button else ''
+    side = '<div class="geo-side">%s%s%s%s</div>' % (head(title, lead), n, b, res)
     if isinstance(groups[0], str):
-        return sec('%s<div class="geo-wrap">%s</div>%s%s' % (res, cities(groups), n, b), id=id, alt=alt, h=h)
-    tabs, panels = '', ''
-    for i, (name, items) in enumerate(groups):
-        tabs += ('<button type="button" class="chip%s" role="tab" aria-selected="%s" data-tab="%d">%s <span class="count">%d</span></button>'
-                 % (' is-active' if i == 0 else '', 'true' if i == 0 else 'false', i, name, len(items)))
-        panels += '<div class="geo-wrap" role="tabpanel" data-panel="%d"%s>%s</div>' % (i, '' if i == 0 else ' hidden', cities(items))
-    return sec('%s<div data-tabs><div class="tab-chips" role="tablist">%s</div>%s</div>%s%s' % (res, tabs, panels, n, b), id=id, alt=alt, h=h)
+        lst = '<div class="geo-wrap">%s</div>' % cities(groups)
+    else:
+        tabs = ''.join('<button type="button" class="chip%s" role="tab" aria-selected="%s" data-tab="%d">%s <span class="count">%d</span></button>'
+                       % (' is-active' if i == 0 else '', 'true' if i == 0 else 'false', i, nm, len(it)) for i, (nm, it) in enumerate(groups))
+        panels = ''.join('<div class="geo-wrap" role="tabpanel" data-panel="%d"%s>%s</div>' % (i, '' if i == 0 else ' hidden', cities(it))
+                         for i, (nm, it) in enumerate(groups))
+        lst = '<div data-tabs><div class="tab-chips" role="tablist">%s</div>%s</div>' % (tabs, panels)
+    return sec('<div class="geo">%s<div class="geo-list">%s%s</div></div>' % (side, find, lst), id=id, alt=alt)
 
 
 # ------------------------------------------------------------------ Способы связи
@@ -552,28 +562,42 @@ def page_tabs(items):
 
 
 # ------------------------------------------------------------------ Галерея
-def gallery(items, variant='B', h=None, id=None, alt=False, cols=4):
-    if variant == 'A':
-        slides = ''.join('<figure class="gal-item">%s<figcaption>%s</figcaption></figure>' % (ph(i, '21x9'), c) for i, c in items)
-        thumbs = ''.join('<button aria-label="Слайд %d">%s</button>' % (k + 1, ph(i, '4x3')) for k, (i, c) in enumerate(items))
-        inner = ('<div><div class="slider one"><div class="slider-track">%s</div>%s</div><div class="gal-thumbs">%s</div></div>'
-                 % (slides, slider_nav(), thumbs))
-    else:
-        inner = '<div class="grid g%d">%s</div>' % (cols, ''.join(
-            '<figure class="gal-item">%s<figcaption>%s</figcaption></figure>' % (ph(i, '4x3'), c) for i, c in items))
-    return sec(inner, id=id, alt=alt, h=h)
+def gallery(items, h=None, id=None, alt=False):
+    """Галерея, все изображения 3:2, подпись под изображением. items = [(что изображено, подпись), ...].
+    4 и больше — слайдер на всю ширину экрана: изображения крупные (около половины экрана), первое от края контента, справа видна часть следующего;
+    стрелки справа от заголовка, под слайдером по центру точки. 3 и меньше — сетка в ширину контента: три в ряд, два пополам, одно на половину ширины."""
+    fig = lambda i, c: '<figure class="gal-item">%s<figcaption>%s</figcaption></figure>' % (ph(i, '3x2'), c)
+    if len(items) <= 3:
+        return sec('<div class="grid g%d">%s</div>' % (max(len(items), 2), ''.join(fig(i, c) for i, c in items)), id=id, alt=alt, h=h)
+    arrows = ('<div class="slider-arrows"><button class="slider-btn slider-prev" aria-label="Назад">%s</button>'
+              '<button class="slider-btn slider-next" aria-label="Вперёд">%s</button></div>' % (I('chevron_left'), I('chevron_right')))
+    hd = h.replace('</div></div>', '</div>%s</div>' % arrows, 1) if h else '<div class="sec-head"><div></div>%s</div>' % arrows
+    return ('<section class="sec gal%s"%s><div class="slider gal-sl"><div class="wrap">%s</div><div class="slider-track">%s</div>'
+            '<div class="slider-nav gal-nav"><div class="dots"></div></div></div></section>'
+            % (' alt' if alt else '', ' id="%s"' % id if id else '', hd, ''.join(fig(i, c) for i, c in items)))
 
 
 # ------------------------------------------------------------------ Отзывы
-def reviews(items, h=None, csi=None, id=None, alt=False, demo=True):
-    out = ''
-    for r in items:
-        name, city, svc, text, date = r
-        ini = ''.join(x[0] for x in name.split()[:2])
-        out += ('<article class="card rev"><div class="rev-who"><span class="ava">%s</span><div><b>%s</b><div class="caption">%s</div></div></div>'
-                '<div class="stars" role="img" aria-label="5 из 5">%s</div><p>%s</p><div class="caption">%s, %s%s</div></article>'
-                % (ini, name, city, I('star', 'fill') * 5, text, svc, date, ', демо' if demo else ''))
-    return sec('<div class="slider"><div class="slider-track">%s</div>%s</div>' % (out, slider_nav()), id=id, alt=alt, h=h)
+REVIEW_SOURCES = ['Яндекс Карты', '2ГИС']
+REVIEWS_SCORE = ('4,9', '1 200')  # средняя оценка и число отзывов — заглушки, данных клиента нет
+
+
+def reviews(items, title='Отзывы', lead=None, score=REVIEWS_SCORE[0], count=REVIEWS_SCORE[1], id=None, alt=False):
+    """Отзывы: слева заголовок, подзаголовок и средняя оценка (число, пять звёзд в синих квадратах — последний закрашен на дробную часть оценки,
+    число отзывов); справа слайдер по две карточки, стрелки над ним справа. В карточке звёзды, текст, внизу дата и откуда отзыв.
+    items = [(имя, город, услуга, текст, дата[, источник]), ...]: имя, город и услуга не выводятся; источник — «Яндекс Карты» или «2ГИС»
+    (если не указан, в демо чередуются)."""
+    val = float(score.replace(',', '.'))
+    squares = ''.join('<span style="--fill:%d%%">%s</span>' % (round(max(0, min(1, val - i)) * 100), I('star', 'fill')) for i in range(5))
+    cards = ''
+    for k, r in enumerate(items):
+        src = r[5] if len(r) > 5 else REVIEW_SOURCES[k % 2]
+        cards += ('<article class="rv-card"><div class="rv-stars" role="img" aria-label="5 из 5">%s</div><p class="rv-text">%s</p>'
+                  '<div class="rv-foot"><span>%s</span><span>%s</span></div></article>' % (I('star', 'fill') * 5, r[3], r[4], src))
+    side = ('<div class="rv-side"><h2>%s</h2>%s<div class="rv-score"><b>%s</b><div class="rv-big" role="img" aria-label="Средняя оценка %s из 5">%s</div>'
+            '<p class="caption">по %s отзывам на Яндекс Картах и в 2ГИС</p></div></div>'
+            % (title, '<p class="lead">%s</p>' % lead if lead else '', score, score, squares, count))
+    return sec('<div class="rv">%s<div class="slider rv-slider"><div class="slider-track">%s</div>%s</div></div>' % (side, cards, slider_nav()), id=id, alt=alt)
 
 
 # ------------------------------------------------------------------ Документы
@@ -773,13 +797,12 @@ def lead_form(title, text, bullets=None, service=None, id='form', alt=True, kind
 
 # ------------------------------------------------------------------ CTA
 def cta(title, sub=None, button=None, phone=True, icon=None, id=None, alt=False, number=None):
-    """phone='big' — крупный телефон; number — свой номер вместо телефона МСГ."""
+    """Призыв к действию: значок, заголовок, подзаголовок и кнопки по центру карточки на подложке.
+    Телефон — второй кнопкой рядом с главной (phone=False — без него); number — свой номер вместо телефона МСГ."""
     i = '<span class="ico">%s</span>' % icon if icon else ''
-    s = '<p class="muted">%s</p>' % sub if sub else ''
-    p = '<a class="%s" href="tel:%s">%s</a>' % ('phone-big' if phone == 'big' else 'tel', re.sub(r'[^\d+]', '', number) if number else PHONE_TEL, number or PHONE) if phone else ''
-    inner = ('<div class="cta">%s<div class="cta-body"><h3>%s</h3>%s</div>%s%s</div>'
-             % (i, title, s, p, button or ''))
-    return sec(inner, id=id, alt=alt)
+    s = '<p class="lead">%s</p>' % sub if sub else ''
+    p = ('<a class="btn btn-secondary" href="tel:%s">%s</a>' % (re.sub(r'[^\d+]', '', number) if number else PHONE_TEL, number or PHONE)) if phone else ''
+    return sec('<div class="cta">%s<h2>%s</h2>%s<div class="btns">%s%s</div></div>' % (i, title, s, button or '', p), id=id, alt=alt)
 
 
 # ------------------------------------------------------------------ Как подключить и как пользоваться
@@ -837,13 +860,17 @@ def promo(banners, id=None, alt=False, h=None, demo=False):
 
 
 # ------------------------------------------------------------------ Наши партнёры
-def partners_slider(title, lead, logos, id=None, alt=False):
-    """Автопрокручивающаяся лента логотипов партнёров. logos — подписи заглушек; лента дублируется для бесшовного цикла."""
+def partners_slider(title, lead, logos, id=None, alt=False, button=None):
+    """Логотипы партнёров: слева карточка на треть ширины (заголовок сверху, подзаголовок и кнопка внизу), справа бесконечная лента
+    карточек-логотипов, края ленты плавно уходят в цвет фона, при наведении лента останавливается. logos — названия (в демо надпись LOGOTYPE);
+    лента дублируется для бесшовного цикла."""
     def group(hidden=False):
-        items = ''.join('<div class="p-logo">%s</div>' % ph(l, None, '', kind='Лого') for l in logos)
+        items = ''.join('<div class="lg-logo" role="img" aria-label="Лого: %s">LOGOTYPE</div>' % l for l in logos)
         return '<div class="logos-group"%s>%s</div>' % (' aria-hidden="true"' if hidden else '', items)
-    inner = '<div class="logos" aria-label="Логотипы партнёров"><div class="logos-track">%s%s</div></div>' % (group(), group(True))
-    return sec(inner, id=id, alt=alt, h=head(title, lead))
+    b = '<div class="btns">%s</div>' % button if button else ''
+    return sec('<div class="lg"><div class="lg-head"><h2>%s</h2><div class="lg-foot"><p>%s</p>%s</div></div>'
+               '<div class="logos lg-run" aria-label="Логотипы партнёров"><div class="logos-track">%s%s</div></div></div>'
+               % (title, lead, b, group(), group(True)), id=id, alt=alt)
 
 
 # ------------------------------------------------------------------ Текст

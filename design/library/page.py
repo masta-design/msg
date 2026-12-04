@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Библиотека секций — страница для команды."""
 from common import *  # noqa: F401,F403 — общие секции, шапка, данные
-from lib_settings import F, FL, FT, opt, N, cfg_block, accordion_demo, img_cards_demo, documents_demo, why_demo, stats_demo
+from lib_settings import (F, FL, FT, opt, N, cfg_block, accordion_demo, img_cards_demo, documents_demo, why_demo, stats_demo,
+                          icon_cards_demo, reviews_demo, partners_demo, geography_demo, gallery_demo, cta_demo)
 
 
 # Секции библиотеки: название → якорь (имя функции в _shared/blocks.py; якорь не меняется при переименовании).
@@ -66,24 +67,7 @@ def p_blocks():
 
     o += A('Карточки с фото', *img_cards_demo())
 
-    wt = '<p>%s</p><h5>Не входит</h5><ul><li>Пункт</li></ul>' % FL
-
-    def r_icons(head_, frame, cols):
-        items = [dict(ico=I('build'), title='Название позиции', text=FT),
-                 dict(ico=I('bolt'), title='Название позиции', list=['Пункт', 'Пункт', 'Пункт']),
-                 dict(ico=I('call'), title='Способ связи', value='<a href="#">+7 000 000-00-00</a>', text=FT, links=[('Ссылка по теме', '#')]),
-                 dict(ico=I('domain'), title='Карточка целиком ссылка', text=FT, href='#'),
-                 dict(ico=I('star'), title='Название позиции', text=FT, button=btn('Действие', '#', 'secondary')),
-                 dict(ico=I('search'), title='Тип работ', list=['Работа', 'Работа', 'Работа'], more=[wt, wt])]
-        acts = (btn('Кнопка', '#', 'secondary'), '<a class="link-more" href="#">Текстовая ссылка <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>')
-        kw = (dict(h=head(F, FL, right='<div class="btns">%s%s</div>' % acts)) if head_ == 'top' else dict(intro=(F, [FL], acts[0], acts[1])))
-        return icon_cards(items, cols=int(cols), frame=frame == 'yes', img='изображение объекта, 21:9', note='Сноска под карточками.', id='ic-demo', **kw)
-
-    o += A('Карточки с иконкой',
-           [opt('Шапка', 'head_', [('top', 'заголовок сверху'), ('side', 'заголовок слева, текст справа')]),
-            opt('Рамка', 'frame', [('yes', 'есть'), ('no', 'нет')]),
-            opt('Колонки', 'cols', N(2, 4), default='3')],
-           r_icons)
+    o += A('Карточки с иконкой', *icon_cards_demo())
 
     o += A('Аккордеон', *accordion_demo())
 
@@ -113,21 +97,15 @@ def p_blocks():
     o += A('Почему МСГ', *why_demo())
     o += A('Цифры', *stats_demo())
     o += A('Сравнение', render=lambda: vs_table(['Вариант 1', 'Вариант 2'], [['Параметр сравнения', 'Значение варианта 1', 'Значение варианта 2']] * 4, h=head(F, FL)))
-    o += A('Отзывы', render=lambda: reviews([('Имя Фамилия', 'Город', 'Услуга', FL, 'месяц 2026')] * 4, h=head(F, FL)))
-    o += A('Логотипы', render=lambda: partners_slider(F, FL, ['партнёр %d' % i for i in range(1, 9)]))
+    o += A('Отзывы', *reviews_demo())
+    o += A('Логотипы', *partners_demo())
 
     # === Справка
-    o += A('Список городов',
-           [opt('Поле «Ваш город»', 'search', [('yes', 'есть'), ('no', 'нет')])],
-           lambda search: geography([('Первая услуга', ['Город %d' % i for i in range(1, 25)]), ('Вторая услуга', ['Город %d' % i for i in range(1, 61)])],
-                                          F, FL, note='Примечание к списку.', search=search == 'yes', button=btn('Действие', '#', 'secondary'),
-                                          pick=btn('Заявка', '#', 'primary', M('buy', fields=['city']), sm=True) if search == 'yes' else None))
+    o += A('Список городов', *geography_demo())
     o += A('Документы', *documents_demo())
 
     # === Медиа
-    gi = [('изображение галереи %d' % i, 'Подпись к изображению') for i in range(1, 6)]
-    o += A('Галерея', [opt('Вид', 'view', [('A', 'слайдер с превью'), ('B', 'сетка')])],
-           lambda view: gallery(gi if view == 'A' else gi[:4], variant=view, h=head(F, FL)))
+    o += A('Галерея', *gallery_demo())
 
     # === Конверсия
 
@@ -139,8 +117,7 @@ def p_blocks():
 
     o += A('Форма заявки', [opt('Форма', 'kind', [('lead', 'заявка'), ('sales', 'партнёр по продажам'), ('contractor', 'исполнитель услуг'), ('refund', 'заявление на возврат'), ('ask', 'вопрос')])],
            r_form)
-    o += A('Призыв к действию', [opt('Телефон', 'phone', [('normal', 'обычный'), ('big', 'крупный')])],
-           lambda phone: cta('Призыв к действию в одну строку', FT, btn('Действие'), phone=True if phone == 'normal' else 'big', icon=I('chat'), number=TEL), bg=False)
+    o += A('Призыв к действию', *cta_demo(), bg=False)
     o += A('Блок с выгодами', [opt('Вид', 'card', [('no', 'без карточки'), ('yes', 'в карточке')])],
            lambda card: partner_block(F, FL, [(I('star'), 'Выгода', FT)] * 3, card=card == 'yes', kicker='Надзаголовок', button=btn('Действие')))
     return o + ''.join(OUT[n] for n in ORDER)

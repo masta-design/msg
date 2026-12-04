@@ -107,25 +107,25 @@ def crumbs(items):
 
 
 def footer(active='', page=''):
-    def col(title, links):
-        return '<div><h4>%s</h4><ul class="plain">%s</ul></div>' % (title, ''.join('<li><a href="%s">%s</a></li>' % (l[1], l[0]) for l in links))
+    """Футер — тёмная полоса на всю ширину экрана, содержимое в ширину контента: колонки разделов сайта, после промежутка «Контакты»;
+    внизу слева крупный логотип и под ним строка о компании, справа столбиком служебные ссылки и под ними копирайт."""
+    def col(title, items, cls=''):
+        return '<div%s><h4>%s</h4><ul class="plain">%s</ul>' % (cls, title, ''.join('<li><a href="%s">%s</a></li>' % (u, t) for t, u in items))
     links = lambda items: [(t, L(k)) for t, k in items]
-    return ('<footer class="ftr"><div class="wrap"><div class="ftr-grid"><div class="ftr-brand">'
-            '<a class="logo" href="%s"><span class="logo-mark">МСГ</span><span class="logo-name">МультиСервисГарант<small>Сервисы для авто, дома и жизни</small></span></a>'
-            '<p>Сервисы для авто, дома и жизни по всей России. Входим в экосистему САО «ВСК».</p>'
-            '<div><a class="tel" href="tel:%s">%s</a><br><a href="mailto:info@msgrf.ru">info@msgrf.ru</a></div>%s</div>%s%s%s%s</div>'
-            '<div class="ftr-bottom"><span>© 2026 ООО «МультиСервисГарант»</span>'
-            '<a href="%s">Политика обработки персональных данных</a>'
-            '<a href="%s">Согласие на обработку персональных данных</a>'
-            '<a href="%s">Библиотека секций (для команды)</a>'
-            '<a href="%s">Демо-страница вариантов (временно)</a></div></div></footer>'
-            % (L('home'), PHONE_TEL, PHONE, lead_btn(active, page, 'secondary'),
-               col('Наши сервисы', [('Все сервисы', L('services')), ('Сервисы для недвижимости', L('realty')),
-                                    ('Сервисы для авто', L('auto')), ('Сервисы для жизни', L('life')), ('Акции', L('promo'))]),
-               col('Клиентам', links(NAV_CLIENTS)),
-               col('Партнёрам', links(NAV_PARTNERS)),
-               col('Информация', links(NAV_INFO)),
-               L('privacy'), L('consent'), L('blocks'), L('lab')))
+    cols = ''.join(c + '</div>' for c in [
+        col('Наши сервисы', [('Все сервисы', L('services')), ('Сервисы для недвижимости', L('realty')), ('Сервисы для авто', L('auto')),
+                             ('Сервисы для жизни', L('life')), ('Акции', L('promo'))]),
+        col('Клиентам', links(NAV_CLIENTS)), col('Партнёрам', links(NAV_PARTNERS)), col('Информация', links(NAV_INFO))])
+    contacts = ('<div class="ftr-contacts"><h4>Контакты</h4><ul class="plain"><li><a class="ftr-tel" href="tel:%s">%s</a></li>'
+                '<li><a href="mailto:info@msgrf.ru">info@msgrf.ru</a></li></ul>%s</div>' % (PHONE_TEL, PHONE, lead_btn(active, page, 'secondary')))
+    legal = ''.join('<li><a href="%s">%s</a></li>' % x for x in [(L('privacy'), 'Политика обработки персональных данных'),
+                                                                 (L('consent'), 'Согласие на обработку персональных данных'),
+                                                                 (L('blocks'), 'Библиотека секций (для команды)'), (L('lab'), 'Демо-страница вариантов (временно)')])
+    return ('<footer class="ftr"><div class="ftr-card"><div class="ftr-cols">%s%s</div><div class="ftr-bottom">'
+            '<div class="ftr-brand"><a class="ftr-logo" href="%s" aria-label="МультиСервисГарант, на главную">МСГ</a>'
+            '<p>Сервисы для авто, дома и жизни по всей России. Входим в экосистему САО «ВСК».</p></div>'
+            '<div class="ftr-legal"><ul class="plain">%s</ul><span>© 2026 ООО «МультиСервисГарант»</span></div></div></div></footer>'
+            % (cols, contacts, L('home'), legal))
 
 
 HOME = ('Главная', None)
@@ -262,9 +262,11 @@ REALTY_CITIES = ['Воронеж', 'Екатеринбург', 'Ижевск', '
                  'Челябинск', 'Ярославль']
 
 
-def partners_std(alt=False):
+def partners_std(alt=False, button=True):
+    """«Логотипы» с кнопкой «Стать партнёром» (на самой странице «Стать партнёром по продажам» — button=False)."""
     return partners_slider('Наши партнёры', 'Банки, застройщики, риелторы и автодилеры добавляют сервисы МСГ к своим продуктам',
-                           ['партнёр %d' % i for i in range(1, 9)], id='partners', alt=alt)
+                           ['партнёр %d' % i for i in range(1, 9)], id='partners', alt=alt,
+                           button=btn('Стать партнёром', L('sales')) if button else None)
 
 
 def docs_std(name):

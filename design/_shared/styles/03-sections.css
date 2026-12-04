@@ -164,10 +164,14 @@ a.svc:hover h3{color:var(--text-link)}
 .step p{color:var(--text-secondary)}
 
 /* ---------- Цифры ---------- */
-.stats{display:grid;gap:24px}
-.stat{display:flex;flex-direction:column;gap:6px}
+/* «Цифры»: значения и подписи по центру колонок, между колонками вертикальные линии; шапка и сноска тоже по центру */
+.stats{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.stat{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 24px;text-align:center}
+.stat + .stat{border-left:1px solid var(--line)}
 .stat b{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em} /* как номера «Шагов» */
 .stat span{color:var(--text-secondary)}
+.sec:has(> .wrap > .stats) .sec-head{justify-content:center;text-align:center}
+.sec:has(> .wrap > .stats) .note-foot{text-align:center}
 
 /* стоимость работ в карточке с изображением */
 .case-cost{display:flex;align-items:baseline;gap:12px;color:var(--text-secondary)}
@@ -178,16 +182,25 @@ a.svc:hover h3{color:var(--text-link)}
 
 
 /* ---------- География ---------- */
-.cities{columns:4;column-gap:24px;font-size:var(--fs-m);line-height:30px;color:var(--text-secondary)}
+/* «Список городов»: слева заголовок, сноска, кнопка и карточка города; справа поиск, вкладки и города в три узкие колонки */
+.geo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:128px;align-items:start}
+.geo-side{display:flex;flex-direction:column;gap:24px}
+.geo-side .sec-head{margin-bottom:0}
+.geo-side .note-foot{margin-top:0}
+.geo-list .tab-chips{margin-bottom:24px}
+.cities{columns:3;column-gap:32px;font-size:var(--fs-l);line-height:36px;color:var(--text-secondary)}
 .cities li{break-inside:avoid}
-.cities-lg{font-size:var(--fs-l);line-height:40px;color:var(--text-primary)}
-.cities.more li:nth-child(n+41){display:none}
+.cities.more li:nth-child(n+25){display:none}
+/* весь список — в области до половины высоты экрана с прокруткой (колонки внутри не ломаются: высоту ограничивает обёртка) */
+.geo-scroll{max-height:max(320px,50vh);overflow-y:auto;overscroll-behavior:contain}
+.geo-more{margin-top:16px}
 
 /* ---------- Галерея ---------- */
-.gal-thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:12px}
-.gal-thumbs button{padding:0;border:2px solid transparent;border-radius:10px;background:none;cursor:pointer}
-.gal-thumbs button.is-active{border-color:var(--ink)}
-.gal-thumbs .ph{border-radius:8px;font-size:var(--fs-s);line-height:20px;padding:6px}
+/* «Галерея»: 4 и больше изображений — слайдер на всю ширину экрана, стрелки у заголовка, точки под слайдером по центру */
+.gal{--edge:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)))}
+.gal-sl .sec-head{align-items:flex-end}
+.gal-sl .slider-track{grid-auto-columns:calc(55% - 16px);padding:0 var(--edge);scroll-padding:0 var(--edge)}
+.gal-sl .gal-nav{justify-content:center;margin-top:32px}
 .gal-item figcaption{margin-top:10px;font-size:var(--fs-s);color:var(--text-secondary)}
 figure{margin:0}
 
@@ -195,12 +208,25 @@ figure{margin:0}
 .video .ph{flex-direction:column}
 
 /* ---------- Отзывы ---------- */
-.rev{display:flex;flex-direction:column;gap:14px;height:100%}
-.rev-who{display:flex;gap:12px;align-items:center}
-.ava{width:44px;height:44px;border-radius:50%;background:var(--ph);border:1.5px dashed var(--ph-line);display:flex;align-items:center;justify-content:center;font-weight:var(--fw-bold);font-size:var(--fs-s);color:var(--text-secondary);flex-shrink:0}
-.stars{display:flex;gap:4px;color:var(--text-primary)}
-.rev p{color:var(--text-secondary)}
-.rev .caption{margin-top:auto}
+/* слева заголовок и средняя оценка, справа слайдер по две карточки; карточки на подложке (на белом фоне серая, на сером белая) */
+.rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:64px;align-items:start}
+.rv-side{display:flex;flex-direction:column;gap:16px;padding-top:68px}
+.rv-score{display:flex;flex-direction:column;gap:12px;margin-top:24px}
+.rv-score > b{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em}
+.rv-big{display:flex;gap:4px}
+/* звезда в синем квадрате; --fill — сколько квадрата закрашено (последний — на дробную часть оценки), остаток контрастен фону */
+.rv-big span{display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--text-inverse-primary);font-size:26px;
+  background:linear-gradient(90deg,var(--accent) var(--fill),var(--bg-alt) var(--fill))}
+.sec.alt .rv-big span{background:linear-gradient(90deg,var(--accent) var(--fill),#fff var(--fill))}
+.rv-slider{display:flex;flex-direction:column-reverse}
+.rv-slider .slider-nav{margin:0 0 24px;justify-content:flex-end}
+.rv-slider .dots{display:none}
+.rv-slider .slider-track{grid-auto-columns:calc((100% - 24px)/2)}
+.rv-card{display:flex;flex-direction:column;gap:20px;min-height:340px;padding:32px;border-radius:var(--r-card);background:var(--bg-alt)}
+.sec.alt .rv-card{background:#fff}
+.rv-stars{display:flex;gap:2px;font-size:20px}
+.rv-text{font-size:var(--fs-l);line-height:28px;font-weight:var(--fw-medium)}
+.rv-foot{margin-top:auto;display:flex;justify-content:space-between;gap:16px;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 .csi{display:flex;align-items:baseline;gap:8px}
 .csi b{font-size:var(--num-csi)}
 
@@ -227,11 +253,12 @@ figure{margin:0}
 .is-done > .success{display:flex}
 
 /* ---------- CTA ---------- */
-.cta{display:flex;align-items:center;gap:40px;padding:40px 48px;border-radius:var(--r-card);background:var(--bg-alt)}
+/* «Призыв к действию»: всё по центру карточки на подложке */
+.cta{display:flex;flex-direction:column;align-items:center;gap:16px;padding:80px 48px;border-radius:var(--r-card);background:var(--bg-alt);text-align:center}
 .sec.alt .cta{background:#fff}
-.cta-body{flex:1;display:flex;flex-direction:column;gap:8px}
 .cta .ico{font-size:48px}
-.cta .tel{font-weight:var(--fw-bold);font-size:var(--fs-l);color:var(--text-primary)}
+.cta .lead{max-width:720px}
+.cta .btns{justify-content:center;margin-top:16px}
 
 /* ---------- Нумерованные шаги в карточке ---------- */
 .cert-steps{display:flex;flex-direction:column;gap:24px}

@@ -49,7 +49,9 @@ h4,.h4{font-size:var(--h4-fluid);line-height:1.4;font-weight:var(--fw-bold)}
 .muted{color:var(--text-secondary)}
 ul.plain{list-style:none;margin:0;padding:0}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
-.page{min-height:100vh}
+/* страница не ниже экрана, футер всегда внизу: на короткой странице main растягивается и прижимает футер к низу */
+.page{min-height:100vh;display:flex;flex-direction:column}
+.page > main{flex:1 0 auto}
 .page[hidden]{display:none}
 
 /* ---------- Кнопки ---------- */

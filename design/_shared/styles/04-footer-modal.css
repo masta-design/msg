@@ -1,21 +1,28 @@
 /* ==========================================================
    G02 Футер
    ========================================================== */
-.ftr{background:var(--ink);color:var(--text-inverse-secondary);padding:64px 0 0;font-size:var(--fs-s)}
+/* тёмная полоса на всю ширину экрана, содержимое в ширину контента */
+.ftr{background:var(--ink);color:var(--text-inverse-secondary)}
+.ftr-card{max-width:var(--wrap);margin:0 auto;display:flex;flex-direction:column;gap:120px;min-height:560px;padding:72px var(--pad) 48px}
 .ftr a{color:var(--text-inverse-primary)}
 .ftr a:hover{color:var(--text-inverse-link)}
-.ftr-grid{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:40px;padding-bottom:48px}
-.ftr .logo{color:var(--text-inverse-primary)}
-.ftr .logo-mark{background:#fff;color:var(--text-primary)}
-.ftr .logo-name small{color:var(--text-inverse-secondary)}
-.ftr h4{color:var(--text-inverse-primary);font-size:var(--fs-m);margin-bottom:16px}
-.ftr li{padding:5px 0}
-.ftr-brand{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
-.ftr-brand .tel{font-size:var(--fs-l);font-weight:var(--fw-bold);color:var(--text-inverse-primary)}
+/* колонки разделов сайта, промежуток, «Контакты» */
+.ftr-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 64px minmax(0,1fr);column-gap:40px}
+.ftr-cols > .ftr-contacts{grid-column:6}
+.ftr h4{font-size:var(--fs-m);line-height:24px;font-weight:var(--fw-regular);color:var(--text-inverse-secondary);margin-bottom:16px}
+.ftr-cols li{font-size:var(--fs-l);line-height:28px;padding:4px 0}
+.ftr-cols li a.ftr-tel{font-weight:var(--fw-bold)}
+.ftr-cols .btn{margin-top:20px}
 .ftr .btn-secondary{background:transparent;color:var(--text-inverse-primary);border-color:#fff}
 .ftr .btn-secondary:hover{background:#fff;color:var(--text-primary)}
-.ftr-bottom{border-top:1px solid #333;padding:20px 0 28px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:var(--fs-s);line-height:20px;color:var(--text-inverse-secondary)}
-.ftr-bottom a{color:var(--text-inverse-secondary);text-decoration:underline}
+.ftr-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+.ftr-brand{display:flex;flex-direction:column;gap:20px}
+.ftr-brand p{max-width:360px;font-size:var(--fs-s);line-height:20px}
+a.ftr-logo{display:flex;align-items:center;justify-content:center;width:160px;height:160px;border-radius:24px;background:#fff;color:var(--text-primary);font-size:48px;font-weight:var(--fw-bold);letter-spacing:.02em}
+a.ftr-logo:hover{color:var(--text-primary);text-decoration:none}
+.ftr-legal{display:flex;flex-direction:column;align-items:flex-end;gap:20px;font-size:var(--fs-s);line-height:20px;text-align:right}
+.ftr-legal li{padding:2px 0}
+.ftr-legal a{color:var(--text-inverse-secondary)}
 
 /* ==========================================================
    G04 Модальное окно

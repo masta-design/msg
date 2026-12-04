@@ -5,7 +5,7 @@ import itertools
 import json
 import re
 
-from blocks import I, ann, btn, accordion, img_cards, documents, head, why_block, stats
+from blocks import I, M, ann, btn, accordion, img_cards, documents, head, why_block, stats, icon_cards, reviews, partners_slider, geography, gallery, cta
 
 F = 'Заголовок секции до двух строк'
 FL = 'Короткое пояснение к секции: одно-два предложения о том, что здесь находится и зачем пользователю это знать.'
@@ -107,3 +107,52 @@ def img_cards_demo():
               dict(img='фото находки, 3:2', title='Заголовок кейса', notes=[('Заголовок пункта', FL), ('Заголовок пункта', FT)], cost='0 000 ₽')]
     return [], lambda: img_cards(cards6, note='Сноска под карточками.',
                                                   h=head(F, FL, right='<a class="link-more" href="#">Ссылка справа <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>'))
+
+
+TEL = '+7 000 000-00-00'  # демо обезличено: свой телефон вместо номера МСГ
+
+
+def icon_cards_demo():
+    """«Карточки с иконкой»: (настройки, render). Настроек нет: шапка всегда сверху, карточки на подложке, колонок по числу карточек (до 4)."""
+    wt = '<p>%s</p><h5>Не входит</h5><ul><li>Пункт</li></ul>' % FL
+    items = [dict(ico=I('build'), title='Название позиции', text=FT),
+             dict(ico=I('bolt'), title='Название позиции', list=['Пункт', 'Пункт', 'Пункт']),
+             dict(ico=I('call'), title='Способ связи', value='<a href="#">%s</a>' % TEL, text=FT, links=[('Ссылка по теме', '#')]),
+             dict(ico=I('domain'), title='Карточка целиком ссылка', text=FT, href='#'),
+             dict(ico=I('star'), title='Название позиции', text=FT, button=btn('Действие', '#', 'secondary')),
+             dict(ico=I('search'), title='Тип работ', list=['Работа', 'Работа', 'Работа'], more=[wt, wt])]
+    acts = '<div class="btns">%s%s</div>' % (btn('Кнопка', '#', 'secondary'), '<a class="link-more" href="#">Текстовая ссылка <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>')
+    return [], lambda: icon_cards(items, h=head(F, FL, right=acts), img='изображение объекта, 21:9', note='Сноска под карточками.', id='ic-demo')
+
+
+def reviews_demo():
+    """«Отзывы»: (настройки, render)."""
+    return [], lambda: reviews([('Имя Фамилия', 'Город', 'Услуга', FL, 'месяц 2026')] * 4, F, FL)
+
+
+def partners_demo():
+    """«Логотипы»: (настройки, render)."""
+    return [], lambda: partners_slider(F, FL, ['партнёр %d' % i for i in range(1, 9)], button=btn('Действие'))
+
+
+GEO_DEMO = [('Первая услуга', ['Город %d' % i for i in range(1, 25)]), ('Вторая услуга', ['Город %d' % i for i in range(1, 61)])]
+
+
+def geography_demo():
+    """«Список городов»: (настройки, render)."""
+    return ([opt('Поле «Ваш город»', 'search', [('yes', 'есть'), ('no', 'нет')])],
+            lambda search: geography(GEO_DEMO, F, FL, note='Примечание к списку.', search=search == 'yes', button=btn('Действие', '#', 'secondary'),
+                                     pick=btn('Заявка', '#', 'primary', M('buy', fields=['city']), sm=True) if search == 'yes' else None))
+
+
+GAL_DEMO = [('изображение галереи %d, 3:2' % i, 'Подпись к изображению') for i in range(1, 7)]
+
+
+def gallery_demo():
+    """«Галерея»: (настройки, render). Настроек нет: 4 и больше изображений — слайдер на всю ширину экрана, 3 и меньше — сетка."""
+    return [], lambda: gallery(GAL_DEMO, h=head(F, FL))
+
+
+def cta_demo():
+    """«Призыв к действию»: (настройки, render). Настроек нет: телефон — второй кнопкой рядом с главной."""
+    return [], lambda: cta('Призыв к действию в одну строку', FT, btn('Действие'), icon=I('chat'), number=TEL)

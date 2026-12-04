@@ -364,12 +364,15 @@
     var b = e.target.closest('[data-tabs] [data-tab]');
     if (!b) return;
     var box = b.closest('[data-tabs]'), k = b.getAttribute('data-tab');
+    // только свои вкладки и панели: вложенные [data-tabs] (вкладки внутри панели) не трогаем
+    var own = function (x) { return x.closest('[data-tabs]') === box; };
     box.querySelectorAll('[data-tab]').forEach(function (x) {
+      if (!own(x)) return;
       var on = x === b;
       x.classList.toggle('is-active', on);
       x.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    box.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== k; });
+    box.querySelectorAll('[data-panel]').forEach(function (p) { if (own(p)) p.hidden = p.getAttribute('data-panel') !== k; });
   });
 
   /* ---------- Окошко «Подробнее» рядом с кнопкой ---------- */
@@ -644,3 +647,28 @@ document.querySelectorAll('[data-payout]').forEach(function (box) {
   input.addEventListener('input', draw);
   draw();
 });
+
+/* ---------- Список городов: выбранный город в списке ---------- */
+(function () {
+  function clearPicked(sec) {
+    sec.querySelectorAll('[data-city].is-picked').forEach(function (b) { b.classList.remove('is-picked'); b.setAttribute('aria-pressed', 'false'); });
+  }
+  // фаза перехвата: срабатывает раньше общего обработчика [data-city]; повторный клик по выбранному городу закрывает карточку города
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('.geo [data-city]');
+    if (!c) return;
+    var sec = c.closest('section');
+    if (c.classList.contains('is-picked')) {
+      e.stopImmediatePropagation();
+      clearPicked(sec);
+      sec.querySelector('[data-geo-find]').value = '';
+      sec.querySelector('.geo-res').textContent = '';
+      return;
+    }
+    clearPicked(sec);
+    c.classList.add('is-picked'); c.setAttribute('aria-pressed', 'true');
+  }, true);
+  document.addEventListener('input', function (e) {
+    if (e.target.matches('.geo [data-geo-find]')) clearPicked(e.target.closest('section'));
+  });
+})();
