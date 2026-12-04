@@ -275,32 +275,13 @@ a.svc:hover{border-color:var(--border-strong);text-decoration:none;color:var(--t
 .acc details:last-child{border-bottom:0}
 .acc summary{list-style:none;display:flex;align-items:center;gap:16px;padding:20px 4px;cursor:pointer;font-weight:var(--fw-bold);font-size:var(--fs-l);line-height:28px}
 .acc summary::-webkit-details-marker{display:none}
-.acc summary .ico{font-size:22px}
-.acc summary .sum{margin-left:auto;font-weight:var(--fw-regular);font-size:var(--fs-s);color:var(--text-secondary)}
 .acc summary::after{content:"+";font-size:24px;font-weight:var(--fw-regular);width:24px;text-align:center;color:var(--text-secondary);flex-shrink:0;margin-left:auto}
-.acc summary:has(.sum)::after{margin-left:0} /* с .sum вправо уходит он сам, иконка идёт следом */
 .acc details[open] summary::after{content:"\2212"}
 .acc summary:hover{color:var(--text-link)}
 .acc .acc-body{padding:0 44px 24px 4px;color:var(--text-secondary);display:grid;gap:12px;max-width:980px}
 .acc .acc-body h5{margin:4px 0 0;font-size:var(--fs-s);color:var(--text-primary);font-weight:var(--fw-bold)}
 .acc .acc-body ul{margin:0;padding-left:20px}
 /* вариант B: список без аккордеона */
-.dlist{border-top:1px solid var(--line)}
-.dl-row{display:grid;grid-template-columns:320px 1fr;gap:32px;align-items:start;padding:24px 4px;border-bottom:1px solid var(--line)}
-.dl-row:last-child{border-bottom:0}
-.dl-head{display:grid;grid-template-columns:28px 1fr;column-gap:12px;row-gap:4px;align-content:start;align-items:start}
-.dl-head:not(:has(.ico)){grid-template-columns:1fr}
-.dl-head .ico{font-size:22px;line-height:28px;grid-row:1 / span 2}
-.dl-head:not(:has(.ico)) .sum{grid-column:1}
-.dl-head h4{font-size:var(--fs-l);line-height:28px}
-.dl-head .sum{font-size:var(--fs-s);color:var(--text-secondary)}
-.dl-body{display:grid;gap:12px;color:var(--text-secondary);max-width:760px}
-.dl-body h5{margin:4px 0 0;font-size:var(--fs-s);color:var(--text-primary);font-weight:var(--fw-bold)}
-.dl-body ul{margin:0;padding-left:20px}
-@media (max-width:900px){.dl-row{grid-template-columns:1fr;gap:12px}}
-.faq-grid{display:grid;grid-template-columns:2fr 1fr;gap:48px;align-items:start}
-.ask{background:var(--bg-alt);border-radius:var(--r-card);padding:32px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;position:sticky;top:calc(var(--hdr-h) + 80px)}
-.sec.alt .ask{background:#fff}
 
 /* ---------- Шаги ---------- */
 .steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:24px;counter-reset:s;position:relative}
@@ -508,7 +489,7 @@ main > [data-cfg][hidden]{display:none !important}
 }
 @media (max-width:1024px){
   :root{--pad:24px}
-  .ha-top,.hd-bar,.it,.lead-sec,.partner,.faq-grid,.promo{grid-template-columns:1fr}
+  .ha-top,.hd-bar,.it,.lead-sec,.partner,.promo{grid-template-columns:1fr}
   .g3{grid-template-columns:repeat(2,1fr)}
   .steps{grid-auto-flow:row}
   .step:not(:last-child)::after{display:none}
@@ -535,7 +516,7 @@ main > [data-cfg][hidden]{display:none !important}
   .ann-box{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-.ha-top>*,.hd-bar>*,.it>*,.lead-sec>*,.partner>*,.faq-grid>*,.promo>*,.grid>*{min-width:0}
+.ha-top>*,.hd-bar>*,.it>*,.lead-sec>*,.partner>*,.promo>*,.grid>*{min-width:0}
 @media (max-width:768px){
   .hdr-phone{display:none}
   .logo-name{font-size:var(--fs-m)}
@@ -668,6 +649,11 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
   .dtable:has(.dt-head > div:nth-child(3)) .dt-line > div[data-l]::before{content:attr(data-l);display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
   .dt-grp{padding:0 16px}
 }
+
+/* ---------- Аккордеон: колонки друг под другом — заголовок без сдвига вровень с карточкой; на телефоне карточки плотнее ---------- */
+/* main в начале — чтобы перебить правила из 07-sections-later.css, который подключается позже */
+@media (max-width:1024px){main .acc-side .acc-side-h,main .acc-side:has(.acc-cards > .acc-grp:first-child > .acc-grp-h) .acc-side-h{padding-top:0}main .acc-cta{margin-top:24px}}
+@media (max-width:767px){main .acc-cards summary{padding:16px;gap:12px}main .acc-cards .acc-body{padding:0 16px 16px}}
 /* ---------- Наши партнёры ---------- */
 .logos{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .logos-track{display:flex;width:max-content;animation:logos-run 40s linear infinite}
@@ -755,7 +741,6 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 /* ---------- Два входа для партнёров ---------- */
 
 /* ---------- Аккордеон на узком экране: место для длинных слов ---------- */
-@media (max-width:520px){.acc summary{gap:8px}.acc summary > span{min-width:0}.acc summary .sum{white-space:normal;text-align:right}}
 
 /* ---------- Цена в hero: строка под ценой ---------- */
 .hero-under{color:var(--text-secondary);max-width:560px}
@@ -803,8 +788,6 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .sec.alt .partner-card{background:#fff}
 @media (max-width:768px){.partner-card{padding:32px 20px}}
 /* ---------- Группы в детальном описании ---------- */
-.dl-grp{padding:28px 4px 10px;font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-bold);color:var(--text-secondary);border-bottom:1px solid var(--line)}
-.acc > .dl-grp:first-child,.dlist > .dl-grp:first-child{padding-top:16px}
 
 /* ---------- Таблицы: тарифы, условия, сравнение с агрегатором ---------- */
 .t-y{font-weight:var(--fw-bold)}
@@ -910,15 +893,32 @@ button.link-more:hover{color:var(--text-link-hover)}
 .hd-cap{font-size:var(--fs-s);line-height:20px;color:var(--text-inverse-secondary)}
 .hd-cap a{color:var(--text-inverse-link)}
 
-/* ---------- Аккордеон с заголовком слева, кнопки «Раскрыть все» и «Закрыть все» ---------- */
+/* ---------- Аккордеон: слева заголовок, ссылка, подзаголовок и кнопка; справа карточки, кнопки «Раскрыть все» и «Закрыть все» ---------- */
 .acc-side{display:grid;grid-template-columns:1fr 2fr;gap:64px;align-items:start}
 .acc-side > *{min-width:0}
 .acc-side-h{position:sticky;top:calc(var(--hdr-h) + var(--subnav-h) + 32px)}
 .acc-side .lead{margin-top:12px}
-.sec-head + .acc-box,.sec-head + .faq-grid .acc-box{margin-top:-24px}
-.sec-head + .faq-grid .ask{margin-top:20px} /* верх плашки вровень с верхней линией списка */
+.acc-side-h{padding-top:44px} /* вровень с первой карточкой: сдвиг на высоту строки «Раскрыть все» */
+.acc-side:has(.acc-cards > .acc-grp:first-child > .acc-grp-h) .acc-side-h{padding-top:76px} /* и подписи группы, если список с неё начинается */
+.acc-link{margin-top:12px}
+.acc-cta{margin-top:32px}
+.acc.acc-cards{border-top:0}
+.acc-grp + .acc-grp{margin-top:32px}
+.acc-grp-h{margin:0 0 12px;font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-bold);color:var(--text-secondary)}
+.acc-list{display:grid;gap:4px}
+.acc-cards details.acc-card{border:0;background:var(--bg-alt);border-radius:var(--r-card)}
+.sec.alt .acc-cards details.acc-card{background:#fff}
+.acc-cards summary{padding:20px 24px;align-items:center}
+.acc-cards summary::after,.acc-cards details[open] summary::after{content:none}
+.acc-t{display:grid;gap:4px;min-width:0}
+.acc-sum{font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-regular);color:var(--text-secondary)}
+.acc-pm{margin-left:auto;flex-shrink:0;font-size:24px;line-height:1;color:var(--text-primary);-webkit-text-stroke:.6px currentColor}
+.acc-minus,.acc-card[open] .acc-plus{display:none}
+.acc-card[open] .acc-minus{display:block}
+.acc-cards summary:hover .acc-pm{color:var(--text-link)}
+.acc-cards .acc-body{padding:0 64px 24px 24px}
 .acc-all{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 24px}
-.acc-all button{padding:12px 0;border:0;background:none;font-family:inherit;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary);cursor:pointer}
+.acc-all button{display:inline-flex;align-items:center;gap:6px;padding:12px 0;border:0;background:none;font-family:inherit;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary);cursor:pointer}
 .acc-all button:hover{color:var(--text-primary)}
 .acc-all button:disabled{color:var(--text-secondary);opacity:.4;cursor:default}
 @media (max-width:1024px){.acc-side{grid-template-columns:1fr;gap:24px}.acc-side-h{position:static}}
@@ -975,3 +975,4 @@ button.link-more:hover{color:var(--text-link-hover)}
 .lab-sets .wrap{display:flex;align-items:center;gap:16px}
 .lab-sets span{font-size:var(--fs-s);color:var(--ann-ink)}
 .lab-sets .tab-chips{margin:0}
+

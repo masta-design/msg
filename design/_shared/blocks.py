@@ -350,56 +350,60 @@ def vs_table(cols, rows, h=None, id=None, alt=False):
 
 
 # ------------------------------------------------------------------ Аккордеон
-def acc_box(rows):
-    """Аккордеон с кнопками «Раскрыть все» и «Закрыть все» справа над списком. Открыть можно сколько угодно пунктов."""
-    ctl = ('<div class="acc-all"><button type="button" data-acc-all="open">Раскрыть все</button>'
-           '<button type="button" data-acc-all="close">Закрыть все</button></div>')
-    return '<div class="acc-box">%s<div class="acc">%s</div></div>' % (ctl, rows)
-
-
 def _acc_text(b):
     """Текст пункта без тегов оборачивается в абзац."""
     return b if re.match(r'\s*<(p|ul|ol|h\d|div|table)\b', b) else '<p>%s</p>' % b
 
 
-def accordion(items, h=None, side=None, ask=None, flat=False, service=None, note=None, id=None, alt=False):
-    """Аккордеон: вопросы и ответы, состав и условия сервиса. При загрузке открыт первый пункт, открыть можно сколько угодно;
-    кнопки «Раскрыть все» и «Закрыть все» справа над списком.
-    items = [(название, html) или (значок, название, резюме, html), ...]; значок и резюме могут быть None; строка вместо кортежа — заголовок группы.
-    side = (заголовок, подзаголовок или None) — заголовок секции слева, закреплён при прокрутке (тогда h не нужен).
-    ask=True — справа плашка «Не нашли ответ?», она открывает форму вопроса (service — сервис для формы);
-    ask='partner' — почта сервисного отдела и кнопка к форме заявки внизу страницы.
-    flat=True — без аккордеона: заголовок пункта слева, текст справа, пункты разделены линиями."""
-    out = ''
+PARTNER_ASK = 'Не нашли ответ? Напишите в сервисный отдел на <a href="mailto:%s">%s</a> или оставьте заявку' % (PARTNER_MAIL, PARTNER_MAIL)
+
+
+def accordion(items, title, lead=None, link=None, ask=None, service=None, note=None, id=None, alt=False):
+    """Аккордеон: вопросы и ответы, состав и условия сервиса.
+    Слева, вровень с первой карточкой и закреплены при прокрутке: заголовок (title), ссылка на раздел (link — HTML ссылки),
+    подзаголовок (lead), кнопка. Справа над списком кнопки «Раскрыть все» и «Закрыть все» с шевронами.
+    Каждый пункт — карточка на своей подложке (на белом фоне серая, на сером белая), между группами промежуток и подпись группы.
+    При загрузке открыт первый пункт, открыть можно сколько угодно.
+    items = [(название, html) или (значок, название, резюме, html), ...]; значок не выводится, резюме (может быть None) —
+    второй строкой под названием; строка вместо кортежа — подпись группы.
+    ask: True — кнопка «Задать свой вопрос», открывает форму вопроса (service — сервис для формы);
+    'partner' — кнопка «Оставить заявку» к форме внизу страницы, в подзаголовке почта сервисного отдела; строка — своя кнопка (HTML)."""
+    groups, cur = [], None
     for it in items:
         if isinstance(it, str):
-            out += '<p class="dl-grp">%s</p>' % it
+            cur = [it, []]
+            groups.append(cur)
             continue
-        icon, title, summ, body = (None, it[0], None, it[1]) if len(it) == 2 else it
-        ico = '<span class="ico">%s</span>' % icon if icon else ''
-        s = '<span class="sum">%s</span>' % summ if summ else ''
-        if flat:
-            out += ('<div class="dl-row"><div class="dl-head">%s<h4>%s</h4>%s</div><div class="dl-body">%s</div></div>'
-                    % (ico, title, s, _acc_text(body)))
-        else:
-            out += ('<details%s><summary>%s<span>%s</span>%s</summary><div class="acc-body">%s</div></details>'
-                    % ('' if '<details' in out else ' open', ico, title, s, _acc_text(body)))
-    inner = '<div class="dlist">%s</div>' % out if flat else acc_box(out)
-    if ask:
-        text, b = ('Задайте вопрос, и специалист ответит по телефону, в мессенджере или на почту.', btn('Задать вопрос', '#', 'primary', M('ask', service)))
-        if ask == 'partner':
-            text, b = ('Напишите в сервисный отдел на <a href="mailto:%s">%s</a> или оставьте заявку.' % (PARTNER_MAIL, PARTNER_MAIL),
-                       btn('Оставить заявку', '#form', 'primary'))
-        t4 = 'Не нашли ответ?'
-        if isinstance(ask, tuple):  # своя плашка: (заголовок, текст, кнопка)
-            t4, text, b = ask
-        inner = ('<div class="faq-grid">%s<aside class="ask"><span class="ico"><i class="bi bi-chat-dots" aria-hidden="true"></i></span><h4>%s</h4><p class="muted">%s</p>%s</aside></div>'
-                 % (inner, t4, text, b))
-    inner += '<p class="note-foot">%s</p>' % note if note else ''
-    if side:
-        left = '<div class="acc-side-h"><h2>%s</h2>%s</div>' % (side[0], '<p class="lead">%s</p>' % side[1] if side[1] else '')
-        return sec('<div class="acc-side">%s<div>%s</div></div>' % (left, inner), id=id, alt=alt)
-    return sec(inner, id=id, alt=alt, h=h)
+        if cur is None:
+            cur = [None, []]
+            groups.append(cur)
+        cur[1].append((it[0], None, it[1]) if len(it) == 2 else (it[1], it[2], it[3]))
+    pm = ('<i class="bi bi-plus-lg acc-pm acc-plus" aria-hidden="true"></i>'
+          '<i class="bi bi-dash-lg acc-pm acc-minus" aria-hidden="true"></i>')
+    out, first = '', True
+    for g, rows in groups:
+        cards = ''
+        for name, summ, body in rows:
+            s = '<span class="acc-sum">%s</span>' % summ if summ else ''
+            cards += ('<details class="acc-card"%s><summary><span class="acc-t"><span>%s</span>%s</span>%s</summary>'
+                      '<div class="acc-body">%s</div></details>' % (' open' if first else '', name, s, pm, _acc_text(body)))
+            first = False
+        out += '<div class="acc-grp">%s<div class="acc-list">%s</div></div>' % ('<p class="acc-grp-h">%s</p>' % g if g else '', cards)
+    ctl = ('<div class="acc-all"><button type="button" data-acc-all="open">Раскрыть все<i class="bi bi-chevron-down" aria-hidden="true"></i></button>'
+           '<button type="button" data-acc-all="close">Закрыть все<i class="bi bi-chevron-up" aria-hidden="true"></i></button></div>')
+    b = ''
+    if ask is True:
+        b = btn('Задать свой вопрос', '#', 'primary', M('ask', service))
+    elif ask == 'partner':
+        b, lead = btn('Оставить заявку', '#form', 'primary'), lead or PARTNER_ASK
+    elif ask:
+        b = ask
+    left = '<div class="acc-side-h"><h2>%s</h2>%s%s%s</div>' % (
+        title, '<p class="acc-link">%s</p>' % link if link else '', '<p class="lead">%s</p>' % lead if lead else '',
+        '<div class="acc-cta">%s</div>' % b if b else '')
+    foot = '<p class="note-foot">%s</p>' % note if note else ''
+    return sec('<div class="acc-side">%s<div><div class="acc-box">%s<div class="acc acc-cards">%s</div></div>%s</div></div>'
+               % (left, ctl, out, foot), id=id, alt=alt)
 
 
 # ------------------------------------------------------------------ Шаги

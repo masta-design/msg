@@ -9,7 +9,7 @@
 }
 @media (max-width:1024px){
   :root{--pad:24px}
-  .ha-top,.hd-bar,.it,.lead-sec,.partner,.faq-grid,.promo{grid-template-columns:1fr}
+  .ha-top,.hd-bar,.it,.lead-sec,.partner,.promo{grid-template-columns:1fr}
   .g3{grid-template-columns:repeat(2,1fr)}
   .steps{grid-auto-flow:row}
   .step:not(:last-child)::after{display:none}
@@ -36,7 +36,7 @@
   .ann-box{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-.ha-top>*,.hd-bar>*,.it>*,.lead-sec>*,.partner>*,.faq-grid>*,.promo>*,.grid>*{min-width:0}
+.ha-top>*,.hd-bar>*,.it>*,.lead-sec>*,.partner>*,.promo>*,.grid>*{min-width:0}
 @media (max-width:768px){
   .hdr-phone{display:none}
   .logo-name{font-size:var(--fs-m)}
@@ -169,3 +169,8 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
   .dtable:has(.dt-head > div:nth-child(3)) .dt-line > div[data-l]::before{content:attr(data-l);display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
   .dt-grp{padding:0 16px}
 }
+
+/* ---------- Аккордеон: колонки друг под другом — заголовок без сдвига вровень с карточкой; на телефоне карточки плотнее ---------- */
+/* main в начале — чтобы перебить правила из 07-sections-later.css, который подключается позже */
+@media (max-width:1024px){main .acc-side .acc-side-h,main .acc-side:has(.acc-cards > .acc-grp:first-child > .acc-grp-h) .acc-side-h{padding-top:0}main .acc-cta{margin-top:24px}}
+@media (max-width:767px){main .acc-cards summary{padding:16px;gap:12px}main .acc-cards .acc-body{padding:0 16px 16px}}

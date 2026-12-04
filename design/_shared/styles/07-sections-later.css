@@ -85,7 +85,6 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 /* ---------- Два входа для партнёров ---------- */
 
 /* ---------- Аккордеон на узком экране: место для длинных слов ---------- */
-@media (max-width:520px){.acc summary{gap:8px}.acc summary > span{min-width:0}.acc summary .sum{white-space:normal;text-align:right}}
 
 /* ---------- Цена в hero: строка под ценой ---------- */
 .hero-under{color:var(--text-secondary);max-width:560px}
@@ -133,8 +132,6 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .sec.alt .partner-card{background:#fff}
 @media (max-width:768px){.partner-card{padding:32px 20px}}
 /* ---------- Группы в детальном описании ---------- */
-.dl-grp{padding:28px 4px 10px;font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-bold);color:var(--text-secondary);border-bottom:1px solid var(--line)}
-.acc > .dl-grp:first-child,.dlist > .dl-grp:first-child{padding-top:16px}
 
 /* ---------- Таблицы: тарифы, условия, сравнение с агрегатором ---------- */
 .t-y{font-weight:var(--fw-bold)}
@@ -240,15 +237,32 @@ button.link-more:hover{color:var(--text-link-hover)}
 .hd-cap{font-size:var(--fs-s);line-height:20px;color:var(--text-inverse-secondary)}
 .hd-cap a{color:var(--text-inverse-link)}
 
-/* ---------- Аккордеон с заголовком слева, кнопки «Раскрыть все» и «Закрыть все» ---------- */
+/* ---------- Аккордеон: слева заголовок, ссылка, подзаголовок и кнопка; справа карточки, кнопки «Раскрыть все» и «Закрыть все» ---------- */
 .acc-side{display:grid;grid-template-columns:1fr 2fr;gap:64px;align-items:start}
 .acc-side > *{min-width:0}
 .acc-side-h{position:sticky;top:calc(var(--hdr-h) + var(--subnav-h) + 32px)}
 .acc-side .lead{margin-top:12px}
-.sec-head + .acc-box,.sec-head + .faq-grid .acc-box{margin-top:-24px}
-.sec-head + .faq-grid .ask{margin-top:20px} /* верх плашки вровень с верхней линией списка */
+.acc-side-h{padding-top:44px} /* вровень с первой карточкой: сдвиг на высоту строки «Раскрыть все» */
+.acc-side:has(.acc-cards > .acc-grp:first-child > .acc-grp-h) .acc-side-h{padding-top:76px} /* и подписи группы, если список с неё начинается */
+.acc-link{margin-top:12px}
+.acc-cta{margin-top:32px}
+.acc.acc-cards{border-top:0}
+.acc-grp + .acc-grp{margin-top:32px}
+.acc-grp-h{margin:0 0 12px;font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-bold);color:var(--text-secondary)}
+.acc-list{display:grid;gap:4px}
+.acc-cards details.acc-card{border:0;background:var(--bg-alt);border-radius:var(--r-card)}
+.sec.alt .acc-cards details.acc-card{background:#fff}
+.acc-cards summary{padding:20px 24px;align-items:center}
+.acc-cards summary::after,.acc-cards details[open] summary::after{content:none}
+.acc-t{display:grid;gap:4px;min-width:0}
+.acc-sum{font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-regular);color:var(--text-secondary)}
+.acc-pm{margin-left:auto;flex-shrink:0;font-size:24px;line-height:1;color:var(--text-primary);-webkit-text-stroke:.6px currentColor}
+.acc-minus,.acc-card[open] .acc-plus{display:none}
+.acc-card[open] .acc-minus{display:block}
+.acc-cards summary:hover .acc-pm{color:var(--text-link)}
+.acc-cards .acc-body{padding:0 64px 24px 24px}
 .acc-all{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 24px}
-.acc-all button{padding:12px 0;border:0;background:none;font-family:inherit;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary);cursor:pointer}
+.acc-all button{display:inline-flex;align-items:center;gap:6px;padding:12px 0;border:0;background:none;font-family:inherit;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary);cursor:pointer}
 .acc-all button:hover{color:var(--text-primary)}
 .acc-all button:disabled{color:var(--text-secondary);opacity:.4;cursor:default}
 @media (max-width:1024px){.acc-side{grid-template-columns:1fr;gap:24px}.acc-side-h{position:static}}

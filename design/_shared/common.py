@@ -226,7 +226,7 @@ def stats_std(alt=False):
 
 
 def faq(items, ask=True, **kw):
-    """«Вопросы и ответы»: аккордеон с плашкой «Не нашли ответ?» (ask=False — без неё, ask='partner' — для партнёров)."""
+    """«Вопросы и ответы»: аккордеон с кнопкой «Задать свой вопрос» под заголовком (ask=False — без неё, ask='partner' — для партнёров)."""
     return accordion(items, ask=ask, **kw)
 
 

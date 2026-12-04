@@ -1,15 +1,9 @@
 # -*- coding: utf-8 -*-
 """Библиотека секций — страница для команды."""
-import itertools
-import json
-import re
-
 from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+from lib_settings import F, FL, FT, opt, N, cfg_block, accordion_demo
 
 
-F = 'Заголовок секции до двух строк'
-FL = 'Короткое пояснение к секции: одно-два предложения о том, что здесь находится и зачем пользователю это знать.'
-FT = 'Короткое описание элемента в одну-две строки.'
 # Секции библиотеки: название → якорь (имя функции в _shared/blocks.py; якорь не меняется при переименовании).
 # Номеров нет: на секции ссылаемся по названию. В оглавлении и на странице секции идут по алфавиту —
 # чтобы добавить секцию, допишите её сюда и добавьте демо A('<название>', ...) в p_blocks.
@@ -26,57 +20,11 @@ ORDER = sorted(SECTIONS, key=lambda n: n.lower())
 OUT = {}  # демо секций, собирает A(); на страницу выводятся в порядке ORDER
 
 
-# ---------- Настройки секций ----------
-# У каждой секции одно демо и окно «Настройки» рядом с ярлыком. Сборка заранее собирает секцию во всех сочетаниях настроек,
-# на странице видно одно сочетание, остальные скрыты (атрибут data-cfg); переключает их app.js. Фон «Белый / Серый» — в том же окне.
-
-def opt(label, key, options, when=None, default=None):
-    """Настройка: options = [(значение, подпись), ...]; when = (ключ, [значения]) — показывать, только когда другая настройка такая;
-    default — значение по умолчанию (иначе первое)."""
-    return dict(label=label, key=key, options=[list(o) for o in options], when=list(when) if when else None,
-                default=default or options[0][0])
-
-
-def N(a, b):
-    """Числовая настройка: варианты от a до b."""
-    return [(str(i), str(i)) for i in range(a, b + 1)]
-
-
-def _uniq(html, n):
-    """id в скрытых сочетаниях делаем уникальными, иначе окошки и подписи полей ссылаются на первое."""
-    for i in set(re.findall(r'\bid="([^"]+)"', html)):
-        html = re.sub(r'(?<=["#])%s(?=")' % re.escape(i), '%s-v%d' % (i, n), html)
-    return html
-
-
-def CFG(settings, render):
-    """Все сочетания настроек; первое (по умолчанию) видно, остальные скрыты.
-    Настройка, скрытая условием when, в сочетании всегда со значением по умолчанию."""
-    keys = [s['key'] for s in settings]
-    by = {s['key']: s for s in settings}
-
-    def on(s, st):  # условие проверяется по цепочке: настройка, от которой зависит эта, тоже должна быть видна
-        return not s['when'] or (on(by[s['when'][0]], st) and st[s['when'][0]] in s['when'][1])
-    combos = [dict(zip(keys, c)) for c in itertools.product(*[[o[0] for o in s['options']] for s in settings])]
-    combos = [st for st in combos if all(on(s, st) or st[s['key']] == s['default'] for s in settings)]
-    combos.sort(key=lambda st: any(st[s['key']] != s['default'] for s in settings))  # сочетание по умолчанию — первым
-    out = []
-    for st in combos:
-        html = render(**st)
-        if out:
-            html = _uniq(html, len(out))
-        attr = ' data-cfg="%s"%s' % ('|'.join('%s=%s' % (k, st[k]) for k in keys), ' hidden' if out else '')
-        out.append(re.sub(r'^\s*<\w+', lambda m: m.group(0) + attr, html, count=1))
-    return ''.join(out)
-
-
 def A(key, settings=(), render=None, bg=True):
     """Секция библиотеки: пометка (название из SECTIONS) и демо. settings — список opt(...),
     render(**значения настроек) — HTML секции; bg=False — у секции нет фона на выбор (hero, вкладки).
-    Демо складывается в OUT, на страницу секции выводятся по алфавиту."""
-    settings = list(settings)
-    cfg = json.dumps(dict(settings=settings, bg=bg), ensure_ascii=False)
-    OUT[key] = ann('', key, SECTIONS[key], cfg) + CFG(settings, render)
+    Демо складывается в OUT, на страницу секции выводятся по алфавиту. Окно «Настройки» — в _shared/lib_settings.py."""
+    OUT[key] = cfg_block(SECTIONS[key], key, settings, render, bg)
     return ''
 
 
@@ -152,15 +100,7 @@ def p_blocks():
             opt('Колонки', 'cols', N(2, 4), default='3')],
            r_icons)
 
-    body = '<p>%s %s</p><h5>Входит</h5><ul><li>Пункт</li><li>Пункт</li></ul><h5>Не входит</h5><ul><li>Пункт</li></ul>' % (FL, FT)
-    det = ['Группа', (I('wrench'), 'Название позиции', 'резюме', body), (I('lightning'), 'Название позиции', 'резюме', body), (None, 'Вопрос без значка и резюме?', None, FL),
-           'Группа', (I('droplet'), 'Название позиции', 'резюме', body), (None, 'Вопрос клиента в одну строку?', None, FL)]
-    o += A('Аккордеон',
-           [opt('Заголовок', 'side', [('top', 'сверху'), ('left', 'слева')]),
-            opt('Вид', 'flat', [('acc', 'аккордеон'), ('flat', 'всё раскрыто')]),
-            opt('Плашка «Не нашли ответ?»', 'ask', [('yes', 'есть'), ('no', 'нет')])],
-           lambda side, flat, ask: accordion(det, h=head(F, FL) if side == 'top' else None, side=(F, FL) if side == 'left' else None, flat=flat == 'flat',
-                                             ask=('Заголовок плашки', 'Короткий текст плашки в одну-две строки.', btn('Действие')) if ask == 'yes' else None, note='Сноска к списку.'))
+    o += A('Аккордеон', *accordion_demo())
 
     tfs = [dict(name='Тариф %d' % i, for_='Кому подходит, одна-две строки', price='0 000 ₽', per='за период', extra=['Вторая строка цены'],
                 button=btn('Действие')) for i in (1, 2, 3)]

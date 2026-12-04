@@ -565,7 +565,7 @@
       var conf = JSON.parse(ann.getAttribute('data-settings') || '{"settings":[],"bg":false}');
       var g = { els: [], state: {}, conf: conf, alt: false };
       conf.settings.forEach(function (s) { g.state[s.key] = s.default; });
-      for (var el = ann.nextElementSibling; el && !el.classList.contains('ann'); el = el.nextElementSibling) {
+      for (var el = ann.nextElementSibling; el && !el.matches('.ann, .ann-stop'); el = el.nextElementSibling) { // .ann-stop — вариант на демо-странице, не часть секции
         if (!el.classList.contains('grp')) g.els.push(el);
       }
       g.bg = conf.bg && g.els.some(function (el) { return el.matches('section.sec'); });
