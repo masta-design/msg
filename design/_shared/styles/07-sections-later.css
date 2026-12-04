@@ -109,8 +109,6 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 @media (max-width:1024px){.calc{grid-template-columns:1fr;gap:32px}}
 
 /* ---------- Входит и не входит ---------- */
-.yn{display:flex;flex-direction:column;gap:20px;padding:32px}
-@media (max-width:768px){.yn{padding:24px}}
 
 /* ---------- Карточки со значком: кнопка «Подробнее» с окошком ---------- */
 .dc-more{font-weight:var(--fw-bold);color:var(--text-link)}

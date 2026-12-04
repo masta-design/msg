@@ -174,7 +174,7 @@ ul.plain{list-style:none;margin:0;padding:0}
 .hero-d{padding-top:0}
 .hd-photo{position:relative;min-height:clamp(480px,62vh,680px);display:flex;align-items:flex-start}
 .hd-photo > .ph{position:absolute;inset:0;border:0;border-radius:0;justify-content:flex-end;align-items:flex-end;padding:24px 10% 96px}
-.hd-photo > .ph:not(.hero-video)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(17,17,17,.8) 0,rgba(17,17,17,.6) 40%,rgba(17,17,17,0) 75%)}
+.hd-photo > .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(17,17,17,.8) 0,rgba(17,17,17,.6) 40%,rgba(17,17,17,0) 75%)}
 .hd-photo > .wrap{position:relative;width:100%;pointer-events:none}
 .hd-text{max-width:680px;padding:72px 0 128px;display:flex;flex-direction:column;gap:20px;color:var(--text-inverse-primary);pointer-events:auto}
 .hd-text .lead,.hd-text .check li{color:var(--text-inverse-primary)}
@@ -190,6 +190,9 @@ ul.plain{list-style:none;margin:0;padding:0}
 .hero-video .ph-play{transition:background .15s}
 .hero-video[data-video="click"] .ph-play:hover{background:var(--accent-soft)}
 .hero-video.is-playing .ph-play{background:var(--accent);color:var(--text-inverse-primary);border-color:var(--accent)}
+/* Hero D с видео: затемнение как у фото; слева 60% ширины контента под текст, кнопка play по центру правых 40% */
+.hd-photo > .hero-video .ph-play{position:absolute;z-index:1;margin:0;top:50%;transform:translate(-50%,-50%);left:calc((100% - min(100%,var(--wrap)))/2 + var(--pad) + (min(100%,var(--wrap)) - 2 * var(--pad)) * .8)}
+.hd-photo:has(> .hero-video) .hd-text{max-width:min(680px,60%)}
 .hero-c{padding:32px 0} /* компактный hero: отступы сверху и снизу одинаковые */
 .hero-c .hero-body{max-width:900px}
 
@@ -605,15 +608,16 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
   /* лента: карточка 84% ширины экрана, край следующей виден справа; лента выходит к краям экрана.
      Не лентой: документы, «Входит и не входит», «Как подключить» (длинные списки читаются сверху вниз)
      и общие списки на страницах «Новости» и «Акции» */
-  .page:not([data-page=news],[data-page=promo]) :is(.grid.g2,.grid.g3,.grid.g4):has(> * > :not(.ico,h4)):not(:has(> .file,> .yn,> .cn)),.stats,.steps,.svc-stack{
+  .page:not([data-page=news],[data-page=promo]) :is(.grid.g2,.grid.g3,.grid.g4):has(> * > :not(.ico,h4)):not(:has(> .file,> .cn)),.stats,.steps,.svc-stack{
     display:grid!important;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;gap:12px;
     overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
     margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
   .grid::-webkit-scrollbar,.stats::-webkit-scrollbar,.steps::-webkit-scrollbar,.svc-stack::-webkit-scrollbar{display:none}
   .grid.g2 > *,.grid.g3 > *,.grid.g4 > *,.stats > *,.steps > *,.svc-stack > *{scroll-snap-align:start;min-width:0}
   .card.inc:not(:has(> :not(.ico,h4))){padding:16px}
-  /* подпись заглушки фото в hero D налезала на текст */
-  .hd-photo .ph > span{display:none}
+  /* Hero D с видео: текст на всю ширину, кнопка play внизу справа */
+  .hd-photo > .hero-video .ph-play{top:auto;bottom:24px;left:auto;right:var(--pad);transform:none;width:56px;height:56px;font-size:20px}
+  .hd-photo:has(> .hero-video) .hd-text{max-width:none}
   .stats{grid-auto-columns:62%}
   .stat b{font-size:36px;line-height:44px}
   .slider-track,.slider.four .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
@@ -765,8 +769,6 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 @media (max-width:1024px){.calc{grid-template-columns:1fr;gap:32px}}
 
 /* ---------- Входит и не входит ---------- */
-.yn{display:flex;flex-direction:column;gap:20px;padding:32px}
-@media (max-width:768px){.yn{padding:24px}}
 
 /* ---------- Карточки со значком: кнопка «Подробнее» с окошком ---------- */
 .dc-more{font-weight:var(--fw-bold);color:var(--text-link)}

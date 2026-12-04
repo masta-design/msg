@@ -71,8 +71,9 @@ def no_dot(html):
 
 
 def ph(label, ratio='16x9', cls='', kind='Изображение'):
+    """Заглушка изображения: только фон, без подписи. Что изображено — в aria-label (для разработчиков и экранных дикторов)."""
     r = (' r-' + ratio) if ratio else ''
-    return '<div class="ph%s %s"><span>%s: %s</span></div>' % (r, cls, kind, label)
+    return '<div class="ph%s %s" role="img" aria-label="%s: %s"></div>' % (r, cls, kind, label.replace('"', '&quot;'))
 
 
 def head(title, lead=None, kicker=None, right=None, tag='h2'):
@@ -110,11 +111,10 @@ def hero_media(label, ratio, video=None):
     if not video:
         return ph(label, ratio)
     r = (' r-' + ratio) if ratio else ''
-    if video == 'auto':
-        inner = '<span>Видео: %s — автовоспроизведение без звука, по кругу</span>' % label
-    else:
-        inner = '<div><div class="ph-play" role="button" tabindex="0" aria-label="Смотреть видео">▶</div><span>Видео: %s — запуск по клику</span></div>' % label
-    return '<div class="ph%s hero-video" data-video="%s">%s</div>' % (r, video, inner)
+    # подписи нет, как у фото; что в ролике — в aria-label
+    inner = '' if video == 'auto' else '<div class="ph-play" role="button" tabindex="0" aria-label="Смотреть видео">▶</div>'
+    return ('<div class="ph%s hero-video" data-video="%s" role="img" aria-label="Видео: %s">%s</div>'
+            % (r, video, label.replace('"', '&quot;'), inner))
 
 
 def hero(variant='A', h1='', lead=None, bullets=None, buttons=None, img=None, price=None, video=None, under=None, offer=None, caption=None,
@@ -214,7 +214,7 @@ def title_link(title, href):
 
 # ------------------------------------------------------------------ Изображение + текст
 def img_text(title, paras, img, bullets=None, kicker=None, button=None, id=None, alt=False, side='left', sub=None, video=False):
-    """Изображение 4:3 или видео 16:9 и текст, колонки 50 на 50. side — где медиа: 'left' или 'right'.
+    """Изображение или видео 4:3 и текст, колонки 50 на 50. side — где медиа: 'left' или 'right'.
     Порядок: надзаголовок, заголовок, абзацы, подзаголовок 3-го уровня (sub), список, кнопка. Обязательны заголовок, абзацы и медиа.
     Пункт списка с заголовком: '<h3>…</h3><p>…</p>', галочки у такого нет.
     Соседние секции ставить с картинкой на разных сторонах. video=True — img описывает ролик."""
@@ -222,7 +222,7 @@ def img_text(title, paras, img, bullets=None, kicker=None, button=None, id=None,
     p = ''.join('<p>%s</p>' % x for x in paras)
     h3 = '<h3>%s</h3>' % sub if sub else ''
     bl = check_list(bullets) if bullets else ''
-    pic = ('<div class="video"><div class="ph r-16x9"><div><div class="ph-play">▶</div><span>Видео: %s</span></div></div></div>' % img
+    pic = ('<div class="video"><div class="ph r-4x3" role="img" aria-label="Видео: %s"><div class="ph-play">▶</div></div></div>' % img
            if video else ph(img, '4x3'))
     media = '<div class="it-media">%s</div>' % pic
     body = '<div class="it-body">%s<h2>%s</h2>%s%s%s%s</div>' % (k, title, p, h3, bl, button or '')
@@ -334,8 +334,8 @@ def data_table(cols, rows, first='Услуга', h=None, note=None, id=None, alt
 
 
 def vs_table(cols, rows, h=None, id=None, alt=False):
-    """Сравнение с агрегатором: вопрос слева без фона, справа две панели одной ширины —
-    первый столбец (агрегатор) на белом, второй (МСГ) на тёмном. rows = [[вопрос, ответ 1, ответ 2]]."""
+    """Сравнение двух вариантов: параметр слева без фона, справа две панели одной ширины —
+    первый вариант на сером (на серой секции — на белом), второй, выделенный, на тёмном. rows = [[параметр, значение 1, значение 2]]."""
     a, m = cols
     o = '<div class="vs-q vs-top"></div><div class="vs-a vs-top"><h4>%s</h4></div><div class="vs-m vs-top"><h4>%s</h4></div>' % (a, m)
     for i, r in enumerate(rows):
@@ -458,11 +458,22 @@ def payout(title, lead, when, steps_, then, how, tariffs, debt, rng, pct=10, wha
 
 
 # ------------------------------------------------------------------ Входит и не входит
-def yes_no(yes, no, titles=('Входит', 'Не входит'), h=None, note=None, id=None, alt=False):
-    """Две карточки рядом: входит и не входит, подходит и не подходит."""
+def two_cards(cards, h=None, note=None, id=None, alt=False):
+    """Две карточки рядом (S12). Поля карточки — dict: title (h3), sub (подзаголовок), body (произвольный html: абзацы, h4, кнопки),
+    list (пункты с галочкой), dash (пункты с прочерком), steps (нумерованные шаги столбиком: [(название, описание)]),
+    foot (низ карточки, прижат книзу: телефон phone_box(), кнопки). Незаполненные поля не выводятся, порядок полей постоянный."""
+    def card(c):
+        top = ('<div><h3>%s</h3>%s</div>' % (c['title'], '<p class="muted">%s</p>' % c['sub'] if c.get('sub') else '')) if c.get('title') else ''
+        return '<div class="card cn">%s%s%s%s%s%s</div>' % (
+            top, c.get('body') or '', check_list(c['list']) if c.get('list') else '', check_list(c['dash'], 'check dash') if c.get('dash') else '',
+            _steps_v(c['steps']) if c.get('steps') else '', '<div class="cn-foot">%s</div>' % c['foot'] if c.get('foot') else '')
     n = '<p class="note-foot">%s</p>' % note if note else ''
-    return sec('<div class="grid g2"><div class="card yn"><h3>%s</h3>%s</div><div class="card yn"><h3>%s</h3>%s</div></div>%s'
-               % (titles[0], check_list(yes), titles[1], check_list(no, 'check dash'), n), id=id, alt=alt, h=h)
+    return sec('<div class="grid g2">%s</div>%s' % (''.join(card(c) for c in cards), n), id=id, alt=alt, h=h)
+
+
+def yes_no(yes, no, titles=('Входит', 'Не входит'), h=None, note=None, id=None, alt=False):
+    """«Две карточки» со списками: галочки и прочерки (входит и не входит, подходит и не подходит)."""
+    return two_cards([dict(title=titles[0], list=yes), dict(title=titles[1], dash=no)], h=h, note=note, id=id, alt=alt)
 
 
 # ------------------------------------------------------------------ География
@@ -762,10 +773,8 @@ def connect(service=None, buy=None, use=None, buy_btn='Оформить серв
 
 
 def connect_cols(columns, h=None, id=None, alt=False):
-    """columns = [(заголовок, подзаголовок, шаги, низ колонки html), ...]."""
-    cards = ''.join('<div class="card cn"><div><h3>%s</h3><p class="muted">%s</p></div>%s<div class="cn-foot">%s</div></div>'
-                    % (t, sub, _steps_v(st), foot) for t, sub, st, foot in columns)
-    return sec('<div class="grid g2">%s</div>' % cards, id=id, alt=alt, h=h)
+    """«Две карточки» с шагами. columns = [(заголовок, подзаголовок, шаги, низ колонки html), ...]."""
+    return two_cards([dict(title=t, sub=sub, steps=st, foot=foot) for t, sub, st, foot in columns], h=h, id=id, alt=alt)
 
 
 def phone_box():
