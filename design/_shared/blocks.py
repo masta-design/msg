@@ -2,6 +2,11 @@
 """Библиотека секций прототипа МСГ. Каждая функция = одна секция; номера S01… присваиваются автоматически на странице библиотеки (design/library/page.py)."""
 import re
 
+
+def I(name):
+    """Иконка Bootstrap Icons (шрифт подключён в build.py): I('wrench') → <i class="bi bi-wrench">. Имена — icons.getbootstrap.com."""
+    return '<i class="bi bi-%s" aria-hidden="true"></i>' % name
+
 PHONE = '+7 804 700-02-24'
 PHONE_TEL = '+78047000224'
 PARTNER_MAIL = 'service@msgrf.ru'  # партнёрам и исполнителям клиент просил указывать только её
@@ -112,7 +117,7 @@ def hero_media(label, ratio, video=None):
         return ph(label, ratio)
     r = (' r-' + ratio) if ratio else ''
     # подписи нет, как у фото; что в ролике — в aria-label
-    inner = '' if video == 'auto' else '<div class="ph-play" role="button" tabindex="0" aria-label="Смотреть видео">▶</div>'
+    inner = '' if video == 'auto' else '<div class="ph-play" role="button" tabindex="0" aria-label="Смотреть видео"><i class="bi bi-play-fill" aria-hidden="true"></i></div>'
     return ('<div class="ph%s hero-video" data-video="%s" role="img" aria-label="Видео: %s">%s</div>'
             % (r, video, label.replace('"', '&quot;'), inner))
 
@@ -222,7 +227,7 @@ def img_text(title, paras, img, bullets=None, kicker=None, button=None, id=None,
     p = ''.join('<p>%s</p>' % x for x in paras)
     h3 = '<h3>%s</h3>' % sub if sub else ''
     bl = check_list(bullets) if bullets else ''
-    pic = ('<div class="video"><div class="ph r-4x3" role="img" aria-label="Видео: %s"><div class="ph-play">▶</div></div></div>' % img
+    pic = ('<div class="video"><div class="ph r-4x3" role="img" aria-label="Видео: %s"><div class="ph-play"><i class="bi bi-play-fill" aria-hidden="true"></i></div></div></div>' % img
            if video else ph(img, '4x3'))
     media = '<div class="it-media">%s</div>' % pic
     body = '<div class="it-body">%s<h2>%s</h2>%s%s%s%s</div>' % (k, title, p, h3, bl, button or '')
@@ -388,7 +393,7 @@ def accordion(items, h=None, side=None, ask=None, flat=False, service=None, note
         t4 = 'Не нашли ответ?'
         if isinstance(ask, tuple):  # своя плашка: (заголовок, текст, кнопка)
             t4, text, b = ask
-        inner = ('<div class="faq-grid">%s<aside class="ask"><span class="ico">💬</span><h4>%s</h4><p class="muted">%s</p>%s</aside></div>'
+        inner = ('<div class="faq-grid">%s<aside class="ask"><span class="ico"><i class="bi bi-chat-dots" aria-hidden="true"></i></span><h4>%s</h4><p class="muted">%s</p>%s</aside></div>'
                  % (inner, t4, text, b))
     inner += '<p class="note-foot">%s</p>' % note if note else ''
     if side:
@@ -829,7 +834,7 @@ def rich_text(html, id=None, alt=False):
 
 # ------------------------------------------------------------------ Примечание (внутри текстовой секции)
 def note_block(text, variant='info', link=None):
-    i = 'ℹ︎' if variant == 'info' else '⚠︎'
+    i = I('info-circle') if variant == 'info' else I('exclamation-triangle')
     lk = ' <a href="%s">%s</a>' % link if link else ''
     return '<div class="note%s"><span class="ico">%s</span><span>%s%s</span></div>' % (' warn' if variant == 'warn' else '', i, text, lk)
 

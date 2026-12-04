@@ -136,12 +136,12 @@ def p_blocks():
     wt = '<p>%s</p><h5>Не входит</h5><ul><li>Пункт</li></ul>' % FL
 
     def r_icons(head_, frame, cols):
-        items = [dict(ico='🔧', title='Название позиции', text=FT),
-                 dict(ico='⚡', title='Название позиции', list=['Пункт', 'Пункт', 'Пункт']),
-                 dict(ico='📞', title='Способ связи', value='<a href="#">+7 000 000-00-00</a>', text=FT, links=[('Ссылка по теме', '#')]),
-                 dict(ico='🏗', title='Карточка целиком ссылка', text=FT, href='#'),
-                 dict(ico='⭐', title='Название позиции', text=FT, button=btn('Действие', '#', 'secondary')),
-                 dict(ico='🔍', title='Тип работ', list=['Работа', 'Работа', 'Работа'], more=[wt, wt])]
+        items = [dict(ico=I('wrench'), title='Название позиции', text=FT),
+                 dict(ico=I('lightning'), title='Название позиции', list=['Пункт', 'Пункт', 'Пункт']),
+                 dict(ico=I('telephone'), title='Способ связи', value='<a href="#">+7 000 000-00-00</a>', text=FT, links=[('Ссылка по теме', '#')]),
+                 dict(ico=I('building-gear'), title='Карточка целиком ссылка', text=FT, href='#'),
+                 dict(ico=I('star'), title='Название позиции', text=FT, button=btn('Действие', '#', 'secondary')),
+                 dict(ico=I('search'), title='Тип работ', list=['Работа', 'Работа', 'Работа'], more=[wt, wt])]
         acts = (btn('Кнопка', '#', 'secondary'), '<a class="link-more" href="#">Текстовая ссылка →</a>')
         kw = (dict(h=head(F, FL, right='<div class="btns">%s%s</div>' % acts)) if head_ == 'top' else dict(intro=(F, [FL], acts[0], acts[1])))
         return icon_cards(items, cols=int(cols), frame=frame == 'yes', img='изображение объекта, 21:9', note='Сноска под карточками.', id='ic-demo', **kw)
@@ -153,8 +153,8 @@ def p_blocks():
            r_icons)
 
     body = '<p>%s %s</p><h5>Входит</h5><ul><li>Пункт</li><li>Пункт</li></ul><h5>Не входит</h5><ul><li>Пункт</li></ul>' % (FL, FT)
-    det = ['Группа', ('🔧', 'Название позиции', 'резюме', body), ('⚡', 'Название позиции', 'резюме', body), (None, 'Вопрос без значка и резюме?', None, FL),
-           'Группа', ('🚰', 'Название позиции', 'резюме', body), (None, 'Вопрос клиента в одну строку?', None, FL)]
+    det = ['Группа', (I('wrench'), 'Название позиции', 'резюме', body), (I('lightning'), 'Название позиции', 'резюме', body), (None, 'Вопрос без значка и резюме?', None, FL),
+           'Группа', (I('droplet'), 'Название позиции', 'резюме', body), (None, 'Вопрос клиента в одну строку?', None, FL)]
     o += A('Аккордеон',
            [opt('Заголовок', 'side', [('top', 'сверху'), ('left', 'слева')]),
             opt('Вид', 'flat', [('acc', 'аккордеон'), ('flat', 'всё раскрыто')]),
@@ -191,7 +191,7 @@ def p_blocks():
     # === Доверие
     figs = [('000+', 'подпись к значению'), ('00/0', 'подпись к значению'), ('0,0', 'подпись к значению'), ('00 000', 'подпись к значению')]
     o += A('Преимущества и цифры', [opt('Преимущества', 'adv', [('yes', 'есть'), ('no', 'нет')])],
-           lambda adv: why_block([('⭐', 'Преимущество', FT)] * 4 if adv == 'yes' else None, figs, id='s-why', note='Источник данных.',
+           lambda adv: why_block([(I('star'), 'Преимущество', FT)] * 4 if adv == 'yes' else None, figs, id='s-why', note='Источник данных.',
                                  h=head(F, FL, right='<a class="link-more" href="#">Ссылка справа →</a>')))
     o += A('Сравнение', render=lambda: vs_table(['Вариант 1', 'Вариант 2'], [['Параметр сравнения', 'Значение варианта 1', 'Значение варианта 2']] * 4, h=head(F)))
     o += A('Отзывы', render=lambda: reviews([('Имя Фамилия', 'Город', 'Услуга', FL, 'месяц 2026')] * 4, h=head(F)))
@@ -225,7 +225,7 @@ def p_blocks():
     o += A('Форма заявки', [opt('Форма', 'kind', [('lead', 'заявка'), ('sales', 'партнёр по продажам'), ('contractor', 'исполнитель услуг'), ('refund', 'заявление на возврат'), ('ask', 'вопрос')])],
            r_form)
     o += A('Призыв к действию', [opt('Телефон', 'phone', [('normal', 'обычный'), ('big', 'крупный')])],
-           lambda phone: cta('Призыв к действию в одну строку', FT, btn('Действие'), phone=True if phone == 'normal' else 'big', icon='💬', number=TEL), bg=False)
+           lambda phone: cta('Призыв к действию в одну строку', FT, btn('Действие'), phone=True if phone == 'normal' else 'big', icon=I('chat-dots'), number=TEL), bg=False)
     o += A('Блок с выгодами', [opt('Вид', 'card', [('no', 'без карточки'), ('yes', 'в карточке')])],
-           lambda card: partner_block(F, FL, [('⭐', 'Выгода', FT)] * 3, card=card == 'yes', kicker='Надзаголовок', button=btn('Действие')))
+           lambda card: partner_block(F, FL, [(I('star'), 'Выгода', FT)] * 3, card=card == 'yes', kicker='Надзаголовок', button=btn('Действие')))
     return o + ''.join(OUT[n] for n in ORDER)

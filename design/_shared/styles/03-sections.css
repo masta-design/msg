@@ -46,6 +46,11 @@
 .hd-photo > .ph{position:absolute;inset:0;border:0;border-radius:0;justify-content:flex-end;align-items:flex-end;padding:24px 10% 96px}
 .hd-photo > .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(17,17,17,.8) 0,rgba(17,17,17,.6) 40%,rgba(17,17,17,0) 75%)}
 .hd-photo > .wrap{position:relative;width:100%;pointer-events:none}
+/* Хлебные крошки на фото: если страница начинается с hero D, build.py ставит крошки внутрь hero, над заголовком */
+.hd-crumbs{position:relative;padding-top:20px;color:var(--text-inverse-secondary);pointer-events:auto}
+.hd-crumbs a{color:var(--text-inverse-secondary)}
+.hd-crumbs a:hover{color:var(--text-inverse-primary)}
+.hd-photo:has(.hd-crumbs) .hd-text{padding-top:32px}
 .hd-text{max-width:680px;padding:72px 0 128px;display:flex;flex-direction:column;gap:20px;color:var(--text-inverse-primary);pointer-events:auto}
 .hd-text .lead,.hd-text .check li{color:var(--text-inverse-primary)}
 .hd-text .check li::before{color:var(--text-inverse-primary)}

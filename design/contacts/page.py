@@ -14,14 +14,14 @@ def p_contacts():
     h = hero('C', 'Контакты', lead='Нужна помощь по сертификату? Звоните, колл-центр работает круглосуточно. Для других вопросов есть почта и офисы.')
     mail = lambda m: '<a href="mailto:%s">%s</a>' % (m, m)
     cc = B.contact_hub([
-        dict(ico='🧾', title='Поддержка клиентов', value=mail('customer_support@finsbroker.ru'),
+        dict(ico=I('receipt'), title='Поддержка клиентов', value=mail('customer_support@finsbroker.ru'),
              text='Вопросы по сертификату, отказ от договора и возврат.', links=[('Подать заявление на возврат', L('refund', 'form'))]),
-        dict(ico='💬', title='Мессенджеры', value='<a href="#">Telegram</a>, <a href="#">MAX</a>', text='Ответим на вопросы о сервисах и сертификате. Демо.'),
-        dict(ico='✉️', title='Общие вопросы', value=mail('info@msgrf.ru'), text='Официальные обращения в компанию.'),
-        dict(ico='🤝', title='Партнёрам и исполнителям', value=mail(B.PARTNER_MAIL), text='Сервисный отдел МСГ.',
+        dict(ico=I('chat-dots'), title='Мессенджеры', value='<a href="#">Telegram</a>, <a href="#">MAX</a>', text='Ответим на вопросы о сервисах и сертификате. Демо.'),
+        dict(ico=I('envelope'), title='Общие вопросы', value=mail('info@msgrf.ru'), text='Официальные обращения в компанию.'),
+        dict(ico=I('person-check'), title='Партнёрам и исполнителям', value=mail(B.PARTNER_MAIL), text='Сервисный отдел МСГ.',
              links=[('Стать партнёром по продажам', L('sales')), ('Стать исполнителем услуг', L('contractor'))]),
-        dict(ico='📄', title='Документы', value='<a href="%s">Правила и оферты</a>' % L('docs'), text='Правовая информация по всем сервисам.')],
-        main=('📞', 'Колл-центр', 'Помощь по сертификату и консультации. Круглосуточно, бесплатно по России.',
+        dict(ico=I('file-earmark-text'), title='Документы', value='<a href="%s">Правила и оферты</a>' % L('docs'), text='Правовая информация по всем сервисам.')],
+        main=(I('telephone'), 'Колл-центр', 'Помощь по сертификату и консультации. Круглосуточно, бесплатно по России.',
               '<a class="tariff-price ct-tel" href="tel:%s">%s</a>' % (PHONE_TEL, PHONE),
               'Приготовьте номер сертификата, ФИО и телефон.', btn('Получить помощь', '#', 'primary', M('cert'))))
     office = lambda city, addr, lines: dict(img='офис на карте, ' + city, map=True, title=city, text=addr, lines=lines)

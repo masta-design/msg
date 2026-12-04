@@ -54,7 +54,9 @@ PAGES = [
 ]
 
 FONT = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">')
+        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
+        # иконки Bootstrap Icons (MIT): в дизайне — шрифт с CDN, <i class="bi bi-имя"></i>; в вёрстке — свой спрайт только с нужными иконками
+        '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">')
 HEAD = ('<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
         '<meta name="robots" content="noindex">')
 
@@ -79,8 +81,13 @@ def build():
     build_css()
     for folder, fn, title, active, crumbs in PAGES:
         content = getattr(load(folder), fn)()
+        cr = crumbs()
+        if cr and content.startswith('<section class="hero hero-d'):
+            # страница начинается с hero D (фото на всю ширину): крошки ставим на фото, а не белой полосой над ним
+            content = content.replace('<div class="hd-text">', cr.replace('class="wrap crumbs"', 'class="crumbs hd-crumbs"') + '<div class="hd-text">', 1)
+            cr = ''
         page = B.no_dot('<div class="page" data-page="%s">%s%s<main>%s</main>%s</div>'
-                        % (folder, header(active, folder), crumbs(), content, footer(active, folder)))
+                        % (folder, header(active, folder), cr, content, footer(active, folder)))
         html = ('<!doctype html><html lang="ru"><head>%s<title>%s — МСГ</title>%s'
                 '<link rel="stylesheet" href="../_shared/assets/styles.css"></head>'
                 '<body>%s%s<script charset="utf-8" src="../_shared/assets/app.js"></script></body></html>\n'

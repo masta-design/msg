@@ -45,6 +45,9 @@
   .crumbs > *{display:none}
   .crumbs > a:last-child{display:flex;align-items:center;gap:8px;height:44px;min-width:0}
   .crumbs > a:last-child::before{content:"\2190";font-size:var(--fs-m)}
+  .hd-crumbs{padding-top:8px}
+  .hd-crumbs > a:last-child{color:var(--text-inverse-primary)}
+  .hd-photo:has(.hd-crumbs) .hd-text{padding-top:20px}
 }
 .gal-thumbs button,.gal-thumbs .ph{min-width:0}
 @media (max-width:520px){
