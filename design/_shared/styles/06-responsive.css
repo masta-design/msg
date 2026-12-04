@@ -21,7 +21,6 @@
   .toc-list{columns:2}
 }
 @media (max-width:768px){
-  :root{--h1-fluid:34px; --h2-fluid:28px}
   :root{--sec-py:64px; --same-gap:96px}
   .row2{grid-template-columns:1fr}
   /* планшет 768: сетки карточек в две колонки (раньше были в одну); на телефоне карточки идут лентой, а карточки только со значком и заголовком — в две колонки */
@@ -42,8 +41,9 @@
   /* только предыдущий раздел со стрелкой назад */
   .crumbs{white-space:nowrap}
   .crumbs > *{display:none}
-  .crumbs > a:last-child{display:flex;align-items:center;gap:8px;height:44px;min-width:0}
-  .crumbs > a:last-child::before{content:"\F284";font-family:bootstrap-icons;font-weight:normal;font-style:normal;font-size:var(--fs-m);vertical-align:-.125em}
+  .crumbs > a:last-child{display:block;line-height:44px;height:44px;min-width:0}
+  /* шеврон назад высотой со строчную букву и по её центру (расчёт — у шевронов в 07-sections-later.css) */
+  .crumbs > a:last-child::before{content:"\F284";font-family:bootstrap-icons;font-weight:normal;font-style:normal;font-size:.67em;line-height:1;vertical-align:-.09em;margin-right:8px}
   .hd-crumbs{padding-top:8px}
   .hd-crumbs > a:last-child{color:var(--text-inverse-primary)}
   .hd-photo:has(.hd-crumbs) .hd-text{padding-top:20px}
@@ -129,17 +129,17 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
   .hd-photo > .hero-video .ph-play{top:auto;bottom:24px;left:auto;right:var(--pad);transform:none;width:56px;height:56px;font-size:20px}
   .hd-photo:has(> .hero-video) .hd-text{max-width:none}
   .stats{grid-auto-columns:62%}
-  .stat b{font-size:36px;line-height:44px}
   .slider-track,.slider.four .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
   .promo-sec .slider-track{margin-inline:0}
   /* сравнение с агрегатором: вопрос строкой над двумя колонками */
-  .vs-table{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .vs-table > div{padding:14px 16px}
-  .vs-table .vs-top{padding-top:20px;padding-bottom:12px}
-  .vs-table .vs-end{padding-bottom:20px}
-  .vs-q{grid-column:1 / -1;padding:16px 0 8px!important}
-  .vs-q.vs-top{display:none}
-  .vs-q + .vs-a,.vs-q + .vs-a + .vs-m{border-top:0}
+  /* «Сравнение»: базовые стили в 07-sections-later.css подключаются позже, поэтому здесь селекторы с .sec */
+  .sec .vs-table{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sec .vs-table > div{padding:14px 16px}
+  .sec .vs-table .vs-top{padding-top:20px;padding-bottom:12px}
+  .sec .vs-table .vs-end{padding-bottom:20px}
+  .sec .vs-q{grid-column:1 / -1;padding:16px 0 8px!important}
+  .sec .vs-q.vs-top{display:none}
+  .sec .vs-table > div{border-top:0!important} /* на телефоне строки без линий: параметр — подписью над парой панелей */
 }
 
 /* ---------- Таблица тарифов: первая колонка не сжимается, на узких экранах таблица прокручивается вбок ---------- */

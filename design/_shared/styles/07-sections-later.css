@@ -44,7 +44,7 @@
 .offer-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
 .offer-price span{flex-basis:100%;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 .offer-price s{color:var(--text-secondary)}
-.offer-price b{font-size:24px;line-height:32px}
+.offer-price b{font-size:var(--num-sum);line-height:1.33}
 
 .rich .svc-h h3{margin-top:0} /* карточка сервиса в конце статьи */
 
@@ -154,7 +154,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .tf-line{grid-column:1/-1;align-self:end;height:0;border-bottom:1px solid var(--line);z-index:2}
 .tf-f{padding:24px 24px 28px}
 .tf-price{margin-bottom:16px}
-.tf-price b{display:block;font-size:28px;line-height:36px;font-weight:var(--fw-bold);letter-spacing:-.01em}
+.tf-price b{display:block;font-size:var(--num-phone);line-height:1.3;font-weight:var(--fw-bold);letter-spacing:-.01em}
 .tf-price span{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 /* сноска тарифов — в правой половине секции */
 .tf-note{max-width:50%;margin-left:auto}
@@ -191,7 +191,6 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
   .dt-head{display:none}
   .dt-row{display:block}
   .dt-row > div{padding:2px 0}
-  .vs-table{grid-template-columns:1fr 1fr 1fr;font-size:var(--fs-s)}
 }
 
 /* ---------- Поле «Ваш город» ---------- */
@@ -279,11 +278,11 @@ button.link-more:hover{color:var(--text-link-hover)}
 .sv-sum > div{display:flex;flex-direction:column;padding:20px;border-radius:var(--r-btn);background:var(--bg-alt);color:var(--text-secondary)}
 .sv-sum h4{margin-bottom:12px;font-size:var(--fs-m);line-height:24px}
 .sv-sum p{display:flex;justify-content:space-between;gap:16px;font-size:var(--fs-s);line-height:24px;white-space:nowrap}
-.sv-sum b{margin-top:auto;padding-top:12px;font-size:24px;line-height:32px;text-align:right;white-space:nowrap}
+.sv-sum b{margin-top:auto;padding-top:12px;font-size:var(--num-sum);line-height:1.33;text-align:right;white-space:nowrap}
 .sv-sum > div:last-child{background:var(--ink);color:var(--text-inverse-primary)} /* выгодный вариант */
 .sv-sum > div:last-child p{color:var(--text-inverse-secondary)}
 .sv-gain{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:24px;font-size:var(--fs-l);font-weight:var(--fw-bold)}
-.sv-gain b{font-size:36px;line-height:44px;white-space:nowrap}
+.sv-gain b{font-size:var(--num-gain);line-height:1.22;white-space:nowrap}
 @media (max-width:768px){.sv-card{padding:20px}.sv-sum{grid-template-columns:1fr}}
 
 /* ---------- Условия и калькулятор выплаты ---------- */
@@ -292,15 +291,18 @@ button.link-more:hover{color:var(--text-link-hover)}
 .sec.alt .po-then{background:#fff}
 .po-card{padding:32px}
 .po-debt{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:8px 16px;margin-top:20px}
-.po-debt output{font-size:24px;line-height:32px;font-weight:var(--fw-bold);white-space:nowrap}
+.po-debt output{font-size:var(--num-sum);line-height:1.33;font-weight:var(--fw-bold);white-space:nowrap}
 .po-debt input{grid-column:1 / -1;width:100%;height:24px;margin:0;accent-color:var(--accent);cursor:pointer}
 .po-ends{display:flex;justify-content:space-between;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 .po-res{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
 .po-res > div{padding:16px;border-radius:var(--r-btn);background:var(--bg-alt)}
 .po-res h4{font-size:var(--fs-m);line-height:24px}
-.po-res b{display:block;margin:8px 0 4px;font-size:24px;line-height:32px;white-space:nowrap}
+.po-res b{display:block;margin:8px 0 4px;font-size:var(--num-sum);line-height:1.33;white-space:nowrap}
 .po-res small{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 @media (max-width:768px){.po-card{padding:20px}.po-res{grid-template-columns:1fr}}
 
-/* ---------- Иконки рядом с текстом (Bootstrap Icons): цвет текста, без сдвига по базовой линии ---------- */
-.link-more .bi,.search-all .bi,.arrow .bi{vertical-align:-.125em}
+/* ---------- Шеврон рядом с текстом ссылки или заголовка: высотой со строчную букву и по её центру ----------
+   Знак шеврона занимает 0,82 em шрифта иконок (от 0,09 до 0,91 над базовой линией), строчная буква Inter — 0,55 em.
+   0,55 / 0,82 = 0,67 em; центр шеврона опускаем к центру строчной буквы: −0,09 em от размера иконки. Цвет — цвет текста. */
+.link-more .bi,.search-all .bi,.arrow .bi{font-size:.67em;vertical-align:baseline}
+.link-more .bi::before,.search-all .bi::before,.arrow .bi::before{vertical-align:-.09em}

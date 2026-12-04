@@ -18,7 +18,10 @@
   --ph:#E5E5E5; --ph-line:#BDBDBD;
   --accent:#2457F5; --accent-hover:#1A44C8; --accent-soft:#EEF2FF;
   --r-btn:8px; --r-card:12px;
-  --wrap:1600px; --h1-fluid:clamp(44px,2.4vw + 20px,76px); --h2-fluid:clamp(32px,1.2vw + 16px,48px); --h3-fluid:clamp(22px,.5vw + 16px,28px); --h4-fluid:clamp(18px,.25vw + 16px,22px); --pad:40px;
+  --wrap:1600px; --h1-fluid:clamp(32px,2.145vw + 24.28px,76px); --h2-fluid:clamp(26px,.77vw + 23.23px,48px); --h3-fluid:clamp(20px,.333vw + 18.8px,28px); --h4-fluid:clamp(18px,.167vw + 17.4px,22px); --pad:40px;
+  /* крупные цифры, цены, телефоны: плавно от 360px (меньшее) до 1680px (большее), как заголовки */
+  --num-step:clamp(40px,1.818vw + 33.45px,64px); --num-stat:clamp(32px,1.212vw + 27.64px,48px); --num-price:clamp(28px,.909vw + 24.73px,40px); --num-gain:clamp(26px,.758vw + 23.27px,36px);
+  --num-csi:clamp(24px,.606vw + 21.82px,32px); --num-phone:clamp(22px,.455vw + 20.36px,28px); --num-sum:clamp(20px,.303vw + 18.91px,24px);
   --sec-py:96px; /* единый верхний и нижний отступ всех секций */
   --same-gap:128px; /* расстояние между соседними секциями с одним фоном */
   --stats-py:48px; /* секция с цифрами — компактная полоса, вертикальные отступы меньше */
@@ -58,7 +61,8 @@ ul.plain{list-style:none;margin:0;padding:0}
 .btn-secondary:hover{background:var(--accent-soft);color:var(--text-link-hover)}
 .btn-sm{height:40px;padding:0 16px;font-size:var(--fs-s)}
 .btn-block{width:100%}
-.link-more{font-weight:var(--fw-bold)}
+/* текстовая ссылка «… >» (рядом с заголовком секции, в карточках, «Показать все города») — обычной толщины */
+.link-more{font-weight:var(--fw-regular)}
 .btns{display:flex;gap:12px;flex-wrap:wrap}
 
 /* ---------- Чипы ---------- */

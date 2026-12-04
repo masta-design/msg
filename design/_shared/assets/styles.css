@@ -19,7 +19,10 @@
   --ph:#E5E5E5; --ph-line:#BDBDBD;
   --accent:#2457F5; --accent-hover:#1A44C8; --accent-soft:#EEF2FF;
   --r-btn:8px; --r-card:12px;
-  --wrap:1600px; --h1-fluid:clamp(44px,2.4vw + 20px,76px); --h2-fluid:clamp(32px,1.2vw + 16px,48px); --h3-fluid:clamp(22px,.5vw + 16px,28px); --h4-fluid:clamp(18px,.25vw + 16px,22px); --pad:40px;
+  --wrap:1600px; --h1-fluid:clamp(32px,2.145vw + 24.28px,76px); --h2-fluid:clamp(26px,.77vw + 23.23px,48px); --h3-fluid:clamp(20px,.333vw + 18.8px,28px); --h4-fluid:clamp(18px,.167vw + 17.4px,22px); --pad:40px;
+  /* крупные цифры, цены, телефоны: плавно от 360px (меньшее) до 1680px (большее), как заголовки */
+  --num-step:clamp(40px,1.818vw + 33.45px,64px); --num-stat:clamp(32px,1.212vw + 27.64px,48px); --num-price:clamp(28px,.909vw + 24.73px,40px); --num-gain:clamp(26px,.758vw + 23.27px,36px);
+  --num-csi:clamp(24px,.606vw + 21.82px,32px); --num-phone:clamp(22px,.455vw + 20.36px,28px); --num-sum:clamp(20px,.303vw + 18.91px,24px);
   --sec-py:96px; /* единый верхний и нижний отступ всех секций */
   --same-gap:128px; /* расстояние между соседними секциями с одним фоном */
   --stats-py:48px; /* секция с цифрами — компактная полоса, вертикальные отступы меньше */
@@ -59,7 +62,8 @@ ul.plain{list-style:none;margin:0;padding:0}
 .btn-secondary:hover{background:var(--accent-soft);color:var(--text-link-hover)}
 .btn-sm{height:40px;padding:0 16px;font-size:var(--fs-s)}
 .btn-block{width:100%}
-.link-more{font-weight:var(--fw-bold)}
+/* текстовая ссылка «… >» (рядом с заголовком секции, в карточках, «Показать все города») — обычной толщины */
+.link-more{font-weight:var(--fw-regular)}
 .btns{display:flex;gap:12px;flex-wrap:wrap}
 
 /* ---------- Чипы ---------- */
@@ -274,7 +278,7 @@ a.svc-v:hover h3{color:var(--text-link)}
 .inc ul,.adv ul{margin:0;padding-left:20px;color:var(--text-secondary);display:grid;gap:8px}
 
 /* ---------- Цена (hero D) ---------- */
-.tariff-price{font-size:40px;line-height:48px;font-weight:var(--fw-bold);letter-spacing:-.02em}
+.tariff-price{font-size:var(--num-price);line-height:1.2;font-weight:var(--fw-bold);letter-spacing:-.02em}
 .tariff-price small{font-size:var(--fs-m);font-weight:var(--fw-regular);color:var(--text-secondary);letter-spacing:0}
 
 
@@ -296,7 +300,7 @@ a.svc-v:hover h3{color:var(--text-link)}
 /* крупный номер, под ним название и описание; до 5 шагов в ряду (--n задаёт steps() в blocks.py), дальше следующий ряд */
 .steps{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:40px;row-gap:56px}
 .step{display:flex;flex-direction:column;gap:24px;min-width:0}
-.step-num{font-size:64px;line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.step-num{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em;color:var(--text-primary);font-variant-numeric:tabular-nums}
 .step-t{display:grid;gap:8px}
 /* номер в кружке — в шагах столбиком (колонки «Как подключить», калькулятор выплаты) */
 .step-n{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:var(--fw-bold);background:#fff;position:relative;z-index:1;flex-shrink:0}
@@ -306,7 +310,7 @@ a.svc-v:hover h3{color:var(--text-link)}
 /* ---------- Цифры ---------- */
 .stats{display:grid;gap:24px}
 .stat{display:flex;flex-direction:column;gap:6px}
-.stat b{font-size:48px;line-height:56px;font-weight:var(--fw-bold);letter-spacing:-.02em}
+.stat b{font-size:var(--num-stat);line-height:1.17;font-weight:var(--fw-bold);letter-spacing:-.02em}
 .stat span{color:var(--text-secondary)}
 
 /* стоимость работ в карточке с изображением */
@@ -342,11 +346,11 @@ figure{margin:0}
 .rev p{color:var(--text-secondary)}
 .rev .caption{margin-top:auto}
 .csi{display:flex;align-items:baseline;gap:8px}
-.csi b{font-size:32px}
+.csi b{font-size:var(--num-csi)}
 
 /* ---------- Форма ---------- */
 .lead-sec{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
-.phone-big{font-size:28px;line-height:36px;font-weight:var(--fw-bold);color:var(--text-primary)}
+.phone-big{font-size:var(--num-phone);line-height:1.3;font-weight:var(--fw-bold);color:var(--text-primary)}
 .phone-box{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .form{display:grid;gap:14px}
 .form-card{padding:40px}
@@ -513,7 +517,6 @@ main > [data-cfg][hidden]{display:none !important}
   .toc-list{columns:2}
 }
 @media (max-width:768px){
-  :root{--h1-fluid:34px; --h2-fluid:28px}
   :root{--sec-py:64px; --same-gap:96px}
   .row2{grid-template-columns:1fr}
   /* планшет 768: сетки карточек в две колонки (раньше были в одну); на телефоне карточки идут лентой, а карточки только со значком и заголовком — в две колонки */
@@ -534,8 +537,9 @@ main > [data-cfg][hidden]{display:none !important}
   /* только предыдущий раздел со стрелкой назад */
   .crumbs{white-space:nowrap}
   .crumbs > *{display:none}
-  .crumbs > a:last-child{display:flex;align-items:center;gap:8px;height:44px;min-width:0}
-  .crumbs > a:last-child::before{content:"\F284";font-family:bootstrap-icons;font-weight:normal;font-style:normal;font-size:var(--fs-m);vertical-align:-.125em}
+  .crumbs > a:last-child{display:block;line-height:44px;height:44px;min-width:0}
+  /* шеврон назад высотой со строчную букву и по её центру (расчёт — у шевронов в 07-sections-later.css) */
+  .crumbs > a:last-child::before{content:"\F284";font-family:bootstrap-icons;font-weight:normal;font-style:normal;font-size:.67em;line-height:1;vertical-align:-.09em;margin-right:8px}
   .hd-crumbs{padding-top:8px}
   .hd-crumbs > a:last-child{color:var(--text-inverse-primary)}
   .hd-photo:has(.hd-crumbs) .hd-text{padding-top:20px}
@@ -621,17 +625,17 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
   .hd-photo > .hero-video .ph-play{top:auto;bottom:24px;left:auto;right:var(--pad);transform:none;width:56px;height:56px;font-size:20px}
   .hd-photo:has(> .hero-video) .hd-text{max-width:none}
   .stats{grid-auto-columns:62%}
-  .stat b{font-size:36px;line-height:44px}
   .slider-track,.slider.four .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
   .promo-sec .slider-track{margin-inline:0}
   /* сравнение с агрегатором: вопрос строкой над двумя колонками */
-  .vs-table{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .vs-table > div{padding:14px 16px}
-  .vs-table .vs-top{padding-top:20px;padding-bottom:12px}
-  .vs-table .vs-end{padding-bottom:20px}
-  .vs-q{grid-column:1 / -1;padding:16px 0 8px!important}
-  .vs-q.vs-top{display:none}
-  .vs-q + .vs-a,.vs-q + .vs-a + .vs-m{border-top:0}
+  /* «Сравнение»: базовые стили в 07-sections-later.css подключаются позже, поэтому здесь селекторы с .sec */
+  .sec .vs-table{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sec .vs-table > div{padding:14px 16px}
+  .sec .vs-table .vs-top{padding-top:20px;padding-bottom:12px}
+  .sec .vs-table .vs-end{padding-bottom:20px}
+  .sec .vs-q{grid-column:1 / -1;padding:16px 0 8px!important}
+  .sec .vs-q.vs-top{display:none}
+  .sec .vs-table > div{border-top:0!important} /* на телефоне строки без линий: параметр — подписью над парой панелей */
 }
 
 /* ---------- Таблица тарифов: первая колонка не сжимается, на узких экранах таблица прокручивается вбок ---------- */
@@ -711,7 +715,7 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
 .offer-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
 .offer-price span{flex-basis:100%;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 .offer-price s{color:var(--text-secondary)}
-.offer-price b{font-size:24px;line-height:32px}
+.offer-price b{font-size:var(--num-sum);line-height:1.33}
 
 .rich .svc-h h3{margin-top:0} /* карточка сервиса в конце статьи */
 
@@ -821,7 +825,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .tf-line{grid-column:1/-1;align-self:end;height:0;border-bottom:1px solid var(--line);z-index:2}
 .tf-f{padding:24px 24px 28px}
 .tf-price{margin-bottom:16px}
-.tf-price b{display:block;font-size:28px;line-height:36px;font-weight:var(--fw-bold);letter-spacing:-.01em}
+.tf-price b{display:block;font-size:var(--num-phone);line-height:1.3;font-weight:var(--fw-bold);letter-spacing:-.01em}
 .tf-price span{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 /* сноска тарифов — в правой половине секции */
 .tf-note{max-width:50%;margin-left:auto}
@@ -858,7 +862,6 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
   .dt-head{display:none}
   .dt-row{display:block}
   .dt-row > div{padding:2px 0}
-  .vs-table{grid-template-columns:1fr 1fr 1fr;font-size:var(--fs-s)}
 }
 
 /* ---------- Поле «Ваш город» ---------- */
@@ -946,11 +949,11 @@ button.link-more:hover{color:var(--text-link-hover)}
 .sv-sum > div{display:flex;flex-direction:column;padding:20px;border-radius:var(--r-btn);background:var(--bg-alt);color:var(--text-secondary)}
 .sv-sum h4{margin-bottom:12px;font-size:var(--fs-m);line-height:24px}
 .sv-sum p{display:flex;justify-content:space-between;gap:16px;font-size:var(--fs-s);line-height:24px;white-space:nowrap}
-.sv-sum b{margin-top:auto;padding-top:12px;font-size:24px;line-height:32px;text-align:right;white-space:nowrap}
+.sv-sum b{margin-top:auto;padding-top:12px;font-size:var(--num-sum);line-height:1.33;text-align:right;white-space:nowrap}
 .sv-sum > div:last-child{background:var(--ink);color:var(--text-inverse-primary)} /* выгодный вариант */
 .sv-sum > div:last-child p{color:var(--text-inverse-secondary)}
 .sv-gain{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:24px;font-size:var(--fs-l);font-weight:var(--fw-bold)}
-.sv-gain b{font-size:36px;line-height:44px;white-space:nowrap}
+.sv-gain b{font-size:var(--num-gain);line-height:1.22;white-space:nowrap}
 @media (max-width:768px){.sv-card{padding:20px}.sv-sum{grid-template-columns:1fr}}
 
 /* ---------- Условия и калькулятор выплаты ---------- */
@@ -959,18 +962,21 @@ button.link-more:hover{color:var(--text-link-hover)}
 .sec.alt .po-then{background:#fff}
 .po-card{padding:32px}
 .po-debt{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:8px 16px;margin-top:20px}
-.po-debt output{font-size:24px;line-height:32px;font-weight:var(--fw-bold);white-space:nowrap}
+.po-debt output{font-size:var(--num-sum);line-height:1.33;font-weight:var(--fw-bold);white-space:nowrap}
 .po-debt input{grid-column:1 / -1;width:100%;height:24px;margin:0;accent-color:var(--accent);cursor:pointer}
 .po-ends{display:flex;justify-content:space-between;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 .po-res{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
 .po-res > div{padding:16px;border-radius:var(--r-btn);background:var(--bg-alt)}
 .po-res h4{font-size:var(--fs-m);line-height:24px}
-.po-res b{display:block;margin:8px 0 4px;font-size:24px;line-height:32px;white-space:nowrap}
+.po-res b{display:block;margin:8px 0 4px;font-size:var(--num-sum);line-height:1.33;white-space:nowrap}
 .po-res small{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 @media (max-width:768px){.po-card{padding:20px}.po-res{grid-template-columns:1fr}}
 
-/* ---------- Иконки рядом с текстом (Bootstrap Icons): цвет текста, без сдвига по базовой линии ---------- */
-.link-more .bi,.search-all .bi,.arrow .bi{vertical-align:-.125em}
+/* ---------- Шеврон рядом с текстом ссылки или заголовка: высотой со строчную букву и по её центру ----------
+   Знак шеврона занимает 0,82 em шрифта иконок (от 0,09 до 0,91 над базовой линией), строчная буква Inter — 0,55 em.
+   0,55 / 0,82 = 0,67 em; центр шеврона опускаем к центру строчной буквы: −0,09 em от размера иконки. Цвет — цвет текста. */
+.link-more .bi,.search-all .bi,.arrow .bi{font-size:.67em;vertical-align:baseline}
+.link-more .bi::before,.search-all .bi::before,.arrow .bi::before{vertical-align:-.09em}
 /* ==========================================================
    Демо-страница вариантов (временная, design/lab). Удалить вместе со страницей.
    ========================================================== */
