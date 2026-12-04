@@ -118,12 +118,12 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
   /* лента: карточка 84% ширины экрана, край следующей виден справа; лента выходит к краям экрана.
      Не лентой: документы, «Входит и не входит», «Как подключить» (длинные списки читаются сверху вниз)
      и общие списки на страницах «Новости» и «Акции» */
-  .page:not([data-page=news],[data-page=promo]) :is(.grid.g2,.grid.g3,.grid.g4):has(> * > :not(.ico,h4)):not(:has(> .file,> .cn)),.stats,.steps,.svc-stack{
+  .page:not([data-page=news],[data-page=promo]) :is(.grid.g2,.grid.g3,.grid.g4):has(> * > :not(.ico,h4)):not(:has(> .file,> .cn)),.stats,.steps{
     display:grid!important;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;gap:12px;
     overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
     margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
-  .grid::-webkit-scrollbar,.stats::-webkit-scrollbar,.steps::-webkit-scrollbar,.svc-stack::-webkit-scrollbar{display:none}
-  .grid.g2 > *,.grid.g3 > *,.grid.g4 > *,.stats > *,.steps > *,.svc-stack > *{scroll-snap-align:start;min-width:0}
+  .grid::-webkit-scrollbar,.stats::-webkit-scrollbar,.steps::-webkit-scrollbar{display:none}
+  .grid.g2 > *,.grid.g3 > *,.grid.g4 > *,.stats > *,.steps > *{scroll-snap-align:start;min-width:0}
   .card.inc:not(:has(> :not(.ico,h4))){padding:16px}
   /* Hero D с видео: текст на всю ширину, кнопка play внизу справа */
   .hd-photo > .hero-video .ph-play{top:auto;bottom:24px;left:auto;right:var(--pad);transform:none;width:56px;height:56px;font-size:20px}
@@ -173,3 +173,6 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
 /* main в начале — чтобы перебить правила из 07-sections-later.css, который подключается позже */
 @media (max-width:1024px){main .acc-side .acc-side-h,main .acc-side:has(.acc-cards > .acc-grp:first-child > .acc-grp-h) .acc-side-h{padding-top:0}main .acc-cta{margin-top:24px}}
 @media (max-width:767px){main .acc-cards summary{padding:16px;gap:12px}main .acc-cards .acc-body{padding:0 16px 16px}}
+
+/* «Карточки с фото» (сетка): в ряду до трёх; одна или две карточки — колонки по половине ширины (одна занимает половину) */
+@media (min-width:1025px){.grid.g3:has(> .svc:only-child),.grid.g3:has(> .svc:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}

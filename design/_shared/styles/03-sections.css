@@ -81,37 +81,27 @@
 
 
 /* ---------- Карточки услуг ---------- */
-.svc{display:flex;flex-direction:column;padding:0;overflow:hidden;color:var(--text-primary);transition:border-color .15s}
-a.svc:hover{border-color:var(--border-strong);text-decoration:none;color:var(--text-primary)}
-.svc .ph{border-radius:0;border-width:0 0 1.5px 0}
-.svc-body{padding:20px 24px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+/* «Карточки с фото»: фото 3:2 сверху, текст под ним вровень с левым краем фото, справа отступ 24px (как между колонками). Без рамки и заливки, фото со скруглением, дата на белой плашке в левом верхнем углу фото. */
+.svc{display:block;padding:0;background:none;border:0;border-radius:0;color:var(--text-primary)}
+a.svc:hover{text-decoration:none;color:var(--text-primary)}
+a.svc:hover h3{color:var(--text-link)}
+.svc-in,.svc-static{display:flex;flex-direction:column}
+.svc .ph{border-width:1.5px;border-radius:var(--r-card)}
+.svc-media{position:relative}
+.svc-tag{position:absolute;top:16px;left:16px;max-width:calc(100% - 32px);background:#fff;color:var(--text-primary);border-radius:6px;padding:4px 10px;
+  font-size:12px;line-height:16px;font-weight:var(--fw-medium);text-transform:uppercase;letter-spacing:.06em}
+.svc-body{padding:20px 24px 0 0;display:flex;flex-direction:column;gap:10px;flex:1}
 .svc h5{margin:0 0 6px;font-size:var(--fs-s);font-weight:var(--fw-bold)}
 .svc-body ul{margin:0;padding-left:18px;color:var(--text-secondary);font-size:var(--fs-s);line-height:20px;display:grid;gap:4px}
 .svc-foot{margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 20px}
-/* вертикальная карточка: без рамки и заливки, фото со скруглением, подпись на плашке поверх фото, текст с отступами по бокам */
-.svc-v{background:none;border:0;border-radius:0;overflow:visible}
-.grid:has(> .svc-v){row-gap:48px}
-.svc-media{position:relative}
-.svc-v .ph{border-width:1.5px;border-radius:var(--r-card)}
-.svc-tag{position:absolute;top:16px;left:16px;max-width:calc(100% - 32px);background:#fff;color:var(--text-primary);border-radius:6px;padding:4px 10px;
-  font-size:12px;line-height:16px;font-weight:var(--fw-medium);text-transform:uppercase;letter-spacing:.06em}
-.svc-v .svc-body{padding:20px 16px 0}
-a.svc-v:hover h3{color:var(--text-link)}
+.grid:has(> .svc){row-gap:48px}
 .price{font-weight:var(--fw-bold);font-size:var(--fs-l)}
 .price small{font-weight:var(--fw-regular);font-size:var(--fs-s);color:var(--text-secondary)}
 /* группа сервисов — заголовок сверху, под ним горизонтальные карточки в две колонки */
 .sec-head h2 a{color:var(--text-primary)} /* заголовок секции — ссылка со стрелкой (группы сервисов в каталоге) */
 .sec-head h2 a:hover{color:var(--text-link);text-decoration:none}
 .sec-head h2 .arrow{white-space:nowrap}
-.svc-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-/* картинка 3:2 фиксированной ширины задаёт высоту карточки; описание ограничено двумя строками, чтобы карточка не вырастала */
-.svc-h{display:grid;grid-template-columns:280px 1fr}
-.svc-h .ph{width:280px;border-width:0 1.5px 0 0}
-.svc-h .svc-body{padding:24px;min-height:0;overflow:hidden}
-.svc-h .svc-body > .caption{margin-bottom:-6px}
-.svc-h .svc-body .muted{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media (max-width:1359px){.svc-stack{grid-template-columns:1fr}}
-@media (max-width:900px){.svc-h .svc-body .muted{display:block;overflow:visible}.svc-h{grid-template-columns:1fr}.svc-h .ph{width:auto;border-width:0 0 1.5px 0}}
+
 
 /* ---------- Слайдеры ---------- */
 .slider{position:relative}

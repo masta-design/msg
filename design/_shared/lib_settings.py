@@ -76,12 +76,12 @@ def accordion_demo():
 
 
 def img_cards_demo():
-    """«Карточки с фото»: (настройки, render)."""
-    cards6 = [dict(img='изображение направления, 3:2', title='Заголовок карточки', text=FT, href='#', links=[('Ссылка', '#', '0 000 ₽')] * 3),
+    """«Карточки с фото»: (настройки, render). В ряду до трёх карточек; одна или две делят ширину пополам. Карточка всегда вертикальная."""
+    cards6 = [dict(img='фото сервиса, 3:2', title='Заголовок карточки', desc=FT, price='от 0 000 ₽ <small>/ на 1 год</small>', href='#'),
+              dict(img='изображение направления, 3:2', title='Заголовок карточки', text=FT, href='#', links=[('Ссылка', '#', '0 000 ₽')] * 3),
               dict(img='изображение акции, 3:2', until='До 00 месяца', title='Заголовок акции', text=FT, href='#'),
               dict(img='изображение новости, 3:2', date='00.00.0000', title='Заголовок новости до двух строк', text=FT, href='#'),
               dict(img='фото находки, 3:2', title='Заголовок кейса', notes=[('Заголовок пункта', FL), ('Заголовок пункта', FT)], cost='0 000 ₽')]
-    settings = [opt('Вид', 'view', [('grid', 'сетка'), ('slider', 'слайдер')]),
-                opt('Колонки', 'cols', [('2', '2'), ('3', '3')], when=('view', ['grid']), default='3')]
-    return settings, lambda view, cols: img_cards(cards6, variant=view, cols=int(cols), note='Сноска под карточками.',
+    settings = [opt('Вид', 'view', [('grid', 'сетка'), ('slider', 'слайдер')])]
+    return settings, lambda view: img_cards(cards6, variant=view, note='Сноска под карточками.',
                                                   h=head(F, FL, right='<a class="link-more" href="#">Ссылка справа <i class="bi bi-chevron-right" aria-hidden="true"></i></a>'))

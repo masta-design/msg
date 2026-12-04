@@ -215,37 +215,27 @@ ul.plain{list-style:none;margin:0;padding:0}
 
 
 /* ---------- Карточки услуг ---------- */
-.svc{display:flex;flex-direction:column;padding:0;overflow:hidden;color:var(--text-primary);transition:border-color .15s}
-a.svc:hover{border-color:var(--border-strong);text-decoration:none;color:var(--text-primary)}
-.svc .ph{border-radius:0;border-width:0 0 1.5px 0}
-.svc-body{padding:20px 24px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+/* «Карточки с фото»: фото 3:2 сверху, текст под ним вровень с левым краем фото, справа отступ 24px (как между колонками). Без рамки и заливки, фото со скруглением, дата на белой плашке в левом верхнем углу фото. */
+.svc{display:block;padding:0;background:none;border:0;border-radius:0;color:var(--text-primary)}
+a.svc:hover{text-decoration:none;color:var(--text-primary)}
+a.svc:hover h3{color:var(--text-link)}
+.svc-in,.svc-static{display:flex;flex-direction:column}
+.svc .ph{border-width:1.5px;border-radius:var(--r-card)}
+.svc-media{position:relative}
+.svc-tag{position:absolute;top:16px;left:16px;max-width:calc(100% - 32px);background:#fff;color:var(--text-primary);border-radius:6px;padding:4px 10px;
+  font-size:12px;line-height:16px;font-weight:var(--fw-medium);text-transform:uppercase;letter-spacing:.06em}
+.svc-body{padding:20px 24px 0 0;display:flex;flex-direction:column;gap:10px;flex:1}
 .svc h5{margin:0 0 6px;font-size:var(--fs-s);font-weight:var(--fw-bold)}
 .svc-body ul{margin:0;padding-left:18px;color:var(--text-secondary);font-size:var(--fs-s);line-height:20px;display:grid;gap:4px}
 .svc-foot{margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 20px}
-/* вертикальная карточка: без рамки и заливки, фото со скруглением, подпись на плашке поверх фото, текст с отступами по бокам */
-.svc-v{background:none;border:0;border-radius:0;overflow:visible}
-.grid:has(> .svc-v){row-gap:48px}
-.svc-media{position:relative}
-.svc-v .ph{border-width:1.5px;border-radius:var(--r-card)}
-.svc-tag{position:absolute;top:16px;left:16px;max-width:calc(100% - 32px);background:#fff;color:var(--text-primary);border-radius:6px;padding:4px 10px;
-  font-size:12px;line-height:16px;font-weight:var(--fw-medium);text-transform:uppercase;letter-spacing:.06em}
-.svc-v .svc-body{padding:20px 16px 0}
-a.svc-v:hover h3{color:var(--text-link)}
+.grid:has(> .svc){row-gap:48px}
 .price{font-weight:var(--fw-bold);font-size:var(--fs-l)}
 .price small{font-weight:var(--fw-regular);font-size:var(--fs-s);color:var(--text-secondary)}
 /* группа сервисов — заголовок сверху, под ним горизонтальные карточки в две колонки */
 .sec-head h2 a{color:var(--text-primary)} /* заголовок секции — ссылка со стрелкой (группы сервисов в каталоге) */
 .sec-head h2 a:hover{color:var(--text-link);text-decoration:none}
 .sec-head h2 .arrow{white-space:nowrap}
-.svc-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-/* картинка 3:2 фиксированной ширины задаёт высоту карточки; описание ограничено двумя строками, чтобы карточка не вырастала */
-.svc-h{display:grid;grid-template-columns:280px 1fr}
-.svc-h .ph{width:280px;border-width:0 1.5px 0 0}
-.svc-h .svc-body{padding:24px;min-height:0;overflow:hidden}
-.svc-h .svc-body > .caption{margin-bottom:-6px}
-.svc-h .svc-body .muted{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media (max-width:1359px){.svc-stack{grid-template-columns:1fr}}
-@media (max-width:900px){.svc-h .svc-body .muted{display:block;overflow:visible}.svc-h{grid-template-columns:1fr}.svc-h .ph{width:auto;border-width:0 0 1.5px 0}}
+
 
 /* ---------- Слайдеры ---------- */
 .slider{position:relative}
@@ -614,12 +604,12 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
   /* лента: карточка 84% ширины экрана, край следующей виден справа; лента выходит к краям экрана.
      Не лентой: документы, «Входит и не входит», «Как подключить» (длинные списки читаются сверху вниз)
      и общие списки на страницах «Новости» и «Акции» */
-  .page:not([data-page=news],[data-page=promo]) :is(.grid.g2,.grid.g3,.grid.g4):has(> * > :not(.ico,h4)):not(:has(> .file,> .cn)),.stats,.steps,.svc-stack{
+  .page:not([data-page=news],[data-page=promo]) :is(.grid.g2,.grid.g3,.grid.g4):has(> * > :not(.ico,h4)):not(:has(> .file,> .cn)),.stats,.steps{
     display:grid!important;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;gap:12px;
     overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
     margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
-  .grid::-webkit-scrollbar,.stats::-webkit-scrollbar,.steps::-webkit-scrollbar,.svc-stack::-webkit-scrollbar{display:none}
-  .grid.g2 > *,.grid.g3 > *,.grid.g4 > *,.stats > *,.steps > *,.svc-stack > *{scroll-snap-align:start;min-width:0}
+  .grid::-webkit-scrollbar,.stats::-webkit-scrollbar,.steps::-webkit-scrollbar{display:none}
+  .grid.g2 > *,.grid.g3 > *,.grid.g4 > *,.stats > *,.steps > *{scroll-snap-align:start;min-width:0}
   .card.inc:not(:has(> :not(.ico,h4))){padding:16px}
   /* Hero D с видео: текст на всю ширину, кнопка play внизу справа */
   .hd-photo > .hero-video .ph-play{top:auto;bottom:24px;left:auto;right:var(--pad);transform:none;width:56px;height:56px;font-size:20px}
@@ -669,6 +659,9 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
 /* main в начале — чтобы перебить правила из 07-sections-later.css, который подключается позже */
 @media (max-width:1024px){main .acc-side .acc-side-h,main .acc-side:has(.acc-cards > .acc-grp:first-child > .acc-grp-h) .acc-side-h{padding-top:0}main .acc-cta{margin-top:24px}}
 @media (max-width:767px){main .acc-cards summary{padding:16px;gap:12px}main .acc-cards .acc-body{padding:0 16px 16px}}
+
+/* «Карточки с фото» (сетка): в ряду до трёх; одна или две карточки — колонки по половине ширины (одна занимает половину) */
+@media (min-width:1025px){.grid.g3:has(> .svc:only-child),.grid.g3:has(> .svc:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* ---------- Наши партнёры ---------- */
 .logos{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .logos-track{display:flex;width:max-content;animation:logos-run 40s linear infinite}
@@ -717,7 +710,8 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
 .offer-price s{color:var(--text-secondary)}
 .offer-price b{font-size:var(--num-sum);line-height:1.33}
 
-.rich .svc-h h3{margin-top:0} /* карточка сервиса в конце статьи */
+.rich .svc h3{margin-top:0} /* карточка сервиса в конце статьи */
+.rich .svc{max-width:432px} /* шириной как колонка из двух в тексте статьи, иначе фото 3:2 слишком высокое */
 
 /* ---------- Вкладки на всю страницу («Акции») ---------- */
 .page-tabs > .wrap > .tab-chips{margin-bottom:0}

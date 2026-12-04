@@ -7,7 +7,7 @@ from demo import NEWS, PROMO_BANNERS, REVIEWS_HOME
 
 def with_price(keys):
     """Ссылки направлений с ценами из карточек каталога."""
-    return [(CARDS[k]['title'], CARDS[k]['href'], re.sub('<[^>]+>', '', CARDS[k]['price'])) for k in keys]
+    return [(CARDS[k]['title'], CARDS[k]['href'], re.sub(r'\s*<small>.*', '', CARDS[k]['price']) + (' / год' if 'год' in CARDS[k]['price'] else '')) for k in keys]
 
 
 def p_main():

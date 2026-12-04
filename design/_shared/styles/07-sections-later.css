@@ -46,7 +46,8 @@
 .offer-price s{color:var(--text-secondary)}
 .offer-price b{font-size:var(--num-sum);line-height:1.33}
 
-.rich .svc-h h3{margin-top:0} /* карточка сервиса в конце статьи */
+.rich .svc h3{margin-top:0} /* карточка сервиса в конце статьи */
+.rich .svc{max-width:432px} /* шириной как колонка из двух в тексте статьи, иначе фото 3:2 слишком высокое */
 
 /* ---------- Вкладки на всю страницу («Акции») ---------- */
 .page-tabs > .wrap > .tab-chips{margin-bottom:0}

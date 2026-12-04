@@ -165,25 +165,17 @@ def subnav(items, service=None):
 
 
 # ------------------------------------------------------------------ Карточки с изображением
-def img_card(c, demo=False, horizontal=False):
-    """Карточка с изображением. c — dict; обязательны img и title, остальное по желанию:
-    подпись сверху — cat (направление), until (срок акции) или date (дата новости; только дата, без рубрики); demo — к подписи направления «, демо»;
-    desc или text — описание; cost — стоимость работ (над заголовком);
-    notes = [(заголовок, абзац), ...] — пункты «заголовок и абзац» (условия акции; рекомендация и риски кейса);
-    price — строка (цена внизу; на страницах — только у горизонтальной карточки); button — кнопка внизу (у акций и новостей кнопок нет: карточка целиком ссылка на свою страницу);
-    href — карточка целиком ссылка; изображение всегда 3:2;
-    links = [(название, ссылка[, цена]), ...] — список ссылок под описанием (направление): тогда ссылка href только у заголовка, со стрелкой;
-    term — срок сервиса («Разовая услуга», «На 1 год»): подпись горизонтальной карточки, вместо направления.
-    horizontal=True — горизонтальная карточка: изображение слева, текст справа, описание до двух строк.
-    Вертикальная карточка (вариант I2, утверждён 2026-12-04): без рамки и заливки, фото 3:2 со скруглением,
-    подпись (направление, срок акции, дата и рубрика) — на белой плашке в левом верхнем углу фото, текст под фото с отступами слева и справа."""
+def img_card(c, demo=False):
+    """Карточка с фото. c — dict; обязательны img и title, остальное по желанию:
+    подпись на плашке поверх фото — только until (срок акции) или date (дата новости);
+    cost — стоимость работ, price — цена с периодом через слэш («5 000 ₽ / на 1 год», «15 000 ₽ / единоразово»), обе над заголовком; desc или text — описание;
+    notes = [(заголовок, абзац), ...] — пункты «заголовок и абзац» (рекомендация и риски кейса); button — кнопка внизу;
+    href — карточка целиком ссылка; links = [(название, ссылка[, цена]), ...] — список ссылок под описанием (направление):
+    тогда ссылка href только у заголовка, с шевроном. Изображение всегда 3:2, без рамки и заливки у карточки."""
     links = c.get('links')
-    dated = not (horizontal and c.get('term')) and not c.get('cat') and (c.get('until') or c.get('date'))
-    cap = (horizontal and c.get('term')) or c.get('cat') or c.get('until') or c.get('date') or ''
-    cap = '%s%s' % (cap, ', демо' if demo and not dated else '') if cap else ''  # у акции и новости на фото только дата
-    tag_on_img = not horizontal and c.get('img')  # у вертикальной карточки подпись на плашке поверх фото
-    o = '<span class="caption">%s</span>' % cap if cap and not tag_on_img else ''
-    o += '<p class="case-cost"><b>%s</b><span>Стоимость работ</span></p>' % c['cost'] if c.get('cost') else ''  # над заголовком
+    cap = c.get('until') or c.get('date') or ''
+    o = '<p class="case-cost"><b>%s</b><span>Стоимость работ</span></p>' % c['cost'] if c.get('cost') else ''
+    o += '<span class="price">%s</span>' % c['price'] if c.get('price') else ''
     o += ('<h3><a href="%s">%s<span class="arrow"> <i class="bi bi-chevron-right" aria-hidden="true"></i></span></a></h3>' % (c['href'], c['title'])
           if links and c.get('href') else '<h3>%s</h3>' % c['title'])
     t = c.get('desc') or c.get('text')
@@ -191,35 +183,31 @@ def img_card(c, demo=False, horizontal=False):
     o += '<ul class="plain svc-links">%s</ul>' % ''.join(
         '<li><a href="%s">%s</a>%s</li>' % (x[1], x[0], '<span class="caption">%s</span>' % x[2] if len(x) > 2 else '') for x in links) if links else ''
     o += ''.join('<div><h5>%s</h5><p>%s</p></div>' % x for x in c.get('notes', []))
-    price = c.get('price')
-    foot = ('<span class="price">%s</span>' % price if price else '') + (c.get('button') or '')
-    o += '<div class="svc-foot">%s</div>' % foot if foot else ''
-    img = ph(c['img'], '3x2') if c.get('img') else ''
-    if tag_on_img:
-        img = '<div class="svc-media">%s%s</div>' % (img, '<span class="svc-tag">%s</span>' % cap if cap else '')
+    o += '<div class="svc-foot">%s</div>' % c['button'] if c.get('button') else ''
+    media = '<div class="svc-media">%s%s</div>' % (ph(c['img'], '3x2'), '<span class="svc-tag">%s</span>' % cap if cap else '')
     tag, attr = ('a', ' href="%s"' % c['href']) if c.get('href') and not links else ('article', '')
-    return '<%s class="%s"%s>%s<div class="svc-body">%s</div></%s>' % (tag, 'card svc svc-h' if horizontal else 'svc svc-v', attr, img, o, tag)
+    return '<%s class="svc"%s><div class="svc-in">%s<div class="svc-body">%s</div></div></%s>' % (tag, attr, media, o, tag)
 
 
-def img_cards(items, variant='grid', cols=3, h=None, id=None, alt=False, note=None, demo=False, card='v'):
-    """Две секции библиотеки: «Карточки с фото» (вертикальные: направления, акции, новости, кейсы)
-    и card='h' — «Горизонтальные карточки с фото» в две колонки (каталоги: несколько таких секций подряд — группы сервисов; «Связанные сервисы»). Состав карточки — в img_card.
-    variant='slider' — слайдер, три карточки в ряду (для 4 и больше); demo=True — пометка «демо» в подписи, пока материал вымышленный."""
-    cards = ''.join(img_card(c, demo, card == 'h') for c in items)
+def img_cards(items, variant='grid', h=None, id=None, alt=False, note=None, demo=False):
+    """Секция «Карточки с фото»: сервисы, направления, акции, новости, кейсы. Состав и вид карточки — в img_card:
+    широкая карточка (от 560px) горизонтальная, узкая — вертикальная, поэтому вид задаёт число колонок cols
+    (каталоги и «Связанные сервисы» — 2, горизонтальные; новости, акции, кейсы — 3, вертикальные).
+    variant='slider' — слайдер, три карточки в ряду (для 4 и больше), карточки всегда вертикальные;
+    demo=True — пометка «демо» в подписи, пока материал вымышленный."""
+    cards = ''.join(img_card(c, demo) for c in items)
     n = '<p class="note-foot">%s</p>' % note if note else ''
-    if card == 'h':
-        inner = '<div class="svc-stack">%s</div>%s' % (cards, n)
-    elif variant == 'slider':
+    if variant == 'slider':
         inner = '<div class="slider"><div class="slider-track">%s</div>%s</div>%s' % (cards, slider_nav(), n)
     else:
-        inner = '<div class="grid g%d">%s</div>%s' % (cols, cards, n)
+        inner = '<div class="grid g3">%s</div>%s' % (cards, n)
     return sec(inner, id=id, alt=alt, h=h)
 
 
 def offices(items, h=None, id='offices', alt=True):
     """Уникальная секция страницы «Контакты»: офисы в две колонки. items = [(город, адрес, [строки мелким текстом]), ...].
     Карточка: заглушка карты 3:2, город, адрес, строки (вид офиса, режим работы). В библиотеку не входит."""
-    card = lambda city, addr, lines: ('<article class="svc svc-v">%s<div class="svc-body"><h3>%s</h3><p class="muted">%s</p>%s</div></article>'
+    card = lambda city, addr, lines: ('<article class="svc svc-static">%s<div class="svc-body"><h3>%s</h3><p class="muted">%s</p>%s</div></article>'
                                       % (ph('офис на карте, ' + city, '3x2', kind='Карта'), city, addr, ''.join('<p class="muted small">%s</p>' % x for x in lines)))
     return sec('<div class="grid g2">%s</div>' % ''.join(card(*x) for x in items), id=id, alt=alt, h=h)
 

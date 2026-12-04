@@ -10,7 +10,7 @@ def p_realty():
              buttons=[btn('Оставить заявку', '#', 'primary', M('buy', fields=['city'])), btn('Получить помощь', '#', 'secondary', M('cert'))],
              img='светлая квартира, мастер за работой, 4:3')
     # заголовок и подзаголовок секции не заполняем — карточки идут сразу после первого экрана
-    grid = img_cards(realty_cards(), card='h', id='services', note=B.PRICE_NOTE)
+    grid = img_cards(realty_cards(), id='services', note=B.PRICE_NOTE)
     pick = icon_cards([
         dict(ico=I('building-gear'), title='Покупаю новостройку', text='Приёмка от застройщика: найдём дефекты до подписания акта', href=L('acceptance')),
         dict(ico=I('search'), title='Покупаю или сдаю вторичку', text='Чекап недвижимости: узнаете состояние жилья и смету ремонта', href=L('checkup')),

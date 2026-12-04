@@ -10,7 +10,7 @@ from lib_settings import F, FL, FT, opt, N, cfg_block, accordion_demo, img_cards
 SECTIONS = {
     'Hero с фото/видео под текстом': 'hero-a', 'Hero компактный': 'hero-c', 'Hero с фото/видео на фоне': 'hero-d',
     'Медиа и текст': 'img-text', 'Текстовая секция': 'rich-text',
-    'Карточки с фото': 'img-cards', 'Горизонтальные карточки с фото': 'img-cards-h', 'Карточки с иконкой': 'icon-cards',
+    'Карточки с фото': 'img-cards', 'Карточки с иконкой': 'icon-cards',
     'Аккордеон': 'accordion', 'Таблица тарифов': 'tariff-table', 'Таблица': 'data-table', 'Две карточки': 'two-cards',
     'Шаги': 'steps', 'Преимущества и цифры': 'why-block', 'Сравнение': 'vs-table', 'Отзывы': 'reviews', 'Логотипы': 'partners-slider',
     'Список городов': 'geography', 'Документы': 'documents', 'Галерея': 'gallery',
@@ -65,10 +65,6 @@ def p_blocks():
     # === Сервисы и состав
 
     o += A('Карточки с фото', *img_cards_demo())
-    sh = dict(img='фото, 3:2', term='Срок', title='Заголовок карточки', desc=FT, price='от 0 000 ₽', href='#')
-    o += A('Горизонтальные карточки с фото',
-           render=lambda: img_cards([sh, sh, sh, dict(sh, price=None)], card='h', note='Сноска под карточками.',
-                                    h=head(B.title_link(F, '#'), FL, right='<a class="link-more" href="#">Ссылка справа <i class="bi bi-chevron-right" aria-hidden="true"></i></a>')))
 
     wt = '<p>%s</p><h5>Не входит</h5><ul><li>Пункт</li></ul>' % FL
 
