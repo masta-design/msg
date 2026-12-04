@@ -43,7 +43,7 @@
   .crumbs > *{display:none}
   .crumbs > a:last-child{display:block;line-height:44px;height:44px;min-width:0}
   /* шеврон назад высотой со строчную букву и по её центру (расчёт — у шевронов в 07-sections-later.css) */
-  .crumbs > a:last-child::before{content:"\F284";font-family:bootstrap-icons;font-weight:normal;font-style:normal;font-size:.67em;line-height:1;vertical-align:-.09em;margin-right:8px}
+  .crumbs > a:last-child::before{content:"chevron_left";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;font-size:.67em;line-height:1;vertical-align:-.09em;margin-right:8px}
   .hd-crumbs{padding-top:8px}
   .hd-crumbs > a:last-child{color:var(--text-inverse-primary)}
   .hd-photo:has(.hd-crumbs) .hd-text{padding-top:20px}

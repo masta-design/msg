@@ -12,7 +12,7 @@ def p_offer():
                      '%s<h2>Как воспользоваться акцией</h2><p>Оставьте заявку на этой странице или позвоните по номеру <a href="tel:%s">%s</a> и назовите акцию.'
                      ' Скидка учтётся при оплате.</p>%s<p class="caption">%s</p>'
                      % (ph(o['img'].replace('3:2', '16:9'), '16x9'), o['text'], notes, PHONE_TEL, PHONE, B.img_card(CARDS[o['service']]), B.PRICE_NOTE))
-    other = img_cards(OFFERS_CLIENTS[1:4], alt=True, h=head('Другие акции', right='<a class="link-more" href="%s">Все акции <i class="bi bi-chevron-right" aria-hidden="true"></i></a>' % L('promo')))
+    other = img_cards(OFFERS_CLIENTS[1:4], alt=True, h=head('Другие акции', right='<a class="link-more" href="%s">Все акции <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('promo')))
     form = lead_form('Оформить сервис по акции', 'Оставьте телефон, и мы расскажем условия и оформим сертификат.', alt=False,
                      extra=B.field('Акция', 'promo', kind=[x['title'] for x in OFFERS_CLIENTS], hint='Выберите акцию'))
     return h + body + other + form

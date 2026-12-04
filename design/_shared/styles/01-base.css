@@ -79,3 +79,11 @@ ul.plain{list-style:none;margin:0;padding:0}
 .ph-play{width:72px;height:72px;border-radius:50%;background:#fff;border:1.5px solid var(--ph-line);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--text-primary);margin:0 auto 12px;cursor:pointer}
 .r-16x9{aspect-ratio:16/9}.r-4x3{aspect-ratio:4/3}.r-3x2{aspect-ratio:3/2}.r-1x1{aspect-ratio:1/1}.r-3x4{aspect-ratio:3/4}.r-21x9{aspect-ratio:21/9}
 
+
+/* ---------- Иконки: Google Material Symbols, стиль Sharp (шрифт подключён в build.py). 1.2em: глиф Material занимает ~83% кегля, так иконка по размеру как прежняя ---------- */
+.ms{font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;
+  display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-.15em;-webkit-font-smoothing:antialiased;
+  font-feature-settings:"liga";font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;overflow:hidden;width:1em}
+.ms::before{content:attr(data-i)}
+.ms-fill{font-variation-settings:"FILL" 1,"wght" 300,"GRAD" 0,"opsz" 24}
+.ms-b{font-variation-settings:"FILL" 0,"wght" 500,"GRAD" 0,"opsz" 24}

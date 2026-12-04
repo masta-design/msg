@@ -26,7 +26,7 @@ def lead_btn(active, page, kind):
 
 
 def search_box():
-    return ('<div class="search"><span class="search-ico"><i class="bi bi-search" aria-hidden="true"></i></span>'
+    return ('<div class="search"><span class="search-ico"><i class="ms" data-i="search" aria-hidden="true"></i></span>'
            '<input type="search" placeholder="Поиск по сервисам" aria-label="Поиск по сервисам">'
            '<div class="search-drop"><p class="caption">Популярные запросы</p><div class="search-chips">'
            '<a class="chip" href="%s">Сантехник</a><a class="chip" href="%s">Электрик</a><a class="chip" href="%s">Приёмка квартиры</a>'
@@ -35,7 +35,7 @@ def search_box():
            '<a href="%s"><span>Домовой сервис</span><span class="caption">Недвижимость</span></a>'
            '<a href="%s"><span>Чекап недвижимости</span><span class="caption">Недвижимость</span></a>'
            '<a href="%s"><span>Техпомощь на дороге</span><span class="caption">Авто</span></a></div>'
-           '<a class="search-all" href="%s">Все сервисы <i class="bi bi-chevron-right" aria-hidden="true"></i></a></div></div>'
+           '<a class="search-all" href="%s">Все сервисы <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a></div></div>'
            % (L('home-service'), L('home-service'), L('acceptance'), L('appraisal'), L('roadside'),
               L('home-service'), L('checkup'), L('roadside'), L('services')))
 
@@ -81,17 +81,17 @@ def header(active='services', page=''):
                m_sec('Клиентам', 'clients', m_stub(NAV_CLIENTS)),
                m_sec('Информация', 'info', m_stub([x for x in NAV_INFO if x[1] != 'about'])),
                L('about'), PHONE_TEL, PHONE))
-    mobile_btns = ('<a class="hdr-call" href="tel:%s" aria-label="Позвонить: %s"><i class="bi bi-telephone" aria-hidden="true"></i></a>'
-                   '<button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i></button>' % (PHONE_TEL, PHONE))
+    mobile_btns = ('<a class="hdr-call" href="tel:%s" aria-label="Позвонить: %s"><i class="ms" data-i="call" aria-hidden="true"></i></a>'
+                   '<button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false"><i class="ms" data-i="menu" aria-hidden="true"></i></button>' % (PHONE_TEL, PHONE))
     return ('<header class="hdr"><div class="wrap hdr-top">'
             '<a class="logo" href="%s"><span class="logo-mark">МСГ</span><span class="logo-name">МультиСервисГарант<small>Сервисы для авто, дома и жизни</small></span></a>'
             '%s<div class="hdr-phone"><a href="tel:%s">%s</a><span class="caption">Круглосуточно, бесплатно по России</span></div>%s%s</div>%s'
             '<nav class="hdr-nav" aria-label="Основное меню"><div class="wrap" style="position:static"><ul>'
-            '<li class="has-mega"><a class="%s" href="%s">Наши сервисы <span class="caret"><i class="bi bi-chevron-down" aria-hidden="true"></i></span></a>%s</li>'
+            '<li class="has-mega"><a class="%s" href="%s">Наши сервисы <span class="caret"><i class="ms" data-i="expand_more" aria-hidden="true"></i></span></a>%s</li>'
             '<li><a class="%s" href="%s">Акции</a></li>'
-            '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Партнёрам <span class="caret"><i class="bi bi-chevron-down" aria-hidden="true"></i></span></a>%s</li>'
-            '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Клиентам <span class="caret"><i class="bi bi-chevron-down" aria-hidden="true"></i></span></a>%s</li>'
-            '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Информация <span class="caret"><i class="bi bi-chevron-down" aria-hidden="true"></i></span></a>%s</li>'
+            '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Партнёрам <span class="caret"><i class="ms" data-i="expand_more" aria-hidden="true"></i></span></a>%s</li>'
+            '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Клиентам <span class="caret"><i class="ms" data-i="expand_more" aria-hidden="true"></i></span></a>%s</li>'
+            '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Информация <span class="caret"><i class="ms" data-i="expand_more" aria-hidden="true"></i></span></a>%s</li>'
             '<li><a class="%s" href="%s">О компании</a></li>'
             '</ul></div></nav></header>'
             % (L('home'), search, PHONE_TEL, PHONE, lead_btn(active, page, 'primary'), mobile_btns, mnav,
@@ -214,7 +214,7 @@ def related(keys, alt=False, group='realty'):
     page, text = RELATED_ALL[group]
     # «Горизонтальные карточки с фото», как в каталогах; в карточках цена — сноска об ориентировочных ценах
     return img_cards([CARDS[k] for k in keys], id='related', alt=alt, note=B.PRICE_NOTE,
-                         h=head('Связанные сервисы', right='<a class="link-more" href="%s">%s <i class="bi bi-chevron-right" aria-hidden="true"></i></a>' % (L(page), text)))
+                         h=head('Связанные сервисы', right='<a class="link-more" href="%s">%s <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % (L(page), text)))
 
 
 # Общие цифры компании, одинаковые на всех страницах
@@ -241,9 +241,9 @@ def partner_card():
     """Вход для партнёров на каталогах физлиц: партнёрский блок в серой карточке, на белой секции."""
     return partner_block('Продаёте недвижимость, автомобили или финансовые продукты?',
                          'Предлагайте клиентам сервисы МСГ вместе со своим продуктом и получайте комиссию.',
-                         [(I('cash-coin'), 'Комиссия за проданные сервисы', 'Условия обсуждаем индивидуально.'),
-                          (I('box-seam'), 'Пакет под ваш продукт', 'Подберём сервисы и схему продаж для вашей аудитории.'),
-                          (I('person-check'), 'Клиентам помогает МСГ', 'Заявки, качество и претензии на нашей стороне.')],
+                         [(I('payments'), 'Комиссия за проданные сервисы', 'Условия обсуждаем индивидуально.'),
+                          (I('inventory_2'), 'Пакет под ваш продукт', 'Подберём сервисы и схему продаж для вашей аудитории.'),
+                          (I('how_to_reg'), 'Клиентам помогает МСГ', 'Заявки, качество и претензии на нашей стороне.')],
                          kicker='Партнёрам', button=btn('Условия для партнёров', L('sales')), card=True)
 
 

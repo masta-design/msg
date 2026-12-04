@@ -16,5 +16,5 @@ def p_article():
                      '<h2>Если помощь всё же понадобилась</h2><p>Позвоните по номеру <a href="tel:%s">%s</a>, назовите номер сертификата, ФИО и телефон. Подробнее о сервисе на странице <a href="%s">«Техпомощь на дороге»</a>.</p>'
                      '%s<p class="caption">%s</p>'
                      % (ph(n['img'], '16x9'), PHONE_TEL, PHONE, L('roadside'), B.img_card(CARDS['tech']), B.PRICE_NOTE))
-    return (h + body + img_cards(other, demo=True, alt=True, h=head('Другие новости', right='<a class="link-more" href="%s">Все новости <i class="bi bi-chevron-right" aria-hidden="true"></i></a>' % L('news')))
+    return (h + body + img_cards(other, demo=True, alt=True, h=head('Другие новости', right='<a class="link-more" href="%s">Все новости <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('news')))
             + lead_form('Остались вопросы?', 'Спросите о сервисах и выберите, как ответить.', kind='ask', alt=False))

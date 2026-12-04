@@ -25,8 +25,8 @@
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:24px}
 .check{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .check li{position:relative;padding-left:28px}
-.check li::before{content:"\F272";font-family:bootstrap-icons;font-weight:normal;font-style:normal;position:absolute;left:0;top:0;color:inherit}
-.dash li::before{content:"\F2EA";color:inherit}
+.check li::before{content:"check";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;position:absolute;left:0;top:0;color:inherit}
+.dash li::before{content:"remove";color:inherit}
 .ico{font-size:28px;line-height:1}
 .note-foot{margin-top:20px;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 
@@ -144,8 +144,8 @@ a.svc:hover h3{color:var(--text-link)}
 .acc details:last-child{border-bottom:0}
 .acc summary{list-style:none;display:flex;align-items:center;gap:16px;padding:20px 4px;cursor:pointer;font-weight:var(--fw-bold);font-size:var(--fs-l);line-height:28px}
 .acc summary::-webkit-details-marker{display:none}
-.acc summary::after{content:"\F64D";font-family:bootstrap-icons;font-weight:normal;font-style:normal;font-size:20px;width:24px;text-align:center;color:inherit;flex-shrink:0;margin-left:auto}
-.acc details[open] summary::after{content:"\F63B"}
+.acc summary::after{content:"add";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;font-size:20px;width:24px;text-align:center;color:inherit;flex-shrink:0;margin-left:auto}
+.acc details[open] summary::after{content:"remove"}
 .acc summary:hover{color:var(--text-link)}
 .acc .acc-body{padding:0 44px 24px 4px;color:var(--text-secondary);display:grid;gap:12px;max-width:980px}
 .acc .acc-body h5{margin:4px 0 0;font-size:var(--fs-s);color:var(--text-primary);font-weight:var(--fw-bold)}

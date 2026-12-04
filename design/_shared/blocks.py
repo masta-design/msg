@@ -3,9 +3,11 @@
 import re
 
 
-def I(name):
-    """Иконка Bootstrap Icons (шрифт подключён в build.py): I('wrench') → <i class="bi bi-wrench">. Имена — icons.getbootstrap.com."""
-    return '<i class="bi bi-%s" aria-hidden="true"></i>' % name
+def I(name, mod=''):
+    """Иконка Google Material Symbols, стиль Sharp (шрифт подключён в build.py): I('build') → <i class="ms" data-i="build">: имя в атрибуте, глиф рисует ::before (имя не попадает в текст страницы).
+    Имена — fonts.google.com/icons. mod: 'fill' — залитая (звёзды, play), 'b' — толще (к жирному тексту), можно 'fill b'."""
+    cls = ''.join(' ms-' + m for m in mod.split())
+    return '<i class="ms%s" data-i="%s" aria-hidden="true"></i>' % (cls, name)
 
 PHONE = '+7 804 700-02-24'
 PHONE_TEL = '+78047000224'
@@ -107,7 +109,7 @@ def slider_nav():
     # пагинация слева, стрелки справа
     return ('<div class="slider-nav"><div class="dots"></div><div class="slider-arrows">'
             '<button class="slider-btn slider-prev" aria-label="Назад">%s</button>'
-            '<button class="slider-btn slider-next" aria-label="Вперёд">%s</button></div></div>') % (I('chevron-left'), I('chevron-right'))
+            '<button class="slider-btn slider-next" aria-label="Вперёд">%s</button></div></div>') % (I('chevron_left'), I('chevron_right'))
 
 
 # ------------------------------------------------------------------ Hero
@@ -117,7 +119,7 @@ def hero_media(label, ratio, video=None):
         return ph(label, ratio)
     r = (' r-' + ratio) if ratio else ''
     # подписи нет, как у фото; что в ролике — в aria-label
-    inner = '' if video == 'auto' else '<div class="ph-play" role="button" tabindex="0" aria-label="Смотреть видео"><i class="bi bi-play-fill" aria-hidden="true"></i></div>'
+    inner = '' if video == 'auto' else '<div class="ph-play" role="button" tabindex="0" aria-label="Смотреть видео"><i class="ms ms-fill" data-i="play_arrow" aria-hidden="true"></i></div>'
     return ('<div class="ph%s hero-video" data-video="%s" role="img" aria-label="Видео: %s">%s</div>'
             % (r, video, label.replace('"', '&quot;'), inner))
 
@@ -176,7 +178,7 @@ def img_card(c, demo=False):
     cap = c.get('until') or c.get('date') or ''
     o = '<p class="case-cost"><b>%s</b><span>Стоимость работ</span></p>' % c['cost'] if c.get('cost') else ''
     o += '<span class="price">%s</span>' % c['price'] if c.get('price') else ''
-    o += ('<h3><a href="%s">%s<span class="arrow"> <i class="bi bi-chevron-right" aria-hidden="true"></i></span></a></h3>' % (c['href'], c['title'])
+    o += ('<h3><a href="%s">%s<span class="arrow"> <i class="ms" data-i="chevron_right" aria-hidden="true"></i></span></a></h3>' % (c['href'], c['title'])
           if links and c.get('href') else '<h3>%s</h3>' % c['title'])
     t = c.get('desc') or c.get('text')
     o += '<p class="muted">%s</p>' % t if t else ''
@@ -189,19 +191,13 @@ def img_card(c, demo=False):
     return '<%s class="svc"%s><div class="svc-in">%s<div class="svc-body">%s</div></div></%s>' % (tag, attr, media, o, tag)
 
 
-def img_cards(items, variant='grid', h=None, id=None, alt=False, note=None, demo=False):
-    """Секция «Карточки с фото»: сервисы, направления, акции, новости, кейсы. Состав и вид карточки — в img_card:
-    широкая карточка (от 560px) горизонтальная, узкая — вертикальная, поэтому вид задаёт число колонок cols
-    (каталоги и «Связанные сервисы» — 2, горизонтальные; новости, акции, кейсы — 3, вертикальные).
-    variant='slider' — слайдер, три карточки в ряду (для 4 и больше), карточки всегда вертикальные;
+def img_cards(items, h=None, id=None, alt=False, note=None, demo=False):
+    """Секция «Карточки с фото»: сервисы, направления, акции, новости, кейсы. Состав и вид карточки — в img_card.
+    Карточка всегда вертикальная, в ряду до трёх, остальные переносятся; одна-две делят ряд пополам. Слайдера нет (убран 2026-12-04).
     demo=True — пометка «демо» в подписи, пока материал вымышленный."""
     cards = ''.join(img_card(c, demo) for c in items)
     n = '<p class="note-foot">%s</p>' % note if note else ''
-    if variant == 'slider':
-        inner = '<div class="slider"><div class="slider-track">%s</div>%s</div>%s' % (cards, slider_nav(), n)
-    else:
-        inner = '<div class="grid g3">%s</div>%s' % (cards, n)
-    return sec(inner, id=id, alt=alt, h=h)
+    return sec('<div class="grid g3">%s</div>%s' % (cards, n), id=id, alt=alt, h=h)
 
 
 def offices(items, h=None, id='offices', alt=True):
@@ -214,7 +210,7 @@ def offices(items, h=None, id='offices', alt=True):
 
 def title_link(title, href):
     """Заголовок секции — ссылка со стрелкой (группы сервисов в каталоге)."""
-    return '<a href="%s">%s<span class="arrow"> <i class="bi bi-chevron-right" aria-hidden="true"></i></span></a>' % (href, title)
+    return '<a href="%s">%s<span class="arrow"> <i class="ms" data-i="chevron_right" aria-hidden="true"></i></span></a>' % (href, title)
 
 
 # ------------------------------------------------------------------ Изображение + текст
@@ -227,7 +223,7 @@ def img_text(title, paras, img, bullets=None, kicker=None, button=None, id=None,
     p = ''.join('<p>%s</p>' % x for x in paras)
     h3 = '<h3>%s</h3>' % sub if sub else ''
     bl = check_list(bullets) if bullets else ''
-    pic = ('<div class="video"><div class="ph r-4x3" role="img" aria-label="Видео: %s"><div class="ph-play"><i class="bi bi-play-fill" aria-hidden="true"></i></div></div></div>' % img
+    pic = ('<div class="video"><div class="ph r-4x3" role="img" aria-label="Видео: %s"><div class="ph-play"><i class="ms ms-fill" data-i="play_arrow" aria-hidden="true"></i></div></div></div>' % img
            if video else ph(img, '4x3'))
     media = '<div class="it-media">%s</div>' % pic
     body = '<div class="it-body">%s<h2>%s</h2>%s%s%s%s</div>' % (k, title, p, h3, bl, button or '')
@@ -249,7 +245,7 @@ def icon_card(it, k=1, frame=True, id=None):
         wide = isinstance(m, (list, tuple))
         pid = '%s-pop-%d' % (id or 'ic', k)
         body += ('<div class="pop"><button type="button" class="dc-more" data-pop aria-expanded="false" aria-controls="%s">Подробнее</button>'
-                 '<div class="pop-box%s" id="%s" role="group" aria-label="%s" hidden><button type="button" class="pop-x" data-pop-close aria-label="Закрыть"><i class="bi bi-x-lg" aria-hidden="true"></i></button>%s</div></div>'
+                 '<div class="pop-box%s" id="%s" role="group" aria-label="%s" hidden><button type="button" class="pop-x" data-pop-close aria-label="Закрыть"><i class="ms ms-b" data-i="close" aria-hidden="true"></i></button>%s</div></div>'
                  % (pid, ' wide' if wide else '', pid, it['title'], ''.join('<div>%s</div>' % x for x in (m if wide else [m]))))
     body += '<div class="inc-foot">%s</div>' % it['button'] if it.get('button') else ''
     tag, attr = ('a', ' href="%s"' % it['href']) if it.get('href') else ('div', '')
@@ -283,9 +279,9 @@ PRICE_NOTE = ('* Цены указаны ориентировочно. Стои�
 # ------------------------------------------------------------------ Таблицы
 def _cell(c):
     if c is True:
-        return '<span class="t-y" role="img" aria-label="Входит">%s</span>' % I('check-lg')  # check-lg — толще, под жирное «входит»
+        return '<span class="t-y" role="img" aria-label="Входит">%s</span>' % I('check', 'b')  # check-lg — толще, под жирное «входит»
     if c is False:
-        return '<span class="t-n" role="img" aria-label="Не входит">%s</span>' % I('dash-lg')
+        return '<span class="t-n" role="img" aria-label="Не входит">%s</span>' % I('remove', 'b')
     return c
 
 
@@ -378,8 +374,8 @@ def accordion(items, title, lead=None, link=None, ask=None, service=None, note=N
             cur = [None, []]
             groups.append(cur)
         cur[1].append((it[0], None, it[1]) if len(it) == 2 else (it[1], it[2], it[3]))
-    pm = ('<i class="bi bi-plus-lg acc-pm acc-plus" aria-hidden="true"></i>'
-          '<i class="bi bi-dash-lg acc-pm acc-minus" aria-hidden="true"></i>')
+    pm = ('<i class="ms ms-b acc-pm acc-plus" data-i="add" aria-hidden="true"></i>'
+          '<i class="ms ms-b acc-pm acc-minus" data-i="remove" aria-hidden="true"></i>')
     out, first = '', True
     for g, rows in groups:
         cards = ''
@@ -389,8 +385,8 @@ def accordion(items, title, lead=None, link=None, ask=None, service=None, note=N
                       '<div class="acc-body">%s</div></details>' % (' open' if first else '', name, s, pm, _acc_text(body)))
             first = False
         out += '<div class="acc-grp">%s<div class="acc-list">%s</div></div>' % ('<p class="acc-grp-h">%s</p>' % g if g else '', cards)
-    ctl = ('<div class="acc-all"><button type="button" data-acc-all="open">Раскрыть все<i class="bi bi-chevron-down" aria-hidden="true"></i></button>'
-           '<button type="button" data-acc-all="close">Закрыть все<i class="bi bi-chevron-up" aria-hidden="true"></i></button></div>')
+    ctl = ('<div class="acc-all"><button type="button" data-acc-all="open">Раскрыть все<i class="ms" data-i="expand_more" aria-hidden="true"></i></button>'
+           '<button type="button" data-acc-all="close">Закрыть все<i class="ms" data-i="expand_less" aria-hidden="true"></i></button></div>')
     b = ''
     if ask is True:
         b = btn('Задать свой вопрос', '#', 'primary', M('ask', service))
@@ -435,7 +431,7 @@ def why_block(items, figures, title='Почему МСГ', lead=None, id='why', 
         return sec(nums + n, id=id, alt=alt, h=h)
     cards = ''.join('<div class="adv"><span class="ico">%s</span><h4>%s</h4><p>%s</p></div>' % i for i in items)
     return sec('<div class="grid g%d">%s</div><div class="why-nums">%s</div>%s' % (min(len(items), 4), cards, nums, n),
-               id=id, alt=alt, h=h or head(title, lead, right='<a class="link-more" href="%s">О компании <i class="bi bi-chevron-right" aria-hidden="true"></i></a>' % L('about')))
+               id=id, alt=alt, h=h or head(title, lead, right='<a class="link-more" href="%s">О компании <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('about')))
 
 
 # ------------------------------------------------------------------ Расчёт
@@ -563,31 +559,31 @@ def reviews(items, h=None, csi=None, id=None, alt=False, demo=True):
         ini = ''.join(x[0] for x in name.split()[:2])
         out += ('<article class="card rev"><div class="rev-who"><span class="ava">%s</span><div><b>%s</b><div class="caption">%s</div></div></div>'
                 '<div class="stars" role="img" aria-label="5 из 5">%s</div><p>%s</p><div class="caption">%s, %s%s</div></article>'
-                % (ini, name, city, I('star-fill') * 5, text, svc, date, ', демо' if demo else ''))
+                % (ini, name, city, I('star', 'fill') * 5, text, svc, date, ', демо' if demo else ''))
     return sec('<div class="slider"><div class="slider-track">%s</div>%s</div>' % (out, slider_nav()), id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Документы
 # тип файла → иконка Bootstrap Icons вместо надписи
-FILE_ICONS = {'PDF': 'filetype-pdf', 'DOCX': 'filetype-docx', 'DOC': 'filetype-doc', 'XLSX': 'filetype-xlsx', 'PPTX': 'filetype-pptx', 'ZIP': 'file-earmark-zip'}
+FILE_ICONS = {'PDF': 'picture_as_pdf', 'DOCX': 'description', 'DOC': 'description', 'XLSX': 'table', 'PPTX': 'slideshow', 'ZIP': 'folder_zip'}
 
 
 def documents(items, h=None, id=None, alt=False):
-    """Карточки документов в две колонки: тип файла, название, подпись (необязательно), размер и дата. Карточка целиком — ссылка.
-    items = [(название, 'PDF, 320 КБ, от 01.09.2026'[, ссылка]), ...] или [dict(title, caption, type, size, date, href)]."""
+    """Карточки документов без обводки на подложке, до трёх в ряду: иконка типа файла, название, размер и дата, справа значок скачивания.
+    Тип файла показывает только иконка (подпись для чтения с экрана). Карточка целиком — ссылка.
+    items = [(название, 'PDF, 320 КБ, от 01.09.2026'[, ссылка]), ...] или [dict(title, type, size, date, href)]."""
     cards = ''
     for f in items:
         if isinstance(f, dict):
-            kind, meta = f['type'], '%s, %s' % (f['size'], f['date'])
-            title, cap, href = f['title'], f.get('caption'), f.get('href')
+            kind, meta, title, href = f['type'], '%s, %s' % (f['size'], f['date']), f['title'], f.get('href')
         else:
             kind, meta = f[1].split(', ', 1)
-            title, cap, href = f[0], None, f[2] if len(f) > 2 else None
-        cards += ('<a class="card file" href="%s"%s><span class="file-type" role="img" aria-label="%s">%s</span>'
-                  '<span class="file-body"><span class="file-title">%s</span>%s<span class="file-meta">%s</span></span></a>'
-                  % (href or '#', ' target="_blank" rel="noopener"' if href else '', kind, I(FILE_ICONS.get(kind, 'file-earmark')), title,
-                     '<span class="muted small">%s</span>' % cap if cap else '', meta))
-    return sec('<div class="grid g2">%s</div>' % cards, id=id, alt=alt, h=h)
+            title, href = f[0], f[2] if len(f) > 2 else None
+        cards += ('<a class="file" href="%s"%s><span class="file-type" role="img" aria-label="%s">%s</span>'
+                  '<span class="file-body"><span class="file-title">%s</span><span class="file-meta">%s</span></span>'
+                  '<span class="file-dl">%s</span></a>'
+                  % (href or '#', ' target="_blank" rel="noopener"' if href else '', kind, I(FILE_ICONS.get(kind, 'file-earmark')), title, meta, I('download')))
+    return sec('<div class="grid g3">%s</div>' % cards, id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Форма (G04)
@@ -710,7 +706,7 @@ def form_fields(service=None, modal=False, kind=None, fields=None, extra=''):
         fields, send, ok = FORM_KINDS[kind]
         body = svc_line(service) + ask_fields(ex + extra) if kind == 'ask' else fields(extra)
         return ('<form class="form" novalidate>%s%s<button class="btn btn-primary btn-block" type="submit">%s</button></form>'
-                '<div class="success"><span class="ok"><i class="bi bi-check-lg" aria-hidden="true"></i></span><h3>%s</h3><p class="muted">%s</p>'
+                '<div class="success"><span class="ok"><i class="ms ms-b" data-i="check" aria-hidden="true"></i></span><h3>%s</h3><p class="muted">%s</p>'
                 '<button class="btn btn-secondary" type="button" data-reset>Отправить ещё одну</button></div>'
                 % (body, _agree(), send, OK_TITLES.get(kind, 'Заявка принята'), ok))
     cert = ('<div class="field only-cert"><label>Номер сертификата</label><input name="cert" placeholder="Например, ДС-000123"></div>'
@@ -725,7 +721,7 @@ def form_fields(service=None, modal=False, kind=None, fields=None, extra=''):
             '<div class="field"><label>E-mail</label><input name="email" type="email" placeholder="name@mail.ru"></div>%s%s'
             '<div class="field"><label>Комментарий</label><textarea name="comment" placeholder="Опишите ситуацию или вопрос"></textarea></div>'
             '%s<button class="btn btn-primary btn-block" type="submit">Отправить заявку</button>%s</form>'
-            '<div class="success"><span class="ok"><i class="bi bi-check-lg" aria-hidden="true"></i></span><h3>Заявка принята</h3>%s'
+            '<div class="success"><span class="ok"><i class="ms ms-b" data-i="check" aria-hidden="true"></i></span><h3>Заявка принята</h3>%s'
             '<button class="btn btn-secondary" type="button" %s>%s</button></div>'
             % (svc_line(service), ex + extra, cert, _agree(),
                ('<p class="form-hint"><span class="not-cert">Перезваниваем %s. </span>Срочная помощь по сертификату: <a href="tel:%s">%s</a>, круглосуточно</p>'
@@ -735,7 +731,7 @@ def form_fields(service=None, modal=False, kind=None, fields=None, extra=''):
 
 def modal_html():
     return ('<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-t"><div class="modal-box">'
-            '<button class="modal-x" aria-label="Закрыть"><i class="bi bi-x-lg" aria-hidden="true"></i></button><h3 id="modal-t">Оставить заявку</h3>'
+            '<button class="modal-x" aria-label="Закрыть"><i class="ms ms-b" data-i="close" aria-hidden="true"></i></button><h3 id="modal-t">Оставить заявку</h3>'
             '<p class="muted" id="modal-s" style="margin-top:6px">Перезвоним, ответим на вопросы и поможем подобрать сервис</p>'
             '<div class="mtabs" role="tablist"><button data-mtab="buy" class="is-active">Хочу подключить сервис</button>'
             '<button data-mtab="cert">Уже есть сертификат</button><button data-mtab="partner">Партнёрство</button></div>'
@@ -844,7 +840,7 @@ def rich_text(html, id=None, alt=False):
 
 # ------------------------------------------------------------------ Примечание (внутри текстовой секции)
 def note_block(text, variant='info', link=None):
-    i = I('info-circle') if variant == 'info' else I('exclamation-triangle')
+    i = I('info') if variant == 'info' else I('warning')
     lk = ' <a href="%s">%s</a>' % link if link else ''
     return '<div class="note%s"><span class="ico">%s</span><span>%s%s</span></div>' % (' warn' if variant == 'warn' else '', i, text, lk)
 

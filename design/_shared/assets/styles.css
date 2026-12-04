@@ -80,6 +80,14 @@ ul.plain{list-style:none;margin:0;padding:0}
 .ph-play{width:72px;height:72px;border-radius:50%;background:#fff;border:1.5px solid var(--ph-line);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--text-primary);margin:0 auto 12px;cursor:pointer}
 .r-16x9{aspect-ratio:16/9}.r-4x3{aspect-ratio:4/3}.r-3x2{aspect-ratio:3/2}.r-1x1{aspect-ratio:1/1}.r-3x4{aspect-ratio:3/4}.r-21x9{aspect-ratio:21/9}
 
+
+/* ---------- Иконки: Google Material Symbols, стиль Sharp (шрифт подключён в build.py). 1.2em: глиф Material занимает ~83% кегля, так иконка по размеру как прежняя ---------- */
+.ms{font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;
+  display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-.15em;-webkit-font-smoothing:antialiased;
+  font-feature-settings:"liga";font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;overflow:hidden;width:1em}
+.ms::before{content:attr(data-i)}
+.ms-fill{font-variation-settings:"FILL" 1,"wght" 300,"GRAD" 0,"opsz" 24}
+.ms-b{font-variation-settings:"FILL" 0,"wght" 500,"GRAD" 0,"opsz" 24}
 /* ==========================================================
    G01 Хедер
    ========================================================== */
@@ -159,8 +167,8 @@ ul.plain{list-style:none;margin:0;padding:0}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:24px}
 .check{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .check li{position:relative;padding-left:28px}
-.check li::before{content:"\F272";font-family:bootstrap-icons;font-weight:normal;font-style:normal;position:absolute;left:0;top:0;color:inherit}
-.dash li::before{content:"\F2EA";color:inherit}
+.check li::before{content:"check";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;position:absolute;left:0;top:0;color:inherit}
+.dash li::before{content:"remove";color:inherit}
 .ico{font-size:28px;line-height:1}
 .note-foot{margin-top:20px;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 
@@ -278,8 +286,8 @@ a.svc:hover h3{color:var(--text-link)}
 .acc details:last-child{border-bottom:0}
 .acc summary{list-style:none;display:flex;align-items:center;gap:16px;padding:20px 4px;cursor:pointer;font-weight:var(--fw-bold);font-size:var(--fs-l);line-height:28px}
 .acc summary::-webkit-details-marker{display:none}
-.acc summary::after{content:"\F64D";font-family:bootstrap-icons;font-weight:normal;font-style:normal;font-size:20px;width:24px;text-align:center;color:inherit;flex-shrink:0;margin-left:auto}
-.acc details[open] summary::after{content:"\F63B"}
+.acc summary::after{content:"add";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;font-size:20px;width:24px;text-align:center;color:inherit;flex-shrink:0;margin-left:auto}
+.acc details[open] summary::after{content:"remove"}
 .acc summary:hover{color:var(--text-link)}
 .acc .acc-body{padding:0 44px 24px 4px;color:var(--text-secondary);display:grid;gap:12px;max-width:980px}
 .acc .acc-body h5{margin:4px 0 0;font-size:var(--fs-s);color:var(--text-primary);font-weight:var(--fw-bold)}
@@ -529,7 +537,7 @@ main > [data-cfg][hidden]{display:none !important}
   .crumbs > *{display:none}
   .crumbs > a:last-child{display:block;line-height:44px;height:44px;min-width:0}
   /* шеврон назад высотой со строчную букву и по её центру (расчёт — у шевронов в 07-sections-later.css) */
-  .crumbs > a:last-child::before{content:"\F284";font-family:bootstrap-icons;font-weight:normal;font-style:normal;font-size:.67em;line-height:1;vertical-align:-.09em;margin-right:8px}
+  .crumbs > a:last-child::before{content:"chevron_left";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;font-size:.67em;line-height:1;vertical-align:-.09em;margin-right:8px}
   .hd-crumbs{padding-top:8px}
   .hd-crumbs > a:last-child{color:var(--text-inverse-primary)}
   .hd-photo:has(.hd-crumbs) .hd-text{padding-top:20px}
@@ -689,13 +697,16 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
 .grp-title span{font-weight:var(--fw-regular);font-size:var(--fs-s);color:var(--text-secondary)}
 
 /* ---------- Документы ---------- */
-.file{display:flex;gap:16px;align-items:flex-start;padding:20px;color:var(--text-primary)}
-.file:hover{text-decoration:none;border-color:var(--border-strong);color:var(--text-primary)}
-.file:hover .file-title{color:var(--text-link)}
-.file-type{flex:0 0 56px;height:56px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-strong);border-radius:8px;font-size:28px;color:var(--text-primary)}
-.file-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+/* карточка без обводки на подложке (на белом фоне серая, на сером белая), иконка без плашки, справа значок скачивания */
+.file{display:flex;gap:16px;align-items:center;padding:24px;border-radius:var(--r-card);background:var(--bg-alt);color:var(--text-primary)}
+.sec.alt .file{background:#fff}
+.file:hover{text-decoration:none;color:var(--text-primary)}
+.file:hover :is(.file-title,.file-dl){color:var(--text-link)}
+.file-type{flex:0 0 auto;font-size:44px;line-height:1;color:var(--text-primary)}
+.file-body{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
 .file-title{font-weight:var(--fw-bold)}
 .file-meta{font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+.file-dl{flex:0 0 auto;font-size:20px;line-height:1;color:var(--text-primary)}
 
 /* ---------- Вкладки-чипы ---------- */
 .tab-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
@@ -776,12 +787,12 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 
 /* ---------- Карточки со значком: кнопка «Подробнее» с окошком ---------- */
 .dc-more{font-weight:var(--fw-bold);color:var(--text-link)}
-.dc-more::after{content:"\F64D";font-family:bootstrap-icons;font-weight:normal;font-style:normal;margin-left:6px;vertical-align:-.125em}
+.dc-more::after{content:"add";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;margin-left:6px;vertical-align:-.125em}
 
 .pop{position:relative;margin-top:auto}
 .pop > .dc-more{border:0;background:none;padding:0;font:inherit;font-weight:var(--fw-bold);cursor:pointer}
 .pop > .dc-more:hover{color:var(--text-link-hover)}
-.pop > .dc-more[aria-expanded="true"]::after{content:"\F63B"}
+.pop > .dc-more[aria-expanded="true"]::after{content:"remove"}
 .pop-box{position:absolute;left:-8px;right:-8px;top:calc(100% + 8px);z-index:20;padding:20px 48px 20px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 12px 40px rgba(0,0,0,.16)}
 .pop-box[hidden]{display:none}
 .pop-box.up{top:auto;bottom:calc(100% + 8px)}
@@ -864,9 +875,9 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .geo-res:not(:empty){margin-bottom:32px}
 .geo-hit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:8px 24px;padding:14px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r-card)}
 .geo-hit ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
-.geo-hit li::before{content:"\F272";font-family:bootstrap-icons;font-weight:normal;font-style:normal;margin-right:8px;color:inherit;vertical-align:-.125em}
+.geo-hit li::before{content:"check";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;margin-right:8px;color:inherit;vertical-align:-.125em}
 .geo-hit li.off{color:var(--text-secondary)}
-.geo-hit li.off::before{content:"\F2EA"}
+.geo-hit li.off::before{content:"remove"}
 .geo-hit:has(> .btn){grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) auto;align-items:center}
 button.link-more{padding:0;border:0;background:none;font-family:inherit;font-size:var(--fs-m);line-height:24px;color:var(--text-link);cursor:pointer}
 button.link-more:hover{color:var(--text-link-hover)}
@@ -969,8 +980,7 @@ button.link-more:hover{color:var(--text-link-hover)}
 /* ---------- Шеврон рядом с текстом ссылки или заголовка: высотой со строчную букву и по её центру ----------
    Знак шеврона занимает 0,82 em шрифта иконок (от 0,09 до 0,91 над базовой линией), строчная буква Inter — 0,55 em.
    0,55 / 0,82 = 0,67 em; центр шеврона опускаем к центру строчной буквы: −0,09 em от размера иконки. Цвет — цвет текста. */
-.link-more .bi,.search-all .bi,.arrow .bi{font-size:.67em;vertical-align:baseline}
-.link-more .bi::before,.search-all .bi::before,.arrow .bi::before{vertical-align:-.09em}
+.link-more .ms,.search-all .ms,.arrow .ms{font-size:1em;vertical-align:-.28em}
 /* ==========================================================
    Демо-страница вариантов (временная, design/lab). Удалить вместе со страницей.
    ========================================================== */

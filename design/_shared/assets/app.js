@@ -97,7 +97,7 @@
     var menu = hdr.querySelector('.mnav'), b = hdr.querySelector('.burger');
     if (!menu || !b) return;
     menu.hidden = !open;
-    b.innerHTML = open ? '<i class="bi bi-x-lg" aria-hidden="true"></i>' : '<i class="bi bi-list" aria-hidden="true"></i>';
+    b.innerHTML = open ? '<i class="ms ms-b" data-i="close" aria-hidden="true"></i>' : '<i class="ms" data-i="menu" aria-hidden="true"></i>';
     b.setAttribute('aria-expanded', open ? 'true' : 'false');
     b.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
     document.documentElement.classList.toggle('mnav-open', open);
@@ -254,7 +254,7 @@
     if (!p) return;
     var box = p.closest('.hero-video');
     var on = box.classList.toggle('is-playing');
-    p.innerHTML = on ? '<i class="bi bi-pause-fill" aria-hidden="true"></i>' : '<i class="bi bi-play-fill" aria-hidden="true"></i>';
+    p.innerHTML = on ? '<i class="ms ms-fill" data-i="pause" aria-hidden="true"></i>' : '<i class="ms ms-fill" data-i="play_arrow" aria-hidden="true"></i>';
     p.setAttribute('aria-label', on ? 'Пауза' : 'Смотреть видео');
   });
   /* ---------- Мобильное меню: открыт один раздел ---------- */

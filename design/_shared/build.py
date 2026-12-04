@@ -56,8 +56,9 @@ PAGES = [
 
 FONT = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
-        # иконки Bootstrap Icons (MIT): в дизайне — шрифт с CDN, <i class="bi bi-имя"></i>; в вёрстке — свой спрайт только с нужными иконками
-        '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">')
+        # иконки Google Material Symbols, стиль Sharp (Apache 2.0): в дизайне — шрифт Google Fonts, <i class="ms">имя</i>;
+        # в вёрстке — свой SVG-спрайт только с нужными иконками
+        '<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet">')
 HEAD = ('<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
         '<meta name="robots" content="noindex">')
 

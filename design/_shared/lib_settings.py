@@ -5,7 +5,7 @@ import itertools
 import json
 import re
 
-from blocks import ann, btn, accordion, img_cards, head
+from blocks import ann, btn, accordion, img_cards, documents, head
 
 F = 'Заголовок секции до двух строк'
 FL = 'Короткое пояснение к секции: одно-два предложения о том, что здесь находится и зачем пользователю это знать.'
@@ -71,8 +71,19 @@ def accordion_demo():
            'Группа', ('Заголовок пункта', 'Подзаголовок пункта', body), ('Заголовок пункта', FL)]
     det = [d if isinstance(d, str) or len(d) == 2 else (None,) + d for d in det]
     # кнопка, ссылка и подзаголовок — контент: заполняются или нет на усмотрение редактора, отдельной настройки нет
-    return ([], lambda: accordion(det, F, FL, link='<a class="link-more" href="#">Ссылка на раздел <i class="bi bi-chevron-right" aria-hidden="true"></i></a>',
+    return ([], lambda: accordion(det, F, FL, link='<a class="link-more" href="#">Ссылка на раздел <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>',
                                   ask=btn('Действие'), note='Сноска к списку.'))
+
+
+DOCS_DEMO = [dict(type=t, title=n, size=z, date=d) for t, n, z, d in
+             [('PDF', 'Название документа', '320 КБ', '01.09.2026'), ('XLSX', 'Название таблицы', '1,2 МБ', '15.08.2026'),
+              ('DOCX', 'Название документа', '86 КБ', '20.07.2026'), ('PPTX', 'Название презентации', '4,6 МБ', '03.06.2026'),
+              ('ZIP', 'Название архива', '12,8 МБ', '28.05.2026')]]
+
+
+def documents_demo():
+    """«Документы»: (настройки, render). Настроек нет."""
+    return [], lambda: documents(DOCS_DEMO, h=head(F, FL))
 
 
 def img_cards_demo():
@@ -82,6 +93,5 @@ def img_cards_demo():
               dict(img='изображение акции, 3:2', until='До 00 месяца', title='Заголовок акции', text=FT, href='#'),
               dict(img='изображение новости, 3:2', date='00.00.0000', title='Заголовок новости до двух строк', text=FT, href='#'),
               dict(img='фото находки, 3:2', title='Заголовок кейса', notes=[('Заголовок пункта', FL), ('Заголовок пункта', FT)], cost='0 000 ₽')]
-    settings = [opt('Вид', 'view', [('grid', 'сетка'), ('slider', 'слайдер')])]
-    return settings, lambda view: img_cards(cards6, variant=view, note='Сноска под карточками.',
-                                                  h=head(F, FL, right='<a class="link-more" href="#">Ссылка справа <i class="bi bi-chevron-right" aria-hidden="true"></i></a>'))
+    return [], lambda: img_cards(cards6, note='Сноска под карточками.',
+                                                  h=head(F, FL, right='<a class="link-more" href="#">Ссылка справа <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>'))

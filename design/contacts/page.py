@@ -16,12 +16,12 @@ def p_contacts():
     cc = B.contact_hub([
         dict(ico=I('receipt'), title='Поддержка клиентов', value=mail('customer_support@finsbroker.ru'),
              text='Вопросы по сертификату, отказ от договора и возврат.', links=[('Подать заявление на возврат', L('refund', 'form'))]),
-        dict(ico=I('chat-dots'), title='Мессенджеры', value='<a href="#">Telegram</a>, <a href="#">MAX</a>', text='Ответим на вопросы о сервисах и сертификате. Демо.'),
-        dict(ico=I('envelope'), title='Общие вопросы', value=mail('info@msgrf.ru'), text='Официальные обращения в компанию.'),
-        dict(ico=I('person-check'), title='Партнёрам и исполнителям', value=mail(B.PARTNER_MAIL), text='Сервисный отдел МСГ.',
+        dict(ico=I('chat'), title='Мессенджеры', value='<a href="#">Telegram</a>, <a href="#">MAX</a>', text='Ответим на вопросы о сервисах и сертификате. Демо.'),
+        dict(ico=I('mail'), title='Общие вопросы', value=mail('info@msgrf.ru'), text='Официальные обращения в компанию.'),
+        dict(ico=I('how_to_reg'), title='Партнёрам и исполнителям', value=mail(B.PARTNER_MAIL), text='Сервисный отдел МСГ.',
              links=[('Стать партнёром по продажам', L('sales')), ('Стать исполнителем услуг', L('contractor'))]),
-        dict(ico=I('file-earmark-text'), title='Документы', value='<a href="%s">Правила и оферты</a>' % L('docs'), text='Правовая информация по всем сервисам.')],
-        main=(I('telephone'), 'Колл-центр', 'Помощь по сертификату и консультации. Круглосуточно, бесплатно по России.',
+        dict(ico=I('description'), title='Документы', value='<a href="%s">Правила и оферты</a>' % L('docs'), text='Правовая информация по всем сервисам.')],
+        main=(I('call'), 'Колл-центр', 'Помощь по сертификату и консультации. Круглосуточно, бесплатно по России.',
               '<a class="tariff-price ct-tel" href="tel:%s">%s</a>' % (PHONE_TEL, PHONE),
               'Приготовьте номер сертификата, ФИО и телефон.', btn('Получить помощь', '#', 'primary', M('cert'))))
     of = B.offices([('Москва', '125375, ул. Тверская, д. 16, стр. 1, БЦ «Галерея Актёр», офис Б-804', ['Центральный офис', 'Будни, 09:00–18:00']),
