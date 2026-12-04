@@ -52,6 +52,7 @@ ul.plain{list-style:none;margin:0;padding:0}
 /* страница не ниже экрана, футер всегда внизу: на короткой странице main растягивается и прижимает футер к низу */
 .page{min-height:100vh;display:flex;flex-direction:column}
 .page > main{flex:1 0 auto}
+.page > .wrap{width:100%} /* .wrap прямо в колонке (крошки): margin:auto иначе сжимает его по тексту и ставит по центру */
 .page[hidden]{display:none}
 
 /* ---------- Кнопки ---------- */
