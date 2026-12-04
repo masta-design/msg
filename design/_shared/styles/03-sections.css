@@ -166,7 +166,7 @@ a.svc:hover h3{color:var(--text-link)}
 /* ---------- Цифры ---------- */
 .stats{display:grid;gap:24px}
 .stat{display:flex;flex-direction:column;gap:6px}
-.stat b{font-size:var(--num-stat);line-height:1.17;font-weight:var(--fw-bold);letter-spacing:-.02em}
+.stat b{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em} /* как номера «Шагов» */
 .stat span{color:var(--text-secondary)}
 
 /* стоимость работ в карточке с изображением */

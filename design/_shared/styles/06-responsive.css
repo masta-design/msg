@@ -144,14 +144,17 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
 
 /* ---------- Таблица тарифов: первая колонка не сжимается, на узких экранах таблица прокручивается вбок ---------- */
 @media (max-width:1440px){
+  .tf-note{--cw:230px!important}
   .tariffs{--cw:230px!important;grid-template-columns:minmax(200px,1fr) repeat(var(--n),var(--cw));min-width:calc(200px + var(--n) * (var(--cw) + 16px))}
 }
 @media (max-width:1024px){
-  .tariffs{--cw:220px!important}
+  .tariffs,.tf-note{--cw:220px!important}
 }
 @media (max-width:767px){
   /* на телефоне названия строк закреплены слева, колонки тарифов уезжают под них */
   .tf-scroll{margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scrollbar-width:thin}
+  .tf-note,main .tf-note.tf-few{width:auto} /* таблица прокручивается вбок — сноска на всю ширину */
+  main .tariffs.tf-few{grid-template-columns:140px repeat(var(--n),var(--cw))} /* main: базовое правило tf-few в 07 подключается позже */
   .tariffs{grid-template-columns:140px repeat(var(--n),var(--cw));min-width:calc(140px + var(--n) * (var(--cw) + 16px))}
   .tariffs > :is(.c0,.tf-g){position:sticky;left:0;z-index:3;background:var(--bg);box-shadow:calc(-1 * var(--pad)) 0 0 var(--bg);padding-right:12px}
   .tariffs > .c0{font-size:var(--fs-s)}
@@ -176,3 +179,12 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
 
 /* «Карточки с фото» (сетка): в ряду до трёх; одна или две карточки — колонки по половине ширины (одна занимает половину) */
 @media (min-width:1025px){.grid.g3:has(> .svc:only-child),.grid.g3:has(> .svc:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* «Почему МСГ»: стили секции в 07-sections-later.css (подключается позже), поэтому с main */
+@media (max-width:1024px){
+  main :is(.wy-head,.wy-top){grid-template-columns:1fr}
+  main .wy-head{gap:0}
+  main .wy-img{min-height:0;height:auto;aspect-ratio:16/9}
+  main .wy-advs{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){main .wy-advs{grid-template-columns:1fr;margin-top:32px}main .wy-co{padding:24px}}

@@ -49,4 +49,4 @@ def p_sales():
               ('Что указать в заявке?', 'Юридическое наименование, ИНН, контакты менеджера и интересующий продукт.')], id='faq', title='Вопросы и ответы', ask='partner')
     lf = lead_form('Заявка на партнёрство', 'Сервисный отдел МСГ изучит заявку и свяжется с вашим менеджером.', ['Обсудим сервисы и условия', 'Покажем, как выглядит продажа'],
                    kind='sales', email=('service@msgrf.ru', 'Сервисный отдел МСГ, ответим в течение 1 рабочего дня'))
-    return h + sn + who + adv + stats_std(alt=True) + ways + need + pth + st + cs + pa + partners_std() + fq + lf
+    return h + sn + who + adv + ways + need + pth + st + cs + pa + partners_std() + fq + lf

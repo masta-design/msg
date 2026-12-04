@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Библиотека секций — страница для команды."""
 from common import *  # noqa: F401,F403 — общие секции, шапка, данные
-from lib_settings import F, FL, FT, opt, N, cfg_block, accordion_demo, img_cards_demo, documents_demo
+from lib_settings import F, FL, FT, opt, N, cfg_block, accordion_demo, img_cards_demo, documents_demo, why_demo, stats_demo
 
 
 # Секции библиотеки: название → якорь (имя функции в _shared/blocks.py; якорь не меняется при переименовании).
@@ -12,7 +12,7 @@ SECTIONS = {
     'Медиа и текст': 'img-text', 'Текстовая секция': 'rich-text',
     'Карточки с фото': 'img-cards', 'Карточки с иконкой': 'icon-cards',
     'Аккордеон': 'accordion', 'Таблица тарифов': 'tariff-table', 'Таблица': 'data-table', 'Две карточки': 'two-cards',
-    'Шаги': 'steps', 'Преимущества и цифры': 'why-block', 'Сравнение': 'vs-table', 'Отзывы': 'reviews', 'Логотипы': 'partners-slider',
+    'Шаги': 'steps', 'Почему МСГ': 'why-block', 'Цифры': 'stats', 'Сравнение': 'vs-table', 'Отзывы': 'reviews', 'Логотипы': 'partners-slider',
     'Список городов': 'geography', 'Документы': 'documents', 'Галерея': 'gallery',
     'Форма заявки': 'lead-form', 'Призыв к действию': 'cta', 'Блок с выгодами': 'partner-block',
 }
@@ -91,15 +91,11 @@ def p_blocks():
                 button=btn('Действие')) for i in (1, 2, 3)]
     tfr = [('Группа строк', [('Позиция', [True, True, True]), ('Позиция', [False, True, True]), ('Позиция', ['1', '2', '3'])]),
            ('Группа строк', [('Позиция', ['Короткий текст', True, True]), ('Позиция', [False, False, True])])]
-    o += A('Таблица тарифов', [opt('Тарифов', 'n', N(1, 3), default='3')],
-           lambda n: tariff_table(F, tfs[:int(n)], [(g, [(r, v[:int(n)]) for r, v in rs]) for g, rs in tfr],
-                                  lead=FL, note='Сноска к таблице. ' + PN))
+    o += A('Таблица тарифов', render=lambda: tariff_table(F, tfs, tfr, lead=FL, note='Сноска к таблице. ' + PN))
 
     row = ['Позиция', 'Значение', 'Условие', 'Срок']
-    o += A('Таблица', [opt('Столбцов значений', 'n', N(2, 3)), opt('Кнопка «Скопировать»', 'copy', [('no', 'нет'), ('yes', 'есть')])],
-           lambda n, copy: data_table(['Столбец 1', 'Столбец 2', 'Столбец 3'][:int(n)],
-                                      ['Группа строк'] + [row[:int(n) + 1]] * 3 + ['Группа строк'] + [row[:int(n) + 1]] * 2,
-                                      first='Позиция', h=head(F, FL), note='Сноска к таблице.', copy='Скопировать' if copy == 'yes' else None))
+    o += A('Таблица', render=lambda: data_table(['Столбец 1', 'Столбец 2', 'Столбец 3'], ['Группа строк'] + [row] * 3 + ['Группа строк'] + [row] * 2,
+                                                first='Позиция', h=head(F, FL), note='Сноска к таблице.', copy='Скопировать'))
 
     # поля карточки: заголовок, подзаголовок, текст (абзацы, h4, кнопки), список с галочками или прочерками, шаги, низ (телефон, кнопки)
     o += A('Две карточки',
@@ -107,34 +103,31 @@ def p_blocks():
                                             foot=btn('Главное действие')),
                                        dict(title='Заголовок карточки', sub='Подзаголовок карточки', steps=[('Шаг процесса', FT)] * 3,
                                             foot=B.phone_box(TEL, 'Подпись к телефону') + btn('Второе действие', '#', 'secondary'))],
-                                      h=head(F), note='Сноска к карточкам.', id='s-two'))
+                                      h=head(F, FL), note='Сноска к карточкам.', id='s-two'))
 
 
     # === Процесс
-    o += A('Шаги', [], lambda: steps([('Шаг процесса', FT)] * 7, h=head(F)))  # 7 шагов: видно, как шестой и седьмой переходят во второй ряд
+    o += A('Шаги', [], lambda: steps([('Шаг процесса', FT)] * 7, h=head(F, FL)))  # 7 шагов: видно, как шестой и седьмой переходят во второй ряд
 
     # === Доверие
-    figs = [('000+', 'подпись к значению'), ('00/0', 'подпись к значению'), ('0,0', 'подпись к значению'), ('00 000', 'подпись к значению')]
-    o += A('Преимущества и цифры', [opt('Преимущества', 'adv', [('yes', 'есть'), ('no', 'нет')])],
-           lambda adv: why_block([(I('star'), 'Преимущество', FT)] * 4 if adv == 'yes' else None, figs, id='s-why', note='Источник данных.',
-                                 h=head(F, FL, right='<a class="link-more" href="#">Ссылка справа <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>')))
-    o += A('Сравнение', render=lambda: vs_table(['Вариант 1', 'Вариант 2'], [['Параметр сравнения', 'Значение варианта 1', 'Значение варианта 2']] * 4, h=head(F)))
-    o += A('Отзывы', render=lambda: reviews([('Имя Фамилия', 'Город', 'Услуга', FL, 'месяц 2026')] * 4, h=head(F)))
+    o += A('Почему МСГ', *why_demo())
+    o += A('Цифры', *stats_demo())
+    o += A('Сравнение', render=lambda: vs_table(['Вариант 1', 'Вариант 2'], [['Параметр сравнения', 'Значение варианта 1', 'Значение варианта 2']] * 4, h=head(F, FL)))
+    o += A('Отзывы', render=lambda: reviews([('Имя Фамилия', 'Город', 'Услуга', FL, 'месяц 2026')] * 4, h=head(F, FL)))
     o += A('Логотипы', render=lambda: partners_slider(F, FL, ['партнёр %d' % i for i in range(1, 9)]))
 
     # === Справка
     o += A('Список городов',
-           [opt('Поле «Ваш город»', 'search', [('yes', 'есть'), ('no', 'нет')]),
-            opt('Кликабельные города', 'pick', [('yes', 'да'), ('no', 'нет')], when=('search', ['yes']))],
-           lambda search, pick: geography([('Первая услуга', ['Город %d' % i for i in range(1, 25)]), ('Вторая услуга', ['Город %d' % i for i in range(1, 61)])],
+           [opt('Поле «Ваш город»', 'search', [('yes', 'есть'), ('no', 'нет')])],
+           lambda search: geography([('Первая услуга', ['Город %d' % i for i in range(1, 25)]), ('Вторая услуга', ['Город %d' % i for i in range(1, 61)])],
                                           F, FL, note='Примечание к списку.', search=search == 'yes', button=btn('Действие', '#', 'secondary'),
-                                          pick=btn('Заявка', '#', 'primary', M('buy', fields=['city']), sm=True) if search == 'yes' and pick == 'yes' else None))
+                                          pick=btn('Заявка', '#', 'primary', M('buy', fields=['city']), sm=True) if search == 'yes' else None))
     o += A('Документы', *documents_demo())
 
     # === Медиа
     gi = [('изображение галереи %d' % i, 'Подпись к изображению') for i in range(1, 6)]
     o += A('Галерея', [opt('Вид', 'view', [('A', 'слайдер с превью'), ('B', 'сетка')])],
-           lambda view: gallery(gi if view == 'A' else gi[:4], variant=view, h=head(F)))
+           lambda view: gallery(gi if view == 'A' else gi[:4], variant=view, h=head(F, FL)))
 
     # === Конверсия
 

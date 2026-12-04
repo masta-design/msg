@@ -313,9 +313,11 @@ def tariff_table(title, cols, groups, lead=None, note=None, id=None, alt=False, 
         items.append('<div class="tf-f" style="grid-row:%d;grid-column:%d"><div class="tf-price"><b>%s</b><span>%s</span>%s</div>%s</div>'
                      % (r, i + 2, c['price'], c['per'], ex, b))
     panels = ''.join('<div class="tf-panel" style="grid-row:1 / span %d;grid-column:%d"></div>' % (r, i + 2) for i in range(n))
-    nt = '<p class="note-foot tf-note">%s</p>' % note if note else ''
-    inner = ('<div class="tf-scroll"><div class="tariffs" style="--n:%d;--cw:%dpx">%s%s</div></div>%s'
-             % (n, 260 if n > 3 else 300, panels, ''.join(items), nt))
+    v = '--n:%d;--cw:%dpx' % (n, 260 if n > 3 else 300)  # сноска получает те же переменные: её ширина = ширина колонок тарифов
+    few = ' tf-few' if n < 3 else ''  # 1–2 тарифа делят ту же ширину, что заняли бы три
+    nt = '<p class="note-foot tf-note%s" style="%s">%s</p>' % (few, v, note) if note else ''
+    inner = ('<div class="tf-scroll"><div class="tariffs%s" style="%s">%s%s</div></div>%s'
+             % (few, v, panels, ''.join(items), nt))
     return sec(inner, id=id, alt=alt)
 
 
@@ -422,16 +424,27 @@ def steps(items, h=None, id=None, alt=False):
 
 
 # ------------------------------------------------------------------ Почему МСГ
-def why_block(items, figures, title='Почему МСГ', lead=None, id='why', alt=False, h=None, note=None):
-    """Цифры компании; включаемый блок «Преимущества» над ними. items = [(значок, заголовок, описание)] или None, figures = [(значение, подпись)].
-    С преимуществами шапка — title, lead и ссылка «О компании», без них — h (по желанию). Цифры всегда одного вида: крупные, в ряд. note — сноска-источник."""
-    nums = '<div class="stats g%d" style="display:grid">%s</div>' % (len(figures), ''.join('<div class="stat"><b>%s</b><span>%s</span></div>' % i for i in figures))
+def why_block(items, facts, title='Почему выбирают МСГ', lead=None, img='графика или фото', link=None, id='why', alt=False):
+    """«Почему МСГ»: сверху заголовок слева и вводная справа; ниже место под графику (2/3) и карточка фактов о компании (1/3);
+    под ними до 4 преимуществ в сетке из 4 колонок (меньше — колонки той же ширины, пустые места справа; нет — ряда нет).
+    Правый край графики, вводная, карточка фактов и третья колонка преимуществ начинаются с одной вертикали (середина ряда).
+    items = [(значок, заголовок, описание)] или [], facts = [(заголовок, описание)],
+    img — что на графике (для aria-label заглушки), link = (текст, адрес) — ссылка внизу карточки фактов."""
+    f = ''.join('<li><h4>%s</h4><p>%s</p></li>' % x for x in facts)
+    a = '<a class="link-more" href="%s">%s <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % (link[1], link[0]) if link else ''
+    adv = ''.join('<div class="wy-adv">%s<h4>%s</h4><p>%s</p></div>' % (ico.replace('class="ms', 'class="ico ms', 1), t, d) for ico, t, d in (items or [])[:4])
+    h = '<div class="sec-head wy-head"><h2>%s</h2>%s</div>' % (title, '<p class="lead">%s</p>' % lead if lead else '')
+    adv = '<div class="wy-advs">%s</div>' % adv if adv else ''
+    return sec('<div class="wy-top">%s<div class="wy-co"><ul class="plain">%s</ul>%s</div></div>%s'
+               % (ph(img, None, 'wy-img'), f, a, adv), id=id, alt=alt, h=h)
+
+
+# ------------------------------------------------------------------ Цифры
+def stats(figures, id=None, alt=False, h=None, note=None):
+    """Цифры компании: крупные значения в ряд с подписями. figures = [(значение, подпись)]; h — шапка по желанию, note — сноска-источник."""
     n = '<p class="note-foot">%s</p>' % note if note else ''
-    if not items:
-        return sec(nums + n, id=id, alt=alt, h=h)
-    cards = ''.join('<div class="adv"><span class="ico">%s</span><h4>%s</h4><p>%s</p></div>' % i for i in items)
-    return sec('<div class="grid g%d">%s</div><div class="why-nums">%s</div>%s' % (min(len(items), 4), cards, nums, n),
-               id=id, alt=alt, h=h or head(title, lead, right='<a class="link-more" href="%s">О компании <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('about')))
+    return sec('<div class="stats g%d" style="display:grid">%s</div>%s' % (len(figures), ''.join('<div class="stat"><b>%s</b><span>%s</span></div>' % i for i in figures), n),
+               id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Расчёт
@@ -752,9 +765,9 @@ def lead_form(title, text, bullets=None, service=None, id='form', alt=True, kind
     contact = ('<a class="phone-big" href="#">%s</a><span class="caption">%s</span>' % contact if contact else
                '<a class="phone-big" href="tel:%s">%s</a><span class="caption">Круглосуточно, бесплатно по России</span>' % (PHONE_TEL, PHONE)
                if not email else '<a class="phone-big" href="mailto:%s">%s</a><span class="caption">%s</span>' % (email[0], email[0], email[1]))
-    inner = ('<div class="lead-sec"><div class="it-body"><h2>%s</h2><p class="lead">%s</p>%s'
+    inner = ('<div class="lead-sec"><div class="it-body"><h2>%s</h2>%s%s'
              '<div class="phone-box">%s</div></div>'
-             '<div class="card form-card form-wrap">%s</div></div>' % (title, text, b, contact, form_fields(service, kind=kind, fields=fields, extra=extra)))
+             '<div class="card form-card form-wrap">%s</div></div>' % (title, '<p class="lead">%s</p>' % text if text else '', b, contact, form_fields(service, kind=kind, fields=fields, extra=extra)))
     return sec(inner, id=id, alt=alt)
 
 
@@ -802,11 +815,11 @@ def phone_box(number=None, caption='Круглосуточно, бесплатн
 # ------------------------------------------------------------------ Партнёрам
 def partner_block(title, lead, points, id=None, alt=False, kicker='Для бизнеса', button=None, card=False):
     """Кнопка ведёт на «Стать партнёром по продажам»: там условия и форма. button — другая кнопка.
-    card=True — блок в серой карточке, для белой секции."""
+    card=True — блок в серой карточке, для белой секции. kicker=None — без надзаголовка."""
     pts = ''.join('<div class="pt"><span class="ico">%s</span><div><h4>%s</h4><p>%s</p></div></div>' % p for p in points)
-    inner = ('<div class="partner%s"><div class="it-body"><p class="kicker">%s</p><h2>%s</h2><p class="lead">%s</p>'
+    inner = ('<div class="partner%s"><div class="it-body">%s<h2>%s</h2>%s'
              '<div class="btns">%s</div></div><div class="grid">%s</div></div>'
-             % (' partner-card' if card else '', kicker, title, lead, button or btn('Стать партнёром', L('sales')), pts))
+             % (' partner-card' if card else '', '<p class="kicker">%s</p>' % kicker if kicker else '', title, '<p class="lead">%s</p>' % lead if lead else '', button or btn('Стать партнёром', L('sales')), pts))
     return sec(inner, id=id, alt=alt)
 
 

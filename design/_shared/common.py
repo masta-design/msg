@@ -3,7 +3,7 @@ import blocks as B
 from blocks import (I, L, M, ph, head, sec, btn, check_list, hero, subnav, img_cards, img_text, tariff_table, data_table, vs_table, accordion, steps,
                     geography, gallery, reviews, documents, lead_form, cta, partner_block, partners_slider,
                     promo, rich_text, note_block, ann, modal_html,
-                    PHONE, PHONE_TEL, connect, why_block, savings, payout,
+                    PHONE, PHONE_TEL, connect, why_block, stats, savings, payout,
                     yes_no, icon_cards, page_tabs)
 
 # =================================================================== Глобальные элементы
@@ -223,8 +223,8 @@ FIGURES = [('500 000+', 'клиентов с 2023 года'), ('1 500+', 'исп
 
 
 def stats_std(alt=False):
-    """«Почему МСГ», вариант «Только цифры»: общие цифры компании."""
-    return why_block(None, FIGURES, id=None, alt=alt)
+    """«Цифры»: общие цифры компании."""
+    return stats(FIGURES, alt=alt)
 
 
 def faq(items, ask=True, **kw):
@@ -232,9 +232,18 @@ def faq(items, ask=True, **kw):
     return accordion(items, ask=ask, **kw)
 
 
+# «Почему МСГ»: вводная и факты о компании одинаковые на всех страницах (решение пользователя 2026-12-05).
+# «В экосистеме САО «ВСК»» — формулировка из презентации, клиент её ещё не подтвердил.
+WHY_LEAD = 'Вы заключаете договор с компанией, а не с частным мастером. Мы подбираем специалиста и отвечаем за результат.'
+WHY_FACTS = [('Отвечаем по договору', 'Вы заключаете договор с МСГ. Мы подбираем специалиста и отвечаем за результат.'),
+             ('Проверяем исполнителей', 'Опыт и допуски, сроки и качество работы по требованиям МСГ.'),
+             ('В экосистеме САО «ВСК»', 'Крупная страховая группа за плечами сервисной компании.')]
+
+
 def why(items, alt=False, **kw):
-    """«Почему МСГ» на страницах сервисов: преимущества, цифры и ссылка «О компании»."""
-    return why_block(items, FIGURES, alt=alt, **kw)
+    """«Почему МСГ» на страницах сервисов: преимущества сервиса, факты о компании, место под графику и ссылка «Подробнее о МСГ»."""
+    return why_block(items, WHY_FACTS, lead=WHY_LEAD, img='графика или фото: МСГ и клиент, специалист за работой',
+                     link=('Подробнее о МСГ', L('about')), alt=alt, **kw)
 
 
 def partner_card():
