@@ -22,14 +22,14 @@ def p_main():
              links=with_price(['tech', 'drive', 'tires'])),
         dict(img='консультация юриста по видеосвязи, 3:2', title='Для жизни', text='Юрист, налоги, защита от мошенников.', href=L('life'),
              links=with_price(['fin', 'multi', 'expert', 'legal'])),
-    ], id='directions', note=B.PRICE_NOTE, h=head('Все сервисы по направлениям', right='<a class="link-more" href="%s">Весь каталог →</a>' % L('services')))
+    ], id='directions', note=B.PRICE_NOTE, h=head('Все сервисы по направлениям', right='<a class="link-more" href="%s">Весь каталог <i class="bi bi-chevron-right" aria-hidden="true"></i></a>' % L('services')))
     st = steps([('Выбираете сервис', 'Позвоните или оставьте заявку, и мы подскажем подходящий.'), ('Получаете сертификат', 'Он приходит на e-mail после оплаты.'),
                 ('Обращаетесь за помощью', 'Колл-центр принимает заявки круглосуточно.'), ('Специалист решает вопрос', 'Он звонит вам, согласует время и организует помощь.')],
-               alt=True, h=head('Как это работает', right='<a class="link-more" href="%s">Подробный порядок →</a>' % L('howto')))
+               alt=True, h=head('Как это работает', right='<a class="link-more" href="%s">Подробный порядок <i class="bi bi-chevron-right" aria-hidden="true"></i></a>' % L('howto')))
     df = vs_table(['Агрегатор', 'МСГ'], [
         ['Кто подбирает исполнителя', 'Вы сами', 'МСГ'], ['С кем договор', 'Зависит от исполнителя', 'С МСГ'], ['Кто контролирует работу', 'Вы сами', 'МСГ'],
         ['Гарантия на услуги для дома', 'Зависит от исполнителя', '1 год по Домовому сервису'], ['Если исполнитель повредил имущество', 'Решаете с исполнителем', 'Предусмотрена компенсация']],
-        h=head('Чем МСГ отличается от агрегатора', right='<a class="link-more" href="%s">О компании →</a>' % L('about')))
+        h=head('Чем МСГ отличается от агрегатора', right='<a class="link-more" href="%s">О компании <i class="bi bi-chevron-right" aria-hidden="true"></i></a>' % L('about')))
     rv = reviews(REVIEWS_HOME, alt=True, h=head('Отзывы'))
     pe = icon_cards([
         dict(ico=I('person-check'), title='Продавать сервисы', text='Для банков, застройщиков, риелторов, автодилеров, страховых и других компаний.',
@@ -37,13 +37,13 @@ def p_main():
         dict(ico=I('wrench'), title='Выполнять услуги', text='Для СТО, компаний по приёмке и оценке недвижимости, ИП и самозанятых.',
              list=['Заявки от клиентов МСГ', 'Работа по договору', 'Сроки и требования к качеству указаны в SLA'], button=btn('Стать исполнителем', L('contractor'), 'primary')),
     ], cols=2, id='for-partners', alt=True, h=head('Партнёрам'))
-    nw = img_cards(NEWS[:3], demo=True, h=head('Новости', right='<a class="link-more" href="%s">Все новости →</a>' % L('news')))
+    nw = img_cards(NEWS[:3], demo=True, h=head('Новости', right='<a class="link-more" href="%s">Все новости <i class="bi bi-chevron-right" aria-hidden="true"></i></a>' % L('news')))
     fq = faq([('Что такое сертификат МСГ?', 'Документ, по которому вы получаете помощь. В нём указаны номер, состав услуг, лимиты и срок.'),
               ('Где оформить сертификат?', 'Оставьте заявку на сайте или позвоните, и мы оформим его. Сервисы продают и наши партнёры: банки, застройщики, автодилеры, страховые компании.'),
               ('Сколько действует сертификат?', 'Обычно 1 год. Точный срок указан в сертификате.'),
               ('Кто приедет на помощь?', 'Мастера и механики МСГ или исполнители, которые работают с нами по договору. За результат отвечает МСГ.'),
               ('Что делать, если сервис не подошёл?', 'От него можно отказаться. Порядок и сроки описаны на странице <a href="%s">«Отказ от договора и возврат»</a>.' % L('refund'))],
-             title='Вопросы и ответы', link='<a class="link-more" href="%s">Все вопросы →</a>' % L('faq'))
-    pr = promo(PROMO_BANNERS, demo=True, h=head('Акции', right='<a class="link-more" href="%s">Все акции →</a>' % L('promo')))
+             title='Вопросы и ответы', link='<a class="link-more" href="%s">Все вопросы <i class="bi bi-chevron-right" aria-hidden="true"></i></a>' % L('faq'))
+    pr = promo(PROMO_BANNERS, demo=True, h=head('Акции', right='<a class="link-more" href="%s">Все акции <i class="bi bi-chevron-right" aria-hidden="true"></i></a>' % L('promo')))
     return (h + stats_std() + drs + st + df + rv + pr + fq + pe + partners_std(alt=True) + nw
             + lead_form('Не знаете, какой сервис выбрать?', 'Опишите ситуацию. Специалист перезвонит и подскажет сервис.', ['Бесплатная консультация', 'Ответим в течение 30 минут в рабочее время']))

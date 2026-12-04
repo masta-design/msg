@@ -155,8 +155,8 @@ ul.plain{list-style:none;margin:0;padding:0}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:24px}
 .check{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .check li{position:relative;padding-left:28px}
-.check li::before{content:"\2713";position:absolute;left:0;top:0;color:var(--text-link);font-weight:var(--fw-bold)}
-.dash li::before{content:"\2014";color:var(--text-secondary);font-weight:var(--fw-regular)}
+.check li::before{content:"\F272";font-family:bootstrap-icons;font-weight:normal;font-style:normal;position:absolute;left:0;top:0;color:inherit}
+.dash li::before{content:"\F2EA";color:inherit}
 .ico{font-size:28px;line-height:1}
 .note-foot{margin-top:20px;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 
@@ -218,12 +218,21 @@ a.svc:hover{border-color:var(--border-strong);text-decoration:none;color:var(--t
 .svc h5{margin:0 0 6px;font-size:var(--fs-s);font-weight:var(--fw-bold)}
 .svc-body ul{margin:0;padding-left:18px;color:var(--text-secondary);font-size:var(--fs-s);line-height:20px;display:grid;gap:4px}
 .svc-foot{margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 20px}
+/* вертикальная карточка: без рамки и заливки, фото со скруглением, подпись на плашке поверх фото, текст с отступами по бокам */
+.svc-v{background:none;border:0;border-radius:0;overflow:visible}
+.grid:has(> .svc-v){row-gap:48px}
+.svc-media{position:relative}
+.svc-v .ph{border-width:1.5px;border-radius:var(--r-card)}
+.svc-tag{position:absolute;top:16px;left:16px;max-width:calc(100% - 32px);background:#fff;color:var(--text-primary);border-radius:6px;padding:4px 10px;
+  font-size:12px;line-height:16px;font-weight:var(--fw-medium);text-transform:uppercase;letter-spacing:.06em}
+.svc-v .svc-body{padding:20px 16px 0}
+a.svc-v:hover h3{color:var(--text-link)}
 .price{font-weight:var(--fw-bold);font-size:var(--fs-l)}
 .price small{font-weight:var(--fw-regular);font-size:var(--fs-s);color:var(--text-secondary)}
 /* группа сервисов — заголовок сверху, под ним горизонтальные карточки в две колонки */
 .sec-head h2 a{color:var(--text-primary)} /* заголовок секции — ссылка со стрелкой (группы сервисов в каталоге) */
 .sec-head h2 a:hover{color:var(--text-link);text-decoration:none}
-.sec-head h2 .arrow{color:var(--text-link);white-space:nowrap}
+.sec-head h2 .arrow{white-space:nowrap}
 .svc-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 /* картинка 3:2 фиксированной ширины задаёт высоту карточки; описание ограничено двумя строками, чтобы карточка не вырастала */
 .svc-h{display:grid;grid-template-columns:280px 1fr}
@@ -242,7 +251,7 @@ a.svc:hover{border-color:var(--border-strong);text-decoration:none;color:var(--t
 .slider.one .slider-track{grid-auto-columns:100%}
 .slider.four .slider-track{grid-auto-columns:calc((100% - 72px)/4)}
 .slider-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px}
-.slider-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:var(--fs-l);cursor:pointer;color:var(--text-primary)}
+.slider-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:var(--fs-l);cursor:pointer;color:var(--text-primary)}
 .slider-btn:hover{border-color:var(--ink)}
 .slider-btn:disabled{opacity:.35;cursor:default}
 .dots{display:flex;gap:8px}
@@ -275,8 +284,8 @@ a.svc:hover{border-color:var(--border-strong);text-decoration:none;color:var(--t
 .acc details:last-child{border-bottom:0}
 .acc summary{list-style:none;display:flex;align-items:center;gap:16px;padding:20px 4px;cursor:pointer;font-weight:var(--fw-bold);font-size:var(--fs-l);line-height:28px}
 .acc summary::-webkit-details-marker{display:none}
-.acc summary::after{content:"+";font-size:24px;font-weight:var(--fw-regular);width:24px;text-align:center;color:var(--text-secondary);flex-shrink:0;margin-left:auto}
-.acc details[open] summary::after{content:"\2212"}
+.acc summary::after{content:"\F64D";font-family:bootstrap-icons;font-weight:normal;font-style:normal;font-size:20px;width:24px;text-align:center;color:inherit;flex-shrink:0;margin-left:auto}
+.acc details[open] summary::after{content:"\F63B"}
 .acc summary:hover{color:var(--text-link)}
 .acc .acc-body{padding:0 44px 24px 4px;color:var(--text-secondary);display:grid;gap:12px;max-width:980px}
 .acc .acc-body h5{margin:4px 0 0;font-size:var(--fs-s);color:var(--text-primary);font-weight:var(--fw-bold)}
@@ -284,11 +293,14 @@ a.svc:hover{border-color:var(--border-strong);text-decoration:none;color:var(--t
 /* вариант B: список без аккордеона */
 
 /* ---------- Шаги ---------- */
-.steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:24px;counter-reset:s;position:relative}
-.step{position:relative;display:flex;flex-direction:column;gap:10px;padding-top:4px}
+/* крупный номер, под ним название и описание; до 5 шагов в ряду (--n задаёт steps() в blocks.py), дальше следующий ряд */
+.steps{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:40px;row-gap:56px}
+.step{display:flex;flex-direction:column;gap:24px;min-width:0}
+.step-num{font-size:64px;line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.step-t{display:grid;gap:8px}
+/* номер в кружке — в шагах столбиком (колонки «Как подключить», калькулятор выплаты) */
 .step-n{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:var(--fw-bold);background:#fff;position:relative;z-index:1;flex-shrink:0}
 .sec.alt .step-n{background:var(--bg-alt)}
-.step:not(:last-child)::after{content:"";position:absolute;top:26px;left:56px;right:-12px;height:1px;background:var(--ph-line)}
 .step p{color:var(--text-secondary)}
 
 /* ---------- Цифры ---------- */
@@ -326,7 +338,7 @@ figure{margin:0}
 .rev{display:flex;flex-direction:column;gap:14px;height:100%}
 .rev-who{display:flex;gap:12px;align-items:center}
 .ava{width:44px;height:44px;border-radius:50%;background:var(--ph);border:1.5px dashed var(--ph-line);display:flex;align-items:center;justify-content:center;font-weight:var(--fw-bold);font-size:var(--fs-s);color:var(--text-secondary);flex-shrink:0}
-.stars{color:var(--text-primary);letter-spacing:2px}
+.stars{display:flex;gap:4px;color:var(--text-primary)}
 .rev p{color:var(--text-secondary)}
 .rev .caption{margin-top:auto}
 .csi{display:flex;align-items:baseline;gap:8px}
@@ -491,8 +503,7 @@ main > [data-cfg][hidden]{display:none !important}
   :root{--pad:24px}
   .ha-top,.hd-bar,.it,.lead-sec,.partner,.promo{grid-template-columns:1fr}
   .g3{grid-template-columns:repeat(2,1fr)}
-  .steps{grid-auto-flow:row}
-  .step:not(:last-child)::after{display:none}
+  .steps{grid-template-columns:repeat(min(var(--n),3),minmax(0,1fr))}
   .slider-track{grid-auto-columns:calc((100% - 24px)/2)}
   .promo-sec .slider-track{grid-auto-columns:calc(100% - 48px)}
   .ha-top{gap:24px}
@@ -524,7 +535,7 @@ main > [data-cfg][hidden]{display:none !important}
   .crumbs{white-space:nowrap}
   .crumbs > *{display:none}
   .crumbs > a:last-child{display:flex;align-items:center;gap:8px;height:44px;min-width:0}
-  .crumbs > a:last-child::before{content:"\2190";font-size:var(--fs-m)}
+  .crumbs > a:last-child::before{content:"\F284";font-family:bootstrap-icons;font-weight:normal;font-style:normal;font-size:var(--fs-m);vertical-align:-.125em}
   .hd-crumbs{padding-top:8px}
   .hd-crumbs > a:last-child{color:var(--text-inverse-primary)}
   .hd-photo:has(.hd-crumbs) .hd-text{padding-top:20px}
@@ -684,7 +695,7 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
 .file{display:flex;gap:16px;align-items:flex-start;padding:20px;color:var(--text-primary)}
 .file:hover{text-decoration:none;border-color:var(--border-strong);color:var(--text-primary)}
 .file:hover .file-title{color:var(--text-link)}
-.file-type{flex:0 0 56px;height:56px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-strong);border-radius:8px;font-size:var(--fs-s);font-weight:var(--fw-bold);color:var(--text-secondary)}
+.file-type{flex:0 0 56px;height:56px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-strong);border-radius:8px;font-size:28px;color:var(--text-primary)}
 .file-body{display:flex;flex-direction:column;gap:4px;min-width:0}
 .file-title{font-weight:var(--fw-bold)}
 .file-meta{font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
@@ -734,7 +745,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 /* ---------- Направления ---------- */
 .svc h3 a{color:var(--text-primary)}
 .svc h3 a:hover{color:var(--text-link);text-decoration:none}
-.svc h3 .arrow{color:var(--text-link)}
+.svc h3 .arrow{white-space:nowrap}
 .svc-body ul.svc-links{padding-left:0;color:inherit;font-size:inherit;line-height:inherit;gap:0}
 .svc-links li{padding:6px 0}
 
@@ -745,7 +756,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 /* ---------- Цена в hero: строка под ценой ---------- */
 .hero-under{color:var(--text-secondary);max-width:560px}
 .svc-links li:has(.caption){display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.svc-links li .caption{white-space:nowrap}
+.svc-links li .caption{white-space:nowrap;font-size:inherit;line-height:inherit}
 
 /* ---------- Как подключить и как пользоваться ---------- */
 .cn{display:flex;flex-direction:column;gap:28px;padding:40px}
@@ -767,12 +778,12 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 
 /* ---------- Карточки со значком: кнопка «Подробнее» с окошком ---------- */
 .dc-more{font-weight:var(--fw-bold);color:var(--text-link)}
-.dc-more::after{content:" +"}
+.dc-more::after{content:"\F64D";font-family:bootstrap-icons;font-weight:normal;font-style:normal;margin-left:6px;vertical-align:-.125em}
 
 .pop{position:relative;margin-top:auto}
 .pop > .dc-more{border:0;background:none;padding:0;font:inherit;font-weight:var(--fw-bold);cursor:pointer}
 .pop > .dc-more:hover{color:var(--text-link-hover)}
-.pop > .dc-more[aria-expanded="true"]::after{content:" \2212"}
+.pop > .dc-more[aria-expanded="true"]::after{content:"\F63B"}
 .pop-box{position:absolute;left:-8px;right:-8px;top:calc(100% + 8px);z-index:20;padding:20px 48px 20px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 12px 40px rgba(0,0,0,.16)}
 .pop-box[hidden]{display:none}
 .pop-box.up{top:auto;bottom:calc(100% + 8px)}
@@ -856,9 +867,9 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .geo-res:not(:empty){margin-bottom:32px}
 .geo-hit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:8px 24px;padding:14px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r-card)}
 .geo-hit ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
-.geo-hit li::before{content:"\2713";margin-right:8px;color:var(--text-link);font-weight:var(--fw-bold)}
+.geo-hit li::before{content:"\F272";font-family:bootstrap-icons;font-weight:normal;font-style:normal;margin-right:8px;color:inherit;vertical-align:-.125em}
 .geo-hit li.off{color:var(--text-secondary)}
-.geo-hit li.off::before{content:"\2014";color:var(--text-secondary)}
+.geo-hit li.off::before{content:"\F2EA"}
 .geo-hit:has(> .btn){grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) auto;align-items:center}
 button.link-more{padding:0;border:0;background:none;font-family:inherit;font-size:var(--fs-m);line-height:24px;color:var(--text-link);cursor:pointer}
 button.link-more:hover{color:var(--text-link-hover)}
@@ -957,6 +968,9 @@ button.link-more:hover{color:var(--text-link-hover)}
 .po-res b{display:block;margin:8px 0 4px;font-size:24px;line-height:32px;white-space:nowrap}
 .po-res small{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 @media (max-width:768px){.po-card{padding:20px}.po-res{grid-template-columns:1fr}}
+
+/* ---------- Иконки рядом с текстом (Bootstrap Icons): цвет текста, без сдвига по базовой линии ---------- */
+.link-more .bi,.search-all .bi,.arrow .bi{vertical-align:-.125em}
 /* ==========================================================
    Демо-страница вариантов (временная, design/lab). Удалить вместе со страницей.
    ========================================================== */

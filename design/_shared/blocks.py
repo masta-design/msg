@@ -23,7 +23,7 @@ FOLDERS = {'home': 'home', 'services': 'our-services', 'realty': 'real-estate', 
            # клиентам, партнёрам, информация, акции
            'howto': 'how-to-get', 'refund': 'refund', 'faq': 'faq', 'sales': 'sales-partner', 'contractor': 'contractor',
            'contacts': 'contacts', 'docs': 'legal-info', 'about': 'about', 'news': 'news', 'article': 'news-article',
-           'promo': 'promo', 'lab': 'lab'}
+           'promo': 'promo', 'offer': 'promo-article', 'lab': 'lab'}
 
 
 def L(name, anchor=''):
@@ -106,8 +106,8 @@ def check_list(items, cls='check'):
 def slider_nav():
     # пагинация слева, стрелки справа
     return ('<div class="slider-nav"><div class="dots"></div><div class="slider-arrows">'
-            '<button class="slider-btn slider-prev" aria-label="Назад">←</button>'
-            '<button class="slider-btn slider-next" aria-label="Вперёд">→</button></div></div>')
+            '<button class="slider-btn slider-prev" aria-label="Назад">%s</button>'
+            '<button class="slider-btn slider-next" aria-label="Вперёд">%s</button></div></div>') % (I('chevron-left'), I('chevron-right'))
 
 
 # ------------------------------------------------------------------ Hero
@@ -167,39 +167,43 @@ def subnav(items, service=None):
 # ------------------------------------------------------------------ Карточки с изображением
 def img_card(c, demo=False, horizontal=False):
     """Карточка с изображением. c — dict; обязательны img и title, остальное по желанию:
-    подпись сверху — cat (направление), until (срок акции) или date и tag (дата и рубрика новости); demo — к подписи «, демо»;
-    desc или text — описание; lines — строки мелким текстом (адрес, режим работы); cost — стоимость работ; rec и risk — рекомендация и риски;
-    price — строка (цена внизу) или (подпись или None, цена до, цена после); terms — условия списком; button — кнопка внизу;
-    href — карточка целиком ссылка; изображение всегда 3:2, map=True — заглушка карты;
+    подпись сверху — cat (направление), until (срок акции) или date (дата новости; только дата, без рубрики); demo — к подписи направления «, демо»;
+    desc или text — описание; cost — стоимость работ (над заголовком);
+    notes = [(заголовок, абзац), ...] — пункты «заголовок и абзац» (условия акции; рекомендация и риски кейса);
+    price — строка (цена внизу; на страницах — только у горизонтальной карточки); button — кнопка внизу (у акций и новостей кнопок нет: карточка целиком ссылка на свою страницу);
+    href — карточка целиком ссылка; изображение всегда 3:2;
     links = [(название, ссылка[, цена]), ...] — список ссылок под описанием (направление): тогда ссылка href только у заголовка, со стрелкой;
     term — срок сервиса («Разовая услуга», «На 1 год»): подпись горизонтальной карточки, вместо направления.
-    horizontal=True — горизонтальная карточка: изображение слева, текст справа, описание до двух строк."""
+    horizontal=True — горизонтальная карточка: изображение слева, текст справа, описание до двух строк.
+    Вертикальная карточка (вариант I2, утверждён 2026-12-04): без рамки и заливки, фото 3:2 со скруглением,
+    подпись (направление, срок акции, дата и рубрика) — на белой плашке в левом верхнем углу фото, текст под фото с отступами слева и справа."""
     links = c.get('links')
-    cap = (horizontal and c.get('term')) or c.get('cat') or c.get('until') or ('%s, %s' % (c['date'], c['tag']) if c.get('date') else '')
-    o = '<span class="caption">%s%s</span>' % (cap, ', демо' if demo else '') if cap else ''
-    o += ('<h3><a href="%s">%s<span class="arrow" aria-hidden="true"> →</span></a></h3>' % (c['href'], c['title'])
+    dated = not (horizontal and c.get('term')) and not c.get('cat') and (c.get('until') or c.get('date'))
+    cap = (horizontal and c.get('term')) or c.get('cat') or c.get('until') or c.get('date') or ''
+    cap = '%s%s' % (cap, ', демо' if demo and not dated else '') if cap else ''  # у акции и новости на фото только дата
+    tag_on_img = not horizontal and c.get('img')  # у вертикальной карточки подпись на плашке поверх фото
+    o = '<span class="caption">%s</span>' % cap if cap and not tag_on_img else ''
+    o += '<p class="case-cost"><b>%s</b><span>Стоимость работ</span></p>' % c['cost'] if c.get('cost') else ''  # над заголовком
+    o += ('<h3><a href="%s">%s<span class="arrow"> <i class="bi bi-chevron-right" aria-hidden="true"></i></span></a></h3>' % (c['href'], c['title'])
           if links and c.get('href') else '<h3>%s</h3>' % c['title'])
     t = c.get('desc') or c.get('text')
     o += '<p class="muted">%s</p>' % t if t else ''
     o += '<ul class="plain svc-links">%s</ul>' % ''.join(
         '<li><a href="%s">%s</a>%s</li>' % (x[1], x[0], '<span class="caption">%s</span>' % x[2] if len(x) > 2 else '') for x in links) if links else ''
-    o += ''.join('<p class="muted small">%s</p>' % x for x in c.get('lines', []))
-    o += '<p class="case-cost"><span>Стоимость работ</span><b>%s</b></p>' % c['cost'] if c.get('cost') else ''
-    o += ''.join('<div><h5>%s</h5><p>%s</p></div>' % (lb, c[k]) for k, lb in (('rec', 'Рекомендация'), ('risk', 'Риски')) if c.get(k))
+    o += ''.join('<div><h5>%s</h5><p>%s</p></div>' % x for x in c.get('notes', []))
     price = c.get('price')
-    if isinstance(price, (tuple, list)):
-        o += '<p class="offer-price">%s<s>%s</s><b>%s</b></p>' % ('<span>%s</span>' % price[0] if price[0] else '', price[1], price[2])
-    o += '<div><h5>Условия</h5><ul>%s</ul></div>' % ''.join('<li>%s</li>' % x for x in c['terms']) if c.get('terms') else ''
-    foot = ('<span class="price">%s</span>' % price if isinstance(price, str) else '') + (c.get('button') or '')
+    foot = ('<span class="price">%s</span>' % price if price else '') + (c.get('button') or '')
     o += '<div class="svc-foot">%s</div>' % foot if foot else ''
-    img = ph(c['img'], '3x2', kind='Карта' if c.get('map') else 'Изображение') if c.get('img') else ''
+    img = ph(c['img'], '3x2') if c.get('img') else ''
+    if tag_on_img:
+        img = '<div class="svc-media">%s%s</div>' % (img, '<span class="svc-tag">%s</span>' % cap if cap else '')
     tag, attr = ('a', ' href="%s"' % c['href']) if c.get('href') and not links else ('article', '')
-    return '<%s class="card svc%s"%s>%s<div class="svc-body">%s</div></%s>' % (tag, ' svc-h' if horizontal else '', attr, img, o, tag)
+    return '<%s class="%s"%s>%s<div class="svc-body">%s</div></%s>' % (tag, 'card svc svc-h' if horizontal else 'svc svc-v', attr, img, o, tag)
 
 
 def img_cards(items, variant='grid', cols=3, h=None, id=None, alt=False, note=None, demo=False, card='v'):
-    """Две секции библиотеки: «Карточки с изображением» (вертикальные: сервисы, направления, акции, новости, кейсы, офисы)
-    и card='h' — «Горизонтальные карточки сервисов» в две колонки (каталоги: несколько таких секций подряд — группы сервисов). Состав карточки — в img_card.
+    """Две секции библиотеки: «Карточки с фото» (вертикальные: направления, акции, новости, кейсы)
+    и card='h' — «Горизонтальные карточки с фото» в две колонки (каталоги: несколько таких секций подряд — группы сервисов; «Связанные сервисы»). Состав карточки — в img_card.
     variant='slider' — слайдер, три карточки в ряду (для 4 и больше); demo=True — пометка «демо» в подписи, пока материал вымышленный."""
     cards = ''.join(img_card(c, demo, card == 'h') for c in items)
     n = '<p class="note-foot">%s</p>' % note if note else ''
@@ -212,9 +216,17 @@ def img_cards(items, variant='grid', cols=3, h=None, id=None, alt=False, note=No
     return sec(inner, id=id, alt=alt, h=h)
 
 
+def offices(items, h=None, id='offices', alt=True):
+    """Уникальная секция страницы «Контакты»: офисы в две колонки. items = [(город, адрес, [строки мелким текстом]), ...].
+    Карточка: заглушка карты 3:2, город, адрес, строки (вид офиса, режим работы). В библиотеку не входит."""
+    card = lambda city, addr, lines: ('<article class="svc svc-v">%s<div class="svc-body"><h3>%s</h3><p class="muted">%s</p>%s</div></article>'
+                                      % (ph('офис на карте, ' + city, '3x2', kind='Карта'), city, addr, ''.join('<p class="muted small">%s</p>' % x for x in lines)))
+    return sec('<div class="grid g2">%s</div>' % ''.join(card(*x) for x in items), id=id, alt=alt, h=h)
+
+
 def title_link(title, href):
     """Заголовок секции — ссылка со стрелкой (группы сервисов в каталоге)."""
-    return '<a href="%s">%s<span class="arrow" aria-hidden="true"> →</span></a>' % (href, title)
+    return '<a href="%s">%s<span class="arrow"> <i class="bi bi-chevron-right" aria-hidden="true"></i></span></a>' % (href, title)
 
 
 # ------------------------------------------------------------------ Изображение + текст
@@ -249,7 +261,7 @@ def icon_card(it, k=1, frame=True, id=None):
         wide = isinstance(m, (list, tuple))
         pid = '%s-pop-%d' % (id or 'ic', k)
         body += ('<div class="pop"><button type="button" class="dc-more" data-pop aria-expanded="false" aria-controls="%s">Подробнее</button>'
-                 '<div class="pop-box%s" id="%s" role="group" aria-label="%s" hidden><button type="button" class="pop-x" data-pop-close aria-label="Закрыть">×</button>%s</div></div>'
+                 '<div class="pop-box%s" id="%s" role="group" aria-label="%s" hidden><button type="button" class="pop-x" data-pop-close aria-label="Закрыть"><i class="bi bi-x-lg" aria-hidden="true"></i></button>%s</div></div>'
                  % (pid, ' wide' if wide else '', pid, it['title'], ''.join('<div>%s</div>' % x for x in (m if wide else [m]))))
     body += '<div class="inc-foot">%s</div>' % it['button'] if it.get('button') else ''
     tag, attr = ('a', ' href="%s"' % it['href']) if it.get('href') else ('div', '')
@@ -283,9 +295,9 @@ PRICE_NOTE = ('* Цены указаны ориентировочно. Стои�
 # ------------------------------------------------------------------ Таблицы
 def _cell(c):
     if c is True:
-        return '<span class="t-y" aria-label="Входит">✓</span>'
+        return '<span class="t-y" role="img" aria-label="Входит">%s</span>' % I('check-lg')  # check-lg — толще, под жирное «входит»
     if c is False:
-        return '<span class="t-n" aria-label="Не входит">—</span>'
+        return '<span class="t-n" role="img" aria-label="Не входит">%s</span>' % I('dash-lg')
     return c
 
 
@@ -415,12 +427,14 @@ def _steps_v(items):
 
 
 def steps(items, h=None, id=None, alt=False):
-    """Шаги в ряд. items = [(название, описание), ...]; строка вместо пары — шаг без описания."""
+    """Шаги: крупный номер «01.», под ним название и описание; без карточек и линий (вариант S3, утверждён 2026-12-04).
+    В ряду до 5 шагов, шестой и следующие переходят в следующие ряды.
+    items = [(название, описание), ...]; строка вместо пары — шаг без описания."""
     out = ''
     for i, it in enumerate(items, 1):
         t, d = (it, None) if isinstance(it, str) else it
-        out += '<div class="step"><span class="step-n">%d</span><h4>%s</h4>%s</div>' % (i, t, '<p>%s</p>' % d if d else '')
-    return sec('<div class="steps">%s</div>' % out, id=id, alt=alt, h=h)
+        out += '<div class="step"><span class="step-num">%02d.</span><div class="step-t"><h4>%s</h4>%s</div></div>' % (i, t, '<p>%s</p>' % d if d else '')
+    return sec('<div class="steps" style="--n:%d">%s</div>' % (min(len(items), 5), out), id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Почему МСГ
@@ -433,7 +447,7 @@ def why_block(items, figures, title='Почему МСГ', lead=None, id='why', 
         return sec(nums + n, id=id, alt=alt, h=h)
     cards = ''.join('<div class="adv"><span class="ico">%s</span><h4>%s</h4><p>%s</p></div>' % i for i in items)
     return sec('<div class="grid g%d">%s</div><div class="why-nums">%s</div>%s' % (min(len(items), 4), cards, nums, n),
-               id=id, alt=alt, h=h or head(title, lead, right='<a class="link-more" href="%s">О компании →</a>' % L('about')))
+               id=id, alt=alt, h=h or head(title, lead, right='<a class="link-more" href="%s">О компании <i class="bi bi-chevron-right" aria-hidden="true"></i></a>' % L('about')))
 
 
 # ------------------------------------------------------------------ Расчёт
@@ -560,12 +574,16 @@ def reviews(items, h=None, csi=None, id=None, alt=False, demo=True):
         name, city, svc, text, date = r
         ini = ''.join(x[0] for x in name.split()[:2])
         out += ('<article class="card rev"><div class="rev-who"><span class="ava">%s</span><div><b>%s</b><div class="caption">%s</div></div></div>'
-                '<div class="stars">★★★★★</div><p>%s</p><div class="caption">%s, %s%s</div></article>'
-                % (ini, name, city, text, svc, date, ', демо' if demo else ''))
+                '<div class="stars" role="img" aria-label="5 из 5">%s</div><p>%s</p><div class="caption">%s, %s%s</div></article>'
+                % (ini, name, city, I('star-fill') * 5, text, svc, date, ', демо' if demo else ''))
     return sec('<div class="slider"><div class="slider-track">%s</div>%s</div>' % (out, slider_nav()), id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Документы
+# тип файла → иконка Bootstrap Icons вместо надписи
+FILE_ICONS = {'PDF': 'filetype-pdf', 'DOCX': 'filetype-docx', 'DOC': 'filetype-doc', 'XLSX': 'filetype-xlsx', 'PPTX': 'filetype-pptx', 'ZIP': 'file-earmark-zip'}
+
+
 def documents(items, h=None, id=None, alt=False):
     """Карточки документов в две колонки: тип файла, название, подпись (необязательно), размер и дата. Карточка целиком — ссылка.
     items = [(название, 'PDF, 320 КБ, от 01.09.2026'[, ссылка]), ...] или [dict(title, caption, type, size, date, href)]."""
@@ -577,9 +595,9 @@ def documents(items, h=None, id=None, alt=False):
         else:
             kind, meta = f[1].split(', ', 1)
             title, cap, href = f[0], None, f[2] if len(f) > 2 else None
-        cards += ('<a class="card file" href="%s"%s><span class="file-type">%s</span>'
+        cards += ('<a class="card file" href="%s"%s><span class="file-type" role="img" aria-label="%s">%s</span>'
                   '<span class="file-body"><span class="file-title">%s</span>%s<span class="file-meta">%s</span></span></a>'
-                  % (href or '#', ' target="_blank" rel="noopener"' if href else '', kind, title,
+                  % (href or '#', ' target="_blank" rel="noopener"' if href else '', kind, I(FILE_ICONS.get(kind, 'file-earmark')), title,
                      '<span class="muted small">%s</span>' % cap if cap else '', meta))
     return sec('<div class="grid g2">%s</div>' % cards, id=id, alt=alt, h=h)
 
@@ -704,7 +722,7 @@ def form_fields(service=None, modal=False, kind=None, fields=None, extra=''):
         fields, send, ok = FORM_KINDS[kind]
         body = svc_line(service) + ask_fields(ex + extra) if kind == 'ask' else fields(extra)
         return ('<form class="form" novalidate>%s%s<button class="btn btn-primary btn-block" type="submit">%s</button></form>'
-                '<div class="success"><span class="ok">✓</span><h3>%s</h3><p class="muted">%s</p>'
+                '<div class="success"><span class="ok"><i class="bi bi-check-lg" aria-hidden="true"></i></span><h3>%s</h3><p class="muted">%s</p>'
                 '<button class="btn btn-secondary" type="button" data-reset>Отправить ещё одну</button></div>'
                 % (body, _agree(), send, OK_TITLES.get(kind, 'Заявка принята'), ok))
     cert = ('<div class="field only-cert"><label>Номер сертификата</label><input name="cert" placeholder="Например, ДС-000123"></div>'
@@ -719,7 +737,7 @@ def form_fields(service=None, modal=False, kind=None, fields=None, extra=''):
             '<div class="field"><label>E-mail</label><input name="email" type="email" placeholder="name@mail.ru"></div>%s%s'
             '<div class="field"><label>Комментарий</label><textarea name="comment" placeholder="Опишите ситуацию или вопрос"></textarea></div>'
             '%s<button class="btn btn-primary btn-block" type="submit">Отправить заявку</button>%s</form>'
-            '<div class="success"><span class="ok">✓</span><h3>Заявка принята</h3>%s'
+            '<div class="success"><span class="ok"><i class="bi bi-check-lg" aria-hidden="true"></i></span><h3>Заявка принята</h3>%s'
             '<button class="btn btn-secondary" type="button" %s>%s</button></div>'
             % (svc_line(service), ex + extra, cert, _agree(),
                ('<p class="form-hint"><span class="not-cert">Перезваниваем %s. </span>Срочная помощь по сертификату: <a href="tel:%s">%s</a>, круглосуточно</p>'
@@ -729,7 +747,7 @@ def form_fields(service=None, modal=False, kind=None, fields=None, extra=''):
 
 def modal_html():
     return ('<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-t"><div class="modal-box">'
-            '<button class="modal-x" aria-label="Закрыть">×</button><h3 id="modal-t">Оставить заявку</h3>'
+            '<button class="modal-x" aria-label="Закрыть"><i class="bi bi-x-lg" aria-hidden="true"></i></button><h3 id="modal-t">Оставить заявку</h3>'
             '<p class="muted" id="modal-s" style="margin-top:6px">Перезвоним, ответим на вопросы и поможем подобрать сервис</p>'
             '<div class="mtabs" role="tablist"><button data-mtab="buy" class="is-active">Хочу подключить сервис</button>'
             '<button data-mtab="cert">Уже есть сертификат</button><button data-mtab="partner">Партнёрство</button></div>'

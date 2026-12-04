@@ -11,8 +11,7 @@
   :root{--pad:24px}
   .ha-top,.hd-bar,.it,.lead-sec,.partner,.promo{grid-template-columns:1fr}
   .g3{grid-template-columns:repeat(2,1fr)}
-  .steps{grid-auto-flow:row}
-  .step:not(:last-child)::after{display:none}
+  .steps{grid-template-columns:repeat(min(var(--n),3),minmax(0,1fr))}
   .slider-track{grid-auto-columns:calc((100% - 24px)/2)}
   .promo-sec .slider-track{grid-auto-columns:calc(100% - 48px)}
   .ha-top{gap:24px}
@@ -44,7 +43,7 @@
   .crumbs{white-space:nowrap}
   .crumbs > *{display:none}
   .crumbs > a:last-child{display:flex;align-items:center;gap:8px;height:44px;min-width:0}
-  .crumbs > a:last-child::before{content:"\2190";font-size:var(--fs-m)}
+  .crumbs > a:last-child::before{content:"\F284";font-family:bootstrap-icons;font-weight:normal;font-style:normal;font-size:var(--fs-m);vertical-align:-.125em}
   .hd-crumbs{padding-top:8px}
   .hd-crumbs > a:last-child{color:var(--text-inverse-primary)}
   .hd-photo:has(.hd-crumbs) .hd-text{padding-top:20px}

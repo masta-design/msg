@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Библиотека секций — страница для команды."""
 from common import *  # noqa: F401,F403 — общие секции, шапка, данные
-from lib_settings import F, FL, FT, opt, N, cfg_block, accordion_demo
+from lib_settings import F, FL, FT, opt, N, cfg_block, accordion_demo, img_cards_demo
 
 
 # Секции библиотеки: название → якорь (имя функции в _shared/blocks.py; якорь не меняется при переименовании).
@@ -64,22 +64,11 @@ def p_blocks():
 
     # === Сервисы и состав
 
-    cards6 = [dict(img='фото, 3:2', cat='Категория', title='Заголовок карточки', desc=FT, price='от 0 000 ₽', href='#'),
-              dict(img='изображение направления, 3:2', title='Заголовок карточки', text=FT, href='#', links=[('Ссылка', '#', '0 000 ₽')] * 3),
-              dict(img='изображение акции, 3:2', until='До 00 месяца', title='Заголовок акции', text=FT, price=('Подпись к цене', '0 000 ₽', '0 000 ₽'),
-                   terms=['Условие', 'Условие'], button=btn('Действие', '#', 'secondary')),
-              dict(img='изображение новости, 3:2', date='00.00.0000', tag='Рубрика', title='Заголовок новости до двух строк', text=FT, href='#'),
-              dict(img='фото находки, 3:2', title='Заголовок кейса', rec=FL, risk=FT, cost='0 000 ₽'),
-              dict(img='офис на карте, город, 3:2', map=True, title='Город', text='Индекс, город, улица, дом, офис', lines=[FT])]
-    o += A('Карточки с фото',
-           [opt('Вид', 'view', [('grid', 'сетка'), ('slider', 'слайдер')]),
-            opt('Колонки', 'cols', [('2', '2'), ('3', '3')], when=('view', ['grid']), default='3')],
-           lambda view, cols: img_cards(cards6, variant=view, cols=int(cols), note='Сноска под карточками.',
-                                        h=head(F, FL, right='<a class="link-more" href="#">Ссылка справа →</a>')))
+    o += A('Карточки с фото', *img_cards_demo())
     sh = dict(img='фото, 3:2', term='Срок', title='Заголовок карточки', desc=FT, price='от 0 000 ₽', href='#')
     o += A('Горизонтальные карточки с фото',
            render=lambda: img_cards([sh, sh, sh, dict(sh, price=None)], card='h', note='Сноска под карточками.',
-                                    h=head(B.title_link(F, '#'), FL, right='<a class="link-more" href="#">Ссылка справа →</a>')))
+                                    h=head(B.title_link(F, '#'), FL, right='<a class="link-more" href="#">Ссылка справа <i class="bi bi-chevron-right" aria-hidden="true"></i></a>')))
 
     wt = '<p>%s</p><h5>Не входит</h5><ul><li>Пункт</li></ul>' % FL
 
@@ -90,7 +79,7 @@ def p_blocks():
                  dict(ico=I('building-gear'), title='Карточка целиком ссылка', text=FT, href='#'),
                  dict(ico=I('star'), title='Название позиции', text=FT, button=btn('Действие', '#', 'secondary')),
                  dict(ico=I('search'), title='Тип работ', list=['Работа', 'Работа', 'Работа'], more=[wt, wt])]
-        acts = (btn('Кнопка', '#', 'secondary'), '<a class="link-more" href="#">Текстовая ссылка →</a>')
+        acts = (btn('Кнопка', '#', 'secondary'), '<a class="link-more" href="#">Текстовая ссылка <i class="bi bi-chevron-right" aria-hidden="true"></i></a>')
         kw = (dict(h=head(F, FL, right='<div class="btns">%s%s</div>' % acts)) if head_ == 'top' else dict(intro=(F, [FL], acts[0], acts[1])))
         return icon_cards(items, cols=int(cols), frame=frame == 'yes', img='изображение объекта, 21:9', note='Сноска под карточками.', id='ic-demo', **kw)
 
@@ -126,13 +115,13 @@ def p_blocks():
 
 
     # === Процесс
-    o += A('Шаги', [opt('Шагов', 'n', N(3, 8), default='4')], lambda n: steps([('Шаг процесса', FT)] * int(n), h=head(F)))
+    o += A('Шаги', [], lambda: steps([('Шаг процесса', FT)] * 7, h=head(F)))  # 7 шагов: видно, как шестой и седьмой переходят во второй ряд
 
     # === Доверие
     figs = [('000+', 'подпись к значению'), ('00/0', 'подпись к значению'), ('0,0', 'подпись к значению'), ('00 000', 'подпись к значению')]
     o += A('Преимущества и цифры', [opt('Преимущества', 'adv', [('yes', 'есть'), ('no', 'нет')])],
            lambda adv: why_block([(I('star'), 'Преимущество', FT)] * 4 if adv == 'yes' else None, figs, id='s-why', note='Источник данных.',
-                                 h=head(F, FL, right='<a class="link-more" href="#">Ссылка справа →</a>')))
+                                 h=head(F, FL, right='<a class="link-more" href="#">Ссылка справа <i class="bi bi-chevron-right" aria-hidden="true"></i></a>')))
     o += A('Сравнение', render=lambda: vs_table(['Вариант 1', 'Вариант 2'], [['Параметр сравнения', 'Значение варианта 1', 'Значение варианта 2']] * 4, h=head(F)))
     o += A('Отзывы', render=lambda: reviews([('Имя Фамилия', 'Город', 'Услуга', FL, 'месяц 2026')] * 4, h=head(F)))
     o += A('Логотипы', render=lambda: partners_slider(F, FL, ['партнёр %d' % i for i in range(1, 9)]))

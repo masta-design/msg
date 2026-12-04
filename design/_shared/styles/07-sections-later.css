@@ -28,7 +28,7 @@
 .file{display:flex;gap:16px;align-items:flex-start;padding:20px;color:var(--text-primary)}
 .file:hover{text-decoration:none;border-color:var(--border-strong);color:var(--text-primary)}
 .file:hover .file-title{color:var(--text-link)}
-.file-type{flex:0 0 56px;height:56px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-strong);border-radius:8px;font-size:var(--fs-s);font-weight:var(--fw-bold);color:var(--text-secondary)}
+.file-type{flex:0 0 56px;height:56px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-strong);border-radius:8px;font-size:28px;color:var(--text-primary)}
 .file-body{display:flex;flex-direction:column;gap:4px;min-width:0}
 .file-title{font-weight:var(--fw-bold)}
 .file-meta{font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
@@ -78,7 +78,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 /* ---------- Направления ---------- */
 .svc h3 a{color:var(--text-primary)}
 .svc h3 a:hover{color:var(--text-link);text-decoration:none}
-.svc h3 .arrow{color:var(--text-link)}
+.svc h3 .arrow{white-space:nowrap}
 .svc-body ul.svc-links{padding-left:0;color:inherit;font-size:inherit;line-height:inherit;gap:0}
 .svc-links li{padding:6px 0}
 
@@ -89,7 +89,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 /* ---------- Цена в hero: строка под ценой ---------- */
 .hero-under{color:var(--text-secondary);max-width:560px}
 .svc-links li:has(.caption){display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.svc-links li .caption{white-space:nowrap}
+.svc-links li .caption{white-space:nowrap;font-size:inherit;line-height:inherit}
 
 /* ---------- Как подключить и как пользоваться ---------- */
 .cn{display:flex;flex-direction:column;gap:28px;padding:40px}
@@ -111,12 +111,12 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 
 /* ---------- Карточки со значком: кнопка «Подробнее» с окошком ---------- */
 .dc-more{font-weight:var(--fw-bold);color:var(--text-link)}
-.dc-more::after{content:" +"}
+.dc-more::after{content:"\F64D";font-family:bootstrap-icons;font-weight:normal;font-style:normal;margin-left:6px;vertical-align:-.125em}
 
 .pop{position:relative;margin-top:auto}
 .pop > .dc-more{border:0;background:none;padding:0;font:inherit;font-weight:var(--fw-bold);cursor:pointer}
 .pop > .dc-more:hover{color:var(--text-link-hover)}
-.pop > .dc-more[aria-expanded="true"]::after{content:" \2212"}
+.pop > .dc-more[aria-expanded="true"]::after{content:"\F63B"}
 .pop-box{position:absolute;left:-8px;right:-8px;top:calc(100% + 8px);z-index:20;padding:20px 48px 20px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 12px 40px rgba(0,0,0,.16)}
 .pop-box[hidden]{display:none}
 .pop-box.up{top:auto;bottom:calc(100% + 8px)}
@@ -200,9 +200,9 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .geo-res:not(:empty){margin-bottom:32px}
 .geo-hit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:8px 24px;padding:14px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r-card)}
 .geo-hit ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
-.geo-hit li::before{content:"\2713";margin-right:8px;color:var(--text-link);font-weight:var(--fw-bold)}
+.geo-hit li::before{content:"\F272";font-family:bootstrap-icons;font-weight:normal;font-style:normal;margin-right:8px;color:inherit;vertical-align:-.125em}
 .geo-hit li.off{color:var(--text-secondary)}
-.geo-hit li.off::before{content:"\2014";color:var(--text-secondary)}
+.geo-hit li.off::before{content:"\F2EA"}
 .geo-hit:has(> .btn){grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) auto;align-items:center}
 button.link-more{padding:0;border:0;background:none;font-family:inherit;font-size:var(--fs-m);line-height:24px;color:var(--text-link);cursor:pointer}
 button.link-more:hover{color:var(--text-link-hover)}
@@ -301,3 +301,6 @@ button.link-more:hover{color:var(--text-link-hover)}
 .po-res b{display:block;margin:8px 0 4px;font-size:24px;line-height:32px;white-space:nowrap}
 .po-res small{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 @media (max-width:768px){.po-card{padding:20px}.po-res{grid-template-columns:1fr}}
+
+/* ---------- Иконки рядом с текстом (Bootstrap Icons): цвет текста, без сдвига по базовой линии ---------- */
+.link-more .bi,.search-all .bi,.arrow .bi{vertical-align:-.125em}

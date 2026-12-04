@@ -70,6 +70,6 @@ def p_home():
               ('Как отказаться и вернуть деньги?', 'Подайте заявление на странице <a href="%s">«Отказ от договора и возврат»</a>. Там указаны сроки и условия.' % L('refund'))],
              id='faq', title='Вопросы и ответы', service=S)
     return (h + sn + tb + sc + vd + cn + wy + rv + fq + docs_std(S)
-            + related(['checkup', 'acceptance', 'appraisal', 'fin'], alt=True)
+            + related(['checkup', 'acceptance', 'appraisal'], alt=True)
             + lead_form('Оформить Домовой сервис', 'Оставьте контакты, и мы поможем выбрать тариф и оформить сертификат.',
                         ['Ответим в течение 30 минут', 'Поможем выбрать тариф'], service=S, alt=True))

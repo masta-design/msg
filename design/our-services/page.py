@@ -11,7 +11,7 @@ def p_services():
               ('Для авто', 'Помощь на дороге, скидки в автосервисах, защита шин и дисков', L('auto'), ['tech', 'drive', 'tires'], ('Сравнить сервисы для авто', L('auto', 'compare'))),
               ('Для жизни', 'Юрист, налоги, защита от мошенников', L('life'), ['fin', 'multi', 'expert', 'legal'], ('Сравнить сервисы для жизни', L('life', 'compare')))]
     # группа — секция горизонтальных карточек; заголовок ведёт на каталог направления, справа ссылка на сравнение
-    more = lambda g: '<a class="link-more" href="%s">%s →</a>' % (g[4][1], g[4][0]) if len(g) > 4 else None
+    more = lambda g: '<a class="link-more" href="%s">%s <i class="bi bi-chevron-right" aria-hidden="true"></i></a>' % (g[4][1], g[4][0]) if len(g) > 4 else None
     svc = ''.join(img_cards([CARDS[k] for k in g[3]], card='h', h=head(B.title_link(g[0], g[2]), g[1], right=more(g)),
                             note=B.PRICE_NOTE if i == len(groups) - 1 else None) for i, g in enumerate(groups))
     fq = faq([('Чем вы отличаетесь от агрегаторов?', 'Агрегатор сводит вас с исполнителем, а риск качества остаётся на вас. Мы работаем с исполнителями по договорам, контролируем работу и отвечаем перед клиентом за результат.'),

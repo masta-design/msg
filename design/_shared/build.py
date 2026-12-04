@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 import blocks as B  # noqa: E402
 from common import C, L, header, footer  # noqa: E402
 from typo import nbsp  # noqa: E402
-from demo import NEWS  # noqa: E402
+from demo import NEWS, OFFERS_CLIENTS  # noqa: E402
 
 # (папка, функция в page.py, заголовок вкладки, активный пункт меню, хлебные крошки)
 SVC = lambda *more: C(('Наши сервисы', L('services')), ('Сервисы для недвижимости', L('realty')), *more)
@@ -46,6 +46,7 @@ PAGES = [
     ('news', 'p_news', 'Новости', 'info', lambda: C(('Новости', None))),
     ('news-article', 'p_article', NEWS[0]['title'], 'info', lambda: C(('Новости', L('news')), ('Новость', None))),
     ('promo', 'p_promo', 'Акции', 'promo', lambda: C(('Акции', None))),
+    ('promo-article', 'p_offer', OFFERS_CLIENTS[0]['title'], 'promo', lambda: C(('Акции', L('promo')), ('Акция', None))),
     ('library', 'p_blocks', 'Библиотека секций', '', lambda: C(('Библиотека секций', None))),
     ('consent', 'p_consent', 'Согласие на обработку персональных данных', '', lambda: C(('Согласие на обработку персональных данных', None))),
     ('privacy', 'p_privacy', 'Политика обработки персональных данных', '', lambda: C(('Политика обработки персональных данных', None))),

@@ -5,7 +5,7 @@ import itertools
 import json
 import re
 
-from blocks import ann, btn, accordion
+from blocks import ann, btn, accordion, img_cards, head
 
 F = 'Заголовок секции до двух строк'
 FL = 'Короткое пояснение к секции: одно-два предложения о том, что здесь находится и зачем пользователю это знать.'
@@ -71,5 +71,17 @@ def accordion_demo():
            'Группа', ('Заголовок пункта', 'Подзаголовок пункта', body), ('Заголовок пункта', FL)]
     det = [d if isinstance(d, str) or len(d) == 2 else (None,) + d for d in det]
     # кнопка, ссылка и подзаголовок — контент: заполняются или нет на усмотрение редактора, отдельной настройки нет
-    return ([], lambda: accordion(det, F, FL, link='<a class="link-more" href="#">Ссылка на раздел →</a>',
+    return ([], lambda: accordion(det, F, FL, link='<a class="link-more" href="#">Ссылка на раздел <i class="bi bi-chevron-right" aria-hidden="true"></i></a>',
                                   ask=btn('Действие'), note='Сноска к списку.'))
+
+
+def img_cards_demo():
+    """«Карточки с фото»: (настройки, render)."""
+    cards6 = [dict(img='изображение направления, 3:2', title='Заголовок карточки', text=FT, href='#', links=[('Ссылка', '#', '0 000 ₽')] * 3),
+              dict(img='изображение акции, 3:2', until='До 00 месяца', title='Заголовок акции', text=FT, href='#'),
+              dict(img='изображение новости, 3:2', date='00.00.0000', title='Заголовок новости до двух строк', text=FT, href='#'),
+              dict(img='фото находки, 3:2', title='Заголовок кейса', notes=[('Заголовок пункта', FL), ('Заголовок пункта', FT)], cost='0 000 ₽')]
+    settings = [opt('Вид', 'view', [('grid', 'сетка'), ('slider', 'слайдер')]),
+                opt('Колонки', 'cols', [('2', '2'), ('3', '3')], when=('view', ['grid']), default='3')]
+    return settings, lambda view, cols: img_cards(cards6, variant=view, cols=int(cols), note='Сноска под карточками.',
+                                                  h=head(F, FL, right='<a class="link-more" href="#">Ссылка справа <i class="bi bi-chevron-right" aria-hidden="true"></i></a>'))

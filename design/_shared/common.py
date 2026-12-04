@@ -35,7 +35,7 @@ def search_box():
            '<a href="%s"><span>Домовой сервис</span><span class="caption">Недвижимость</span></a>'
            '<a href="%s"><span>Чекап недвижимости</span><span class="caption">Недвижимость</span></a>'
            '<a href="%s"><span>Техпомощь на дороге</span><span class="caption">Авто</span></a></div>'
-           '<a class="search-all" href="%s">Все сервисы →</a></div></div>'
+           '<a class="search-all" href="%s">Все сервисы <i class="bi bi-chevron-right" aria-hidden="true"></i></a></div></div>'
            % (L('home-service'), L('home-service'), L('acceptance'), L('appraisal'), L('roadside'),
               L('home-service'), L('checkup'), L('roadside'), L('services')))
 
@@ -210,9 +210,11 @@ def life_cards():
 
 
 def related(keys, alt=False, group='realty'):
+    """«Связанные сервисы»: только сервисы того же направления (group), без текущего."""
     page, text = RELATED_ALL[group]
-    return img_cards([CARDS[k] for k in keys], variant='slider', id='related', alt=alt,
-                         h=head('Связанные сервисы', right='<a class="link-more" href="%s">%s →</a>' % (L(page), text)))
+    # «Горизонтальные карточки с фото», как в каталогах; в карточках цена — сноска об ориентировочных ценах
+    return img_cards([CARDS[k] for k in keys], card='h', id='related', alt=alt, note=B.PRICE_NOTE,
+                         h=head('Связанные сервисы', right='<a class="link-more" href="%s">%s <i class="bi bi-chevron-right" aria-hidden="true"></i></a>' % (L(page), text)))
 
 
 # Общие цифры компании, одинаковые на всех страницах
