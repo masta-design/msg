@@ -118,7 +118,7 @@ def hero_media(label, ratio, video=None):
 
 
 def hero(variant='A', h1='', lead=None, bullets=None, buttons=None, img=None, price=None, video=None, under=None, offer=None, caption=None,
-         bar_buttons=None):
+         bar_buttons=None, price_note=None):
     """A — заголовок и подзаголовок слева, список, кнопки и строка under справа, ниже фото по ширине контента;
     C — компактный, без кнопок;
     D — фото на всю ширину экрана, на нём заголовок, подзаголовок, список, кнопки (buttons) и строки caption (строка или список, можно со ссылками).
@@ -141,7 +141,7 @@ def hero(variant='A', h1='', lead=None, bullets=None, buttons=None, img=None, pr
         terms = ''.join('<span class="hero-under">%s</span>' % x for x in (under, offer) if x)
         t = '<div class="hd-terms">%s</div>' % terms if terms else ''
         bb = '<div class="btns">%s</div>' % ''.join(bar_buttons) if bar_buttons else ''
-        note = '<p class="caption hero-note">%s</p>' % PRICE_NOTE if price else ''
+        note = '<p class="caption hero-note">%s</p>' % (price_note or PRICE_NOTE) if price else ''  # price_note — своя сноска вместо PRICE_NOTE
         return '<section class="hero hero-d">%s<div class="wrap"><div class="hd-bar">%s%s%s</div>%s</div></section>' % (photo, pr, t, bb, note)
     u = '<p class="hero-under">%s</p>' % under if under else ''
     body = '<div class="hero-body"><h1>%s</h1>%s%s%s%s</div>' % (h1, l, bl, bt, u)
@@ -306,7 +306,7 @@ def tariff_table(title, cols, groups, lead=None, note=None, id=None, alt=False, 
             items += ['<div class="tf-c" style="grid-row:%d;grid-column:%d">%s</div>' % (r, i + 2, _cell(v)) for i, v in enumerate(vals)]
     r += 1
     for i, c in enumerate(cols):
-        b = (btn('Подробнее', c['href'], 'secondary') if c.get('href')
+        b = c.get('button') or (btn('Подробнее', c['href'], 'secondary') if c.get('href')
              else btn('Оформить', '#', 'primary', M('buy', service, re.sub('<[^>]+>', '', c['name']))))
         ex = ''.join('<span>%s</span>' % x for x in c.get('extra', []))
         items.append('<div class="tf-f" style="grid-row:%d;grid-column:%d"><div class="tf-price"><b>%s</b><span>%s</span>%s</div>%s</div>'
@@ -385,8 +385,11 @@ def accordion(items, h=None, side=None, ask=None, flat=False, service=None, note
         if ask == 'partner':
             text, b = ('Напишите в сервисный отдел на <a href="mailto:%s">%s</a> или оставьте заявку.' % (PARTNER_MAIL, PARTNER_MAIL),
                        btn('Оставить заявку', '#form', 'primary'))
-        inner = ('<div class="faq-grid">%s<aside class="ask"><span class="ico">💬</span><h4>Не нашли ответ?</h4><p class="muted">%s</p>%s</aside></div>'
-                 % (inner, text, b))
+        t4 = 'Не нашли ответ?'
+        if isinstance(ask, tuple):  # своя плашка: (заголовок, текст, кнопка)
+            t4, text, b = ask
+        inner = ('<div class="faq-grid">%s<aside class="ask"><span class="ico">💬</span><h4>%s</h4><p class="muted">%s</p>%s</aside></div>'
+                 % (inner, t4, text, b))
     inner += '<p class="note-foot">%s</p>' % note if note else ''
     if side:
         left = '<div class="acc-side-h"><h2>%s</h2>%s</div>' % (side[0], '<p class="lead">%s</p>' % side[1] if side[1] else '')
@@ -730,11 +733,13 @@ def modal_html():
                form_fields(kind='sales'), form_fields(kind='contractor')))
 
 
-def lead_form(title, text, bullets=None, service=None, id='form', alt=True, kind=None, email=None, fields=None, extra=''):
+def lead_form(title, text, bullets=None, service=None, id='form', alt=True, kind=None, email=None, fields=None, extra='', contact=None):
     """kind — вид формы из FORM_KINDS; email = (адрес, подпись) показывается вместо телефона;
     fields — дополнительные поля, по умолчанию из SERVICE_FIELDS; extra — готовый HTML ещё одного поля."""
     b = check_list(bullets) if bullets else ''
-    contact = ('<a class="phone-big" href="tel:%s">%s</a><span class="caption">Круглосуточно, бесплатно по России</span>' % (PHONE_TEL, PHONE)
+    # contact = (значение, подпись) — свой контакт вместо телефона МСГ
+    contact = ('<a class="phone-big" href="#">%s</a><span class="caption">%s</span>' % contact if contact else
+               '<a class="phone-big" href="tel:%s">%s</a><span class="caption">Круглосуточно, бесплатно по России</span>' % (PHONE_TEL, PHONE)
                if not email else '<a class="phone-big" href="mailto:%s">%s</a><span class="caption">%s</span>' % (email[0], email[0], email[1]))
     inner = ('<div class="lead-sec"><div class="it-body"><h2>%s</h2><p class="lead">%s</p>%s'
              '<div class="phone-box">%s</div></div>'
@@ -743,11 +748,11 @@ def lead_form(title, text, bullets=None, service=None, id='form', alt=True, kind
 
 
 # ------------------------------------------------------------------ CTA
-def cta(title, sub=None, button=None, phone=True, icon=None, id=None, alt=False):
-    """phone='big' — крупный телефон."""
+def cta(title, sub=None, button=None, phone=True, icon=None, id=None, alt=False, number=None):
+    """phone='big' — крупный телефон; number — свой номер вместо телефона МСГ."""
     i = '<span class="ico">%s</span>' % icon if icon else ''
     s = '<p class="muted">%s</p>' % sub if sub else ''
-    p = '<a class="%s" href="tel:%s">%s</a>' % ('phone-big' if phone == 'big' else 'tel', PHONE_TEL, PHONE) if phone else ''
+    p = '<a class="%s" href="tel:%s">%s</a>' % ('phone-big' if phone == 'big' else 'tel', re.sub(r'[^\d+]', '', number) if number else PHONE_TEL, number or PHONE) if phone else ''
     inner = ('<div class="cta">%s<div class="cta-body"><h3>%s</h3>%s</div>%s%s</div>'
              % (i, title, s, p, button or ''))
     return sec(inner, id=id, alt=alt)
@@ -777,9 +782,10 @@ def connect_cols(columns, h=None, id=None, alt=False):
     return two_cards([dict(title=t, sub=sub, steps=st, foot=foot) for t, sub, st, foot in columns], h=h, id=id, alt=alt)
 
 
-def phone_box():
-    return ('<div class="phone-box"><a class="phone-big" href="tel:%s">%s</a><span class="caption">Круглосуточно, бесплатно по России</span></div>'
-            % (PHONE_TEL, PHONE))
+def phone_box(number=None, caption='Круглосуточно, бесплатно по России'):
+    """Телефон с подписью; по умолчанию телефон МСГ."""
+    return ('<div class="phone-box"><a class="phone-big" href="tel:%s">%s</a><span class="caption">%s</span></div>'
+            % (re.sub(r'[^\d+]', '', number) if number else PHONE_TEL, number or PHONE, caption))
 
 
 # ------------------------------------------------------------------ Партнёрам
@@ -830,6 +836,8 @@ def note_block(text, variant='info', link=None):
 
 # ------------------------------------------------------------------ Аннотация для P7
 def ann(bid, name, anchor, cfg=None):
-    """Пометка секции библиотеки: номер и название (кнопка над секцией), cfg — JSON настроек окна (см. A и CFG в library/page.py)."""
+    """Пометка секции библиотеки: название (кнопка над секцией) и якорь; bid — номер, пустой — без номера;
+    cfg — JSON настроек окна (см. A и CFG в library/page.py)."""
     c = ' data-settings="%s"' % cfg.replace('&', '&amp;').replace('"', '&quot;') if cfg else ''
-    return '<div class="ann" id="%s"%s><div class="wrap"><div class="ann-box"><span class="id">%s</span><b>%s</b></div></div></div>' % (anchor, c, bid, name)
+    i = '<span class="id">%s</span>' % bid if bid else ''
+    return '<div class="ann" id="%s"%s><div class="wrap"><div class="ann-box">%s<b>%s</b></div></div></div>' % (anchor, c, i, name)

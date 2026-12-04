@@ -19,7 +19,7 @@
   .hd-bar{gap:20px}
   .hd-terms{padding-left:0;border-left:0}
   .ftr-grid{grid-template-columns:1fr 1fr}
-  .toc{grid-template-columns:1fr 1fr}
+  .toc-list{columns:2}
 }
 @media (max-width:768px){
   :root{--h1-fluid:34px; --h2-fluid:28px}

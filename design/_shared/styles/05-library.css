@@ -32,11 +32,12 @@ main > [data-cfg][hidden]{display:none !important}
 .set-seg button{border:0;background:none;font:var(--fw-bold) var(--fs-s)/20px var(--font);color:var(--ann-ink);padding:2px 10px;border-radius:4px;cursor:pointer}
 .set-seg button.is-active{background:#fff;color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .ann-ready .page-tabs{padding-top:64px} /* место для ярлыка над вкладками */
-.toc{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.toc-list{columns:4;column-gap:32px}
 .toc h4{font-size:var(--fs-m);margin-bottom:10px}
 .toc li{padding:3px 0;font-size:var(--fs-s)}
 .toc li a{color:var(--text-secondary)}
 .toc li a:hover{color:var(--text-link)}
+.toc-list li{break-inside:avoid}
 .toc .id-s{display:inline-block;min-width:40px;margin-right:6px;color:var(--text-secondary);font-weight:var(--fw-bold)}
 
 /* P0 */

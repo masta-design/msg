@@ -561,7 +561,7 @@
     var anns = document.querySelectorAll('.ann');
     if (!anns.length) return;
     anns.forEach(function (ann) {
-      var code = ann.querySelector('.id').textContent;
+      var idEl = ann.querySelector('.id');
       var conf = JSON.parse(ann.getAttribute('data-settings') || '{"settings":[],"bg":false}');
       var g = { els: [], state: {}, conf: conf, alt: false };
       conf.settings.forEach(function (s) { g.state[s.key] = s.default; });
@@ -570,8 +570,8 @@
       }
       g.bg = conf.bg && g.els.some(function (el) { return el.matches('section.sec'); });
       ann._grp = g;
-      g.title = code + ' ' + ann.querySelector('.ann-box b').textContent;
-      // одна кнопка на секцию: номер и название; окно — название и настройки
+      g.title = (idEl ? idEl.textContent + ' ' : '') + ann.querySelector('.ann-box b').textContent;
+      // одна кнопка на секцию с названием; окно — название и настройки
       g.els.forEach(function (el) {
         var b = makeBtn(g.title), p = document.createElement('div');
         b.className = 'ann-tag ann-btn';
