@@ -675,3 +675,71 @@ document.querySelectorAll('[data-payout]').forEach(function (box) {
     if (e.target.matches('.geo [data-geo-find]')) clearPicked(e.target.closest('section'));
   });
 })();
+
+/* ---------- Демо-страница: варианты шапки H1 и H3 (убрать вместе с вариантами) ---------- */
+(function () {
+  function items(h) { return [].slice.call(h.querySelectorAll('[data-hx]')); }
+  function fit(h) {
+    var drop = h.querySelector('.hx-drop'), on = drop.querySelector('.hx-pane.is-on');
+    if (on) drop.style.height = on.offsetHeight + 'px';
+  }
+  function show(h, key) {
+    clearTimeout(h._t);
+    var prev = h.getAttribute('data-open');
+    if (prev === key) return;
+    var drop = h.querySelector('.hx-drop'), pane = drop.querySelector('[data-pane="' + key + '"]'), list = items(h);
+    var dir = prev ? (list.indexOf(h.querySelector('[data-hx="' + key + '"]')) > list.indexOf(h.querySelector('[data-hx="' + prev + '"]')) ? 1 : -1) : 0;
+    drop.querySelectorAll('.hx-pane').forEach(function (p) {
+      if (p === pane) return;
+      var was = p.classList.contains('is-on');
+      p.classList.remove('is-on', 'from-l', 'from-r');
+      if (was && dir) p.classList.add(dir > 0 ? 'from-l' : 'from-r');
+    });
+    pane.classList.remove('from-l', 'from-r');
+    if (dir) { pane.classList.add(dir > 0 ? 'from-r' : 'from-l'); void pane.offsetWidth; pane.classList.remove('from-l', 'from-r'); }
+    pane.classList.add('is-on');
+    fit(h);
+    list.forEach(function (b) { b.setAttribute('aria-expanded', b.getAttribute('data-hx') === key ? 'true' : 'false'); });
+    h.setAttribute('data-open', key);
+    h.classList.add('is-open');
+    h.closest('.hx-stage').classList.add('is-dim');
+  }
+  function hide(h) {
+    clearTimeout(h._t);
+    if (!h.classList.contains('is-open')) return;
+    h.removeAttribute('data-open');
+    h.classList.remove('is-open');
+    h.closest('.hx-stage').classList.remove('is-dim');
+    items(h).forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+  }
+  document.addEventListener('mouseover', function (e) {
+    var h = e.target.closest('.hx');
+    if (!h) return;
+    clearTimeout(h._t);
+    var b = e.target.closest('[data-hx]');
+    if (b) show(h, b.getAttribute('data-hx'));
+    else if (e.target.closest('.hx-bar .hx-item, .hx-bar .hx-logo, .hx-right')) h._t = setTimeout(function () { hide(h); }, 120);
+  });
+  document.addEventListener('mouseout', function (e) {
+    var h = e.target.closest('.hx');
+    if (h && !(e.relatedTarget && h.contains(e.relatedTarget))) h._t = setTimeout(function () { hide(h); }, 200);
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.hx [data-hx]');
+    if (b) { var h = b.closest('.hx'); if (h.getAttribute('data-open') === b.getAttribute('data-hx')) hide(h); else show(h, b.getAttribute('data-hx')); return; }
+    if (e.target.closest('.hx-dim')) { document.querySelectorAll('.hx.is-open').forEach(hide); return; }
+    var s = document.querySelector('.hx-search');
+    if (!s) return;
+    if (e.target.closest('[data-hx-search]')) {
+      document.querySelectorAll('.hx.is-open').forEach(hide);
+      s.hidden = false; s.querySelector('input').focus(); return;
+    }
+    if (!s.hidden && (e.target === s || e.target.closest('[data-hx-close]'))) s.hidden = true;
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.hx.is-open').forEach(hide);
+    var s = document.querySelector('.hx-search');
+    if (s) s.hidden = true;
+  });
+})();
