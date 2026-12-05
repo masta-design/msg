@@ -28,11 +28,11 @@
   --stats-py:48px; /* секция с цифрами — компактная полоса, вертикальные отступы меньше */
   --hero-top:32px; /* отступ hero от хлебных крошек */
   --hero-gap:96px; /* расстояние от hero до следующей белой секции */
-  --hdr-h:0px; --subnav-h:57px; /* --hdr-h: высота закреплённой шапки; на десктопе шапка не закреплена */
+  --hdr-h:72px; --hdr-vis:0px; --subnav-h:57px; /* --hdr-h: высота шапки; --hdr-vis: сколько шапка закрывает сверху сейчас (0, когда спрятана или не прилипла) */
   --font:'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px)}
+html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 16px)}
 body{margin:0;font-family:var(--font);font-size:var(--fs-m);line-height:24px;font-weight:var(--fw-regular);color:var(--text-primary);background:var(--bg);-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 a{color:var(--text-link);text-decoration:none}
@@ -92,16 +92,183 @@ ul.plain{list-style:none;margin:0;padding:0}
 .ms-fill{font-variation-settings:"FILL" 1,"wght" 300,"GRAD" 0,"opsz" 24}
 .ms-b{font-variation-settings:"FILL" 0,"wght" 500,"GRAD" 0,"opsz" 24}
 /* ==========================================================
-   G01 Хедер
+   G01 Хедер (шапка H1a-4, принята 2026-12-05)
    ========================================================== */
-.hdr{position:relative;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);transition:box-shadow .2s}
-.hdr.is-scrolled{box-shadow:0 2px 12px rgba(0,0,0,.06)}
-.hdr-top{height:72px;display:flex;align-items:center;gap:32px}
-.logo{display:flex;align-items:center;gap:12px;color:var(--text-primary);flex-shrink:0}
-.logo:hover{text-decoration:none;color:var(--text-primary)}
-.logo-mark{width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--text-inverse-primary);display:flex;align-items:center;justify-content:center;font-weight:var(--fw-bold);font-size:var(--fs-s);letter-spacing:.02em}
-.logo-name{font-weight:var(--fw-bold);font-size:var(--fs-l);line-height:22px}
-.logo-name small{display:block;font-weight:var(--fw-regular);font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+/* затемнение и размытие страницы при открытом меню и окне контактов (на компьютере) */
+.hx-dim{position:fixed;inset:0;z-index:55;background:rgba(17,17,17,.24);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
+html.hx-dimmed .hx-dim{opacity:1;pointer-events:auto}
+.hx-logo{display:block;flex-shrink:0;justify-self:start}
+.hx-logo img{display:block;width:auto;max-width:none}
+.hx-item{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 16px;border:0;border-radius:999px;background:none;font:var(--fw-medium) var(--fs-m)/1 var(--font);color:var(--text-primary);cursor:pointer;white-space:nowrap;transition:background .15s}
+.hx-item:hover{text-decoration:none;color:var(--text-primary)}
+.hx-item .ms{transition:transform .16s;color:var(--text-secondary)}
+.hx-item[aria-expanded="true"] .ms{transform:rotate(180deg)}
+.hx-right{display:flex;align-items:center;gap:8px}
+/* иконки телефона и поиска — без обводки */
+.hx-ico{width:48px;height:48px;flex-shrink:0;border:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-primary);font-size:22px;transition:background .15s}
+.hx-ico:hover{background:rgba(17,17,17,.06);color:var(--text-primary);text-decoration:none}
+.hx-right .btn{margin-left:16px}
+/* шапка при прокрутке: прилипает к верху; вниз — прячется, вверх — появляется. Подложки нет; когда прилипла, логотип становится меньше */
+/* шапка белая: на страницах без фото — сразу, на страницах с hero на всю ширину — после прокрутки; снизу тень 1px, когда прилипла */
+.hx{position:sticky;top:0;z-index:60;padding-top:env(safe-area-inset-top,0px);background:#fff;transition:transform .25s ease,background .2s,box-shadow .2s}
+.hx.is-stuck{box-shadow:0 1px 1px rgba(17,17,17,.08)}
+.hx.is-hidden{transform:translateY(-110%)}
+.hx-logo img{transition:height .2s,filter .2s}
+.hx.is-stuck .hx-bar .hx-logo img{height:40px}
+/* шапка прилипла и видна — подменю страницы и липкие заголовки встают под неё */
+html.hx-pinned{--hdr-vis:var(--hdr-h)}
+/* текущий раздел и текущая страница — синим */
+.hx .hx-item.is-cur,.hx .hx-item.is-cur .ms,.hx-prod.is-cur,.hx-prod.is-cur > .ms,.hx-m-ln.is-cur,.hx-acc summary .is-cur{color:var(--text-link)}
+/* управление с клавиатуры: заметная рамка фокуса */
+.hx :is(a,button,summary):focus-visible,.hx-search :is(a,button,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hx .hx-item:focus-visible{outline-offset:-2px}
+/* выпадающее окно: без тени; открывается быстро, содержимое соседних пунктов сменяется со сдвигом */
+.hx-drop{position:absolute;top:100%;background:#fff;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-6px);
+  transition:opacity .16s,transform .16s,height .22s ease,visibility 0s .16s}
+.hx.is-open .hx-drop{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s,height .22s ease}
+.hx-pane{position:absolute;top:0;left:0;right:0;opacity:0;visibility:hidden;transition:opacity .18s,transform .22s ease,visibility 0s .18s}
+.hx-pane.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .22s ease}
+.hx-pane.from-r{transform:translateX(40px)}
+.hx-pane.from-l{transform:translateX(-40px)}
+.hx-head{display:inline-flex;align-items:center;gap:2px;margin-bottom:12px;font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-medium);color:var(--text-secondary)}
+.hx-head:hover{color:var(--text-link);text-decoration:none}
+.hx-all{display:inline-flex;align-items:center;gap:2px;margin-top:24px;font-weight:var(--fw-medium)}
+/* пункт меню: крупное название и мелкое описание (контраст как в H3) */
+.hx-prod{display:flex;gap:14px;padding:10px 12px;margin:0 -12px;border-radius:8px;color:var(--text-primary);transition:background .12s}
+.hx-prod:hover{background:var(--bg-alt);text-decoration:none;color:var(--text-primary)}
+.hx-prod > .ms{flex-shrink:0;font-size:24px;margin-top:2px;color:var(--text-primary)}
+.hx-prod b{display:block;font-weight:var(--fw-medium);font-size:var(--h4-fluid);line-height:1.4}
+.hx-prod small{display:block;margin-top:2px;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+.hx-svc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+
+/* три зоны в одну строку, без подложки */
+/* высота строки 72px: отступы сверху и снизу 12px (было 24px) */
+.hx .hx-bar{position:relative;height:72px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:32px}
+/* меню — ссылки с шевронами без своей подложки */
+.hx-pill{display:flex;gap:2px;padding:4px}
+.hx .hx-item:hover,.hx .hx-item[aria-expanded="true"]{background:var(--bg-alt)}
+.hx .hx-right{justify-self:end}
+.hx .hx-drop{top:calc(100% + 8px);border-radius:16px}
+.hx .hx-pane{padding:32px 40px 36px}
+/* ширину и место окна задаёт скрипт (сервисы — широкое по центру, остальное — узкое под пунктом) */
+.hx .hx-drop{left:0;width:1160px}
+.hx .hx-pane{right:auto}
+.hx.is-open .hx-drop{transition:opacity .16s,transform .16s,height .22s ease,left .22s ease,width .22s ease}
+.hx .hx-pane[data-w]{padding:20px 28px 24px}
+.hx-col{display:flex;flex-direction:column;gap:4px}
+.hx .hx-prod b{font-size:var(--fs-l);line-height:26px}
+/* кнопки телефона и поиска — белые круги, как капсула меню */
+/* кнопки телефона и поиска: на белой шапке — светло-серые круги, на фото — белые с тенью 1px */
+.hx .hx-ico{background:var(--bg-alt)}
+.hx .hx-ico:hover,.hx .hx-ico[aria-expanded="true"]{background:var(--bg-alt);color:var(--text-link)}
+/* окно контактов: на компьютере — под кнопкой телефона, справа по её краю */
+.hx-cont-wrap{position:relative}
+.hx-cont{position:absolute;top:calc(100% + 18px);right:-64px;width:380px;background:#fff;border-radius:16px;padding:24px 28px 28px;z-index:6;
+  display:flex;flex-direction:column;align-items:flex-start;animation:hx-cont-in .16s ease}
+.hx-cont[hidden]{display:none}
+.hx-cont-t{font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-medium);color:var(--text-secondary);margin-bottom:4px}
+.hx-tel{font-size:var(--num-phone);line-height:1.3;font-weight:var(--fw-bold);color:var(--text-primary)}
+.hx-tel:hover{color:var(--text-link);text-decoration:none}
+.hx-cont-x,.hx-cont-call,.hx-cont-bg{display:none}
+.hx-cont-bg{position:fixed;inset:0;z-index:209;background:rgba(17,17,17,.4)}
+.hx-cont-dl{margin:24px 0 0;display:flex;flex-direction:column;gap:14px;width:100%}
+.hx-cont-dl dt{font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+.hx-cont-dl dd{margin:2px 0 0;line-height:24px}
+.hx-cont-dl dd a{font-weight:var(--fw-medium)}
+.hx-cont .hx-all{margin-top:20px}
+@keyframes hx-cont-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* логотип: 64px, на узком экране плавно до 48px (высота капсулы меню), не меньше */
+/* логотип 48px — высота капсулы меню */
+.hx-bar .hx-logo img{height:48px}
+/* меню — сразу за логотипом с промежутком 64px, кнопки справа */
+.hx .hx-bar{grid-template-columns:max-content max-content 1fr;column-gap:64px}
+.hx-burger,.hx-mnav{display:none}
+
+/* пункт «Ещё» */
+.hx-more-btn{display:none}
+.hx-more-col{gap:16px}
+.hx-more-sec .hx-head{margin:0 0 4px;pointer-events:none}
+.hx-more-sec[hidden]{display:none}
+/* пункты уходят в «Ещё» по одному — классы ставит скрипт по ширине строки */
+.hx .hx-pill .is-out{display:none}
+.hx.has-more .hx-pill .hx-more-btn{display:inline-flex}
+/* до 959px: логотип, телефон, поиск, бургер; меню — окно на весь экран, разделы аккордеоном */
+@media (max-width:959.98px){
+  :root{--hdr-h:56px}
+  .hx .hx-pill,.hx .hx-drop{display:none}
+  .hx .hx-right > .hx-lead{height:44px;margin:0 4px}
+  /* «Оставить заявку» скрывается, когда строке не хватает места (класс ставит скрипт); в меню она есть всегда */
+  .hx.no-lead .hx-right > .hx-lead{display:none}
+  .hx.is-stuck .hx-bar .hx-logo img{height:36px}
+  .hx .hx-bar{grid-template-columns:auto 1fr;height:56px;gap:16px}
+  .hx-bar .hx-logo img{height:44px}
+  .hx .hx-ico{width:44px;height:44px}
+  .hx .hx-burger{display:flex}
+  .hx-mnav{position:fixed;inset:0;z-index:220;background:#fff;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;animation:hx-in .16s ease}
+  .hx-mnav:not([hidden]){display:flex}
+  .hx-m-top{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;height:72px;padding:0 var(--pad)}
+  .hx-m-top .hx-logo img{height:44px}
+  .hx-m-top .hx-logo{display:flex;align-items:center;min-height:44px}
+  .hx-mnav .hx-ico{background:var(--bg-alt)}
+  .hx-m-body{padding:8px var(--pad) 0}
+  /* заголовки разделов крупно, пункты — обычным текстом; все зоны нажатия не ниже 44px */
+  .hx-acc summary,.hx-m-plain{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:6px 0;cursor:pointer;list-style:none;
+    font-size:var(--h3-fluid);line-height:1.3;font-weight:var(--fw-bold);color:var(--text-primary)}
+  .hx-acc summary::-webkit-details-marker{display:none}
+  .hx-m-plain{padding-right:44px}
+  .hx-pm{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0}
+  .hx-pm .acc-pm{margin:0}
+  .hx-minus,.hx-acc[open] .hx-plus{display:none}
+  .hx-acc[open] .hx-minus{display:block}
+  .hx-m-plain:hover{text-decoration:none;color:var(--text-primary)}
+  .hx-acc-b{padding:0 0 16px}
+  .hx-m-grp + .hx-m-grp{margin-top:24px}
+  .hx-m-h{margin:4px 0 0}
+  .hx-m-grid{display:grid;gap:0 24px}
+  .hx-m-h a{display:inline-flex;align-items:center;gap:2px;min-height:44px;font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-medium);color:var(--text-secondary)}
+  .hx-m-ln{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 0;font-size:var(--fs-m);line-height:24px;color:var(--text-primary)}
+  .hx-m-ln:hover{text-decoration:none;color:var(--text-link)}
+  .hx-m-ln .ms{font-size:24px;flex-shrink:0}
+  .hx-acc-b .hx-all{display:flex;align-items:center;min-height:48px;margin-top:4px}
+  .hx-m-foot .hx-tel{display:flex;align-items:center;min-height:48px}
+  .hx-m-foot{margin-top:auto;padding:32px var(--pad) calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  .hx-m-foot .btn{width:100%;margin-bottom:20px}
+  html.hx-lock{overflow:hidden}
+  .hx:has(.hx-mnav:not([hidden])){z-index:300}
+}
+/* сервисы в мобильном меню — в две колонки, когда хватает ширины (на узком телефоне названия переносились на 2–3 строки) */
+@media (min-width:480px) and (max-width:959.98px){
+  .hx-m-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* на телефоне окно контактов — шторка снизу на всю ширину, страница затемнена */
+@media (max-width:767px){
+  .hx .hx-bar{gap:8px}
+  .hx-bar .hx-logo img{height:40px}
+  .hx-m-top .hx-logo img{height:40px}
+  .hx-cont{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;border-radius:20px 20px 0 0;padding:28px 16px calc(24px + env(safe-area-inset-bottom));
+    animation:hx-sheet-in .22s ease;z-index:210}
+  .hx-cont:not([hidden]) ~ .hx-cont-bg,.hx-cont-bg:has(~ .hx-cont:not([hidden])){display:block}
+  .hx-cont::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}
+  .hx-cont-x{display:flex;position:absolute;top:12px;right:8px;border:0;background:none;padding:8px;font-size:24px;color:var(--text-secondary);cursor:pointer}
+  .hx-cont-call{display:inline-flex;width:100%;margin:16px 0 0!important}
+  .hx:has(.hx-cont:not([hidden])){z-index:300}
+  .hx-cont-call .ms{font-size:20px}
+}
+@keyframes hx-sheet-in{from{transform:translateY(100%)}to{transform:none}}
+/* окно поиска */
+.hx-search{position:fixed;inset:0;z-index:200;background:rgba(17,17,17,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;justify-content:center;align-items:flex-start;padding-top:120px;animation:hx-in .16s ease}
+.hx-search[hidden]{display:none}
+.hx-s-in{width:880px;max-width:calc(100% - 32px);background:#fff;border-radius:16px;padding:16px 24px 28px}
+.hx-s-field{display:flex;align-items:center;gap:16px;height:72px;border-bottom:1px solid var(--line);margin-bottom:24px;font-size:28px}
+.hx-s-field input{flex:1;border:0;outline:0;background:none;font:var(--fw-regular) var(--h3-fluid)/1.3 var(--font);color:var(--text-primary)}
+.hx-s-x{border:0;background:none;cursor:pointer;font-size:24px;color:var(--text-secondary);padding:8px}
+.hx-s-list{display:flex;flex-direction:column;margin:8px -12px 0}
+.hx-s-list a{display:flex;align-items:center;gap:14px;padding:12px;border-radius:8px;font-size:var(--fs-l);line-height:28px;color:var(--text-primary)}
+.hx-s-list a .ms{color:var(--text-secondary)}
+.hx-s-list a:hover{background:var(--bg-alt);text-decoration:none}
+@keyframes hx-in{from{opacity:0}to{opacity:1}}
+
+/* поле поиска на странице 404 */
 .search{position:relative;flex:1;max-width:480px}
 .search input{width:100%;height:44px;border:1px solid var(--line);border-radius:var(--r-btn);padding:0 16px 0 42px;font:var(--fs-m) var(--font);background:var(--bg-alt);color:var(--text-primary)}
 .search input:focus{outline:none;border-color:var(--accent);background:#fff}
@@ -114,35 +281,27 @@ ul.plain{list-style:none;margin:0;padding:0}
 .search-res a:hover{background:var(--bg-alt);text-decoration:none}
 .search-res .caption{margin:0}
 .search-all{display:block;margin-top:8px;padding:8px;font-weight:var(--fw-bold);border-top:1px solid var(--line)}
-.hdr-phone{margin-left:auto;text-align:right;flex-shrink:0}
-.hdr-phone a{color:var(--text-primary);font-weight:var(--fw-bold);font-size:var(--fs-l);line-height:24px}
-.hdr-phone .caption{display:block}
-.hdr-nav{border-top:1px solid var(--line);position:relative}
-.hdr-nav .wrap > ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;height:52px;align-items:stretch}
-.hdr-nav li{display:flex;align-items:center}
-.hdr-nav .nav-link{display:flex;align-items:center;gap:6px;padding:0 14px;color:var(--text-primary);font-weight:var(--fw-medium);font-size:var(--fs-m);height:36px;border:0;border-radius:var(--r-btn);background:none;font-family:var(--font);cursor:pointer}
-.hdr-nav .nav-link:hover{color:var(--text-link);text-decoration:none}
-.hdr-nav .nav-link.is-active{color:var(--text-link);background:var(--accent-soft)}
-.hdr-nav .nav-link.is-active .caret{color:var(--text-link)}
-.hdr-nav .caret{font-size:10px;color:var(--text-secondary)}
-.mega,.drop{display:none;position:absolute;top:52px;background:#fff;border:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card);box-shadow:0 16px 32px rgba(0,0,0,.08);z-index:55}
-.has-mega:hover .mega,.has-mega:focus-within .mega,.has-drop:hover .drop,.has-drop:focus-within .drop{display:block}
-/* ширина = ширина контента .wrap (не шире --wrap минус поля) */
-.mega{left:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)));right:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)));padding:32px}
-.mega-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
-.mega-col h4{display:flex;gap:8px;align-items:center;font-size:var(--fs-m);line-height:24px}
-.mega-col h4 + ul{margin-top:12px}
-.mega-col h4 a{color:var(--text-primary)}
-.mega-col li a{display:block;padding:6px 0;color:var(--text-secondary);font-size:var(--fs-m)}
-.mega-col li a:hover{color:var(--text-link)}
-.drop{min-width:280px;padding:8px}
-.drop a{display:block;padding:10px 12px;border-radius:8px;color:var(--text-primary)}
-.drop a:hover{background:var(--bg-alt);text-decoration:none}
 
 /* G03 Хлебные крошки */
 .crumbs{height:44px;display:flex;align-items:center;gap:8px;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 .crumbs a{color:var(--text-secondary)}
 .crumbs a:hover{color:var(--text-link)}
+/* шапка поверх hero на всю ширину (hx-over ставит сборка, когда страница начинается с hero D): пока страница не прокручена, шапка прозрачная,
+   логотип, пункты меню и шевроны белые, кнопки телефона и поиска — белые круги с тенью 1px. Hero заходит под шапку, сверху на фото —
+   плавный градиент от тёмного к прозрачному (ease-in-out, 240px; часть hero: уезжает вместе с ним) */
+.hx-over:not(.is-stuck){background:transparent}
+.hx-over:not(.is-stuck) .hx-bar .hx-logo img{filter:brightness(0) invert(1)}
+.hx-over:not(.is-stuck) .hx-pill .hx-item,.hx-over:not(.is-stuck) .hx-pill .hx-item .ms{color:var(--text-inverse-primary)}
+.hx-over:not(.is-stuck) .hx-pill .hx-item:hover,.hx-over:not(.is-stuck) .hx-pill .hx-item[aria-expanded="true"]{background:rgba(255,255,255,.14)}
+/* текущий раздел на фото — белый текст на полупрозрачной белой капсуле (синий на фото плохо читается) */
+.hx-over:not(.is-stuck) .hx-pill .hx-item.is-cur,.hx-over:not(.is-stuck) .hx-pill .hx-item.is-cur .ms{color:var(--text-inverse-primary)}
+.hx-over:not(.is-stuck) .hx-pill .hx-item.is-cur{background:rgba(255,255,255,.2)}
+/* кнопки телефона и поиска на фото — полупрозрачные белые круги с размытием, иконки белые */
+.hx-over:not(.is-stuck) .hx-right .hx-ico{background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--text-inverse-primary)}
+.hx-over:not(.is-stuck) .hx-right .hx-ico:hover,.hx-over:not(.is-stuck) .hx-right .hx-ico[aria-expanded="true"]{background:rgba(255,255,255,.3);color:var(--text-inverse-primary)}
+.hx-over ~ main > .hero-d:first-child .hd-photo > .ph::after{background:linear-gradient(180deg,rgba(17,17,17,0.6) 0px,rgba(17,17,17,0.592) 20px,rgba(17,17,17,0.566) 40px,rgba(17,17,17,0.523) 60px,rgba(17,17,17,0.461) 80px,rgba(17,17,17,0.385) 100px,rgba(17,17,17,0.3) 120px,rgba(17,17,17,0.215) 140px,rgba(17,17,17,0.139) 160px,rgba(17,17,17,0.077) 180px,rgba(17,17,17,0.034) 200px,rgba(17,17,17,0.008) 220px,rgba(17,17,17,0) 240px),var(--hd-shade)}
+.hx-over ~ main > .hero-d:first-child{margin-top:calc(-1 * var(--hdr-h) - env(safe-area-inset-top,0px))}
+.hx-over ~ main > .hero-d:first-child .hd-photo{padding-top:calc(var(--hdr-h) + env(safe-area-inset-top,0px));min-height:calc(clamp(480px,62vh,680px) + var(--hdr-h))}
 /* ==========================================================
    Секции
    ========================================================== */
@@ -190,7 +349,9 @@ ul.plain{list-style:none;margin:0;padding:0}
 .hero-d{padding-top:0}
 .hd-photo{position:relative;min-height:clamp(480px,62vh,680px);display:flex;align-items:flex-start}
 .hd-photo > .ph{position:absolute;inset:0;border:0;border-radius:0;justify-content:flex-end;align-items:flex-end;padding:24px 10% 96px}
-.hd-photo > .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(17,17,17,.8) 0,rgba(17,17,17,.6) 40%,rgba(17,17,17,0) 75%)}
+/* затемнение фото слева под текстом: плавный градиент (ease-in-out, как у градиента под шапкой); --hd-shade использует и шапка поверх hero */
+:root{--hd-shade:linear-gradient(90deg,rgba(17,17,17,.8) 0,rgba(17,17,17,0.6) 40%,rgba(17,17,17,0.592) 42.917%,rgba(17,17,17,0.566) 45.833%,rgba(17,17,17,0.523) 48.75%,rgba(17,17,17,0.461) 51.667%,rgba(17,17,17,0.385) 54.583%,rgba(17,17,17,0.3) 57.5%,rgba(17,17,17,0.215) 60.417%,rgba(17,17,17,0.139) 63.333%,rgba(17,17,17,0.077) 66.25%,rgba(17,17,17,0.034) 69.167%,rgba(17,17,17,0.008) 72.083%,rgba(17,17,17,0) 75%)}
+.hd-photo > .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--hd-shade)}
 .hd-photo > .wrap{position:relative;width:100%;pointer-events:none}
 /* Хлебные крошки на фото: если страница начинается с hero D, build.py ставит крошки внутрь hero, над заголовком */
 .hd-crumbs{position:relative;padding-top:20px;color:var(--text-inverse-secondary);pointer-events:auto}
@@ -218,7 +379,7 @@ ul.plain{list-style:none;margin:0;padding:0}
 .hero-c .hero-body{max-width:900px}
 
 /* ---------- Подменю ---------- */
-.subnav{position:sticky;top:var(--hdr-h);z-index:40;background:#fff;border-bottom:1px solid var(--line)}
+.subnav{position:sticky;top:var(--hdr-vis);z-index:40;background:#fff;border-bottom:1px solid var(--line)}
 .subnav .wrap{display:flex;align-items:center;gap:36px;height:56px}
 .subnav a.sn{height:56px;display:flex;align-items:center;color:var(--text-secondary);font-weight:var(--fw-medium);font-size:var(--fs-m);border-bottom:2px solid transparent;margin-bottom:-1px}
 .subnav a.sn:hover{color:var(--text-primary);text-decoration:none}
@@ -461,8 +622,9 @@ figure{margin:0}
 .ftr-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
 .ftr-brand{display:flex;flex-direction:column;gap:20px}
 .ftr-brand p{max-width:360px;font-size:var(--fs-s);line-height:20px}
-a.ftr-logo{display:flex;align-items:center;justify-content:center;width:160px;height:160px;border-radius:24px;background:#fff;color:var(--text-primary);font-size:48px;font-weight:var(--fw-bold);letter-spacing:.02em}
-a.ftr-logo:hover{color:var(--text-primary);text-decoration:none}
+/* логотип клиента белым: файл тёмный, цвет меняет фильтр */
+a.ftr-logo{display:block;align-self:flex-start}
+a.ftr-logo img{display:block;height:80px;width:auto;filter:brightness(0) invert(1)}
 .ftr-legal{display:flex;flex-direction:column;align-items:flex-end;gap:20px;font-size:var(--fs-s);line-height:20px;text-align:right}
 .ftr-legal li{padding:2px 0}
 .ftr-legal a{color:var(--text-inverse-secondary)}
@@ -567,7 +729,6 @@ main > [data-cfg][hidden]{display:none !important}
   /* планшет 768: сетки карточек в две колонки (раньше были в одну); на телефоне карточки идут лентой, а карточки только со значком и заголовком — в две колонки */
   .g2,.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .slider-track,.slider.four .slider-track{grid-auto-columns:88%}
-  .hdr-phone .caption,.logo-name small{display:none}
   .cities{columns:2}
   .geo{grid-template-columns:minmax(0,1fr);gap:40px}
   .cta{padding:48px 24px}
@@ -576,7 +737,7 @@ main > [data-cfg][hidden]{display:none !important}
   .ftr-cols{grid-template-columns:1fr 1fr}
   .ftr-bottom{flex-direction:column;align-items:flex-start}
   .ftr-legal{align-items:flex-start;text-align:left}
-  a.ftr-logo{width:96px;height:96px;font-size:28px;border-radius:var(--r-card)}
+  a.ftr-logo img{height:56px}
   .rv-slider .slider-track{grid-auto-columns:88%}
   .gal-sl .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:0}
   .gal-sl .slider-arrows{display:none}
@@ -589,8 +750,6 @@ main > [data-cfg][hidden]{display:none !important}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .ha-top>*,.hd-bar>*,.it>*,.lead-sec>*,.partner>*,.promo>*,.grid>*{min-width:0}
 @media (max-width:768px){
-  .hdr-phone{display:none}
-  .logo-name{font-size:var(--fs-m)}
   /* только предыдущий раздел со стрелкой назад */
   .crumbs{white-space:nowrap}
   .crumbs > *{display:none}
@@ -601,63 +760,25 @@ main > [data-cfg][hidden]{display:none !important}
   .hd-crumbs > a:last-child{color:var(--text-inverse-primary)}
   .hd-photo:has(.hd-crumbs) .hd-text{padding-top:20px}
 }
-@media (max-width:520px){
-  .logo-name{display:none}
-}
-.hdr-nav .nav-link{white-space:nowrap}
 :root{color-scheme:light;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-area-inset-top,0px))}
-.hdr{top:0;padding-top:env(safe-area-inset-top,0px)}
-.subnav{top:calc(var(--hdr-h) + env(safe-area-inset-top,0px))}
+html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 16px + env(safe-area-inset-top,0px))}
+.subnav{top:calc(var(--hdr-vis) + env(safe-area-inset-top,0px));transition:top .25s ease}
 
-/* ---------- Мобильная навигация: одна строка шапки, меню бургера, лента подменю ---------- */
-.hdr-call,.burger,.mnav{display:none}
+/* ---------- Мобильная навигация: лента подменю ---------- */
 /* подменю — лента с прокруткой: до 1440px пункты могут не поместиться (у «Техпомощи на дороге» не помещались на 1280) */
 @media (max-width:1440px){
   .subnav .wrap{overflow-x:auto;scrollbar-width:none}
   .subnav .wrap::-webkit-scrollbar{display:none}
   .subnav::before,.subnav::after{content:"";position:absolute;top:0;bottom:1px;width:32px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:1}
-  .subnav::before{left:0;background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}
-  .subnav::after{right:0;background:linear-gradient(270deg,#fff,rgba(255,255,255,0))}
+  /* края ленты — плавный градиент (ease-in-out) */
+  .subnav::before{left:0;background:linear-gradient(90deg,rgba(255,255,255,1) 0%,rgba(255,255,255,0.969) 12.5%,rgba(255,255,255,0.871) 25%,rgba(255,255,255,0.707) 37.5%,rgba(255,255,255,0.5) 50%,rgba(255,255,255,0.293) 62.5%,rgba(255,255,255,0.129) 75%,rgba(255,255,255,0.031) 87.5%,rgba(255,255,255,0) 100%)}
+  .subnav::after{right:0;background:linear-gradient(270deg,rgba(255,255,255,1) 0%,rgba(255,255,255,0.969) 12.5%,rgba(255,255,255,0.871) 25%,rgba(255,255,255,0.707) 37.5%,rgba(255,255,255,0.5) 50%,rgba(255,255,255,0.293) 62.5%,rgba(255,255,255,0.129) 75%,rgba(255,255,255,0.031) 87.5%,rgba(255,255,255,0) 100%)}
   .subnav.more-l::before,.subnav.more-r::after{opacity:1}
 }
 @media (max-width:1024px){
-  :root{--hdr-h:57px;--subnav-h:45px}
-  .hdr{position:sticky}
-  .hdr-nav,.hdr-top > .search{display:none}
-  .hdr-top{height:56px;gap:8px}
-  .logo-mark{width:40px;height:40px}
-  .hdr-top > .btn{height:40px;padding:0 14px;font-size:var(--fs-s)}
-  .hdr-phone{margin-right:8px}
-  .hdr-phone a{font-size:var(--fs-m);line-height:20px}
-  .burger,.hdr-call{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex-shrink:0;border:1px solid var(--line);border-radius:var(--r-btn);background:#fff;color:var(--text-primary);font-size:20px;line-height:1;cursor:pointer}
-  .hdr-call{display:none}
-  .hdr-call:hover{text-decoration:none;color:var(--text-primary)}
-  .mnav:not([hidden]){display:block;position:fixed;top:calc(var(--hdr-h) - 1px + env(safe-area-inset-top,0px));border-top:1px solid var(--line);left:0;right:0;bottom:0;overflow-y:auto;overscroll-behavior:contain;background:#fff;padding:16px var(--pad) calc(32px + env(safe-area-inset-bottom,0px))}
-  html.mnav-open{overflow:hidden}
-  .mnav .search{max-width:none;margin-bottom:8px}
-  .mnav .search-drop{position:static;margin-top:8px;box-shadow:none}
-  .mnav .acc{border-top:0}
-  .mnav .acc details,.mnav-link{border-bottom:1px solid var(--line)}
-  .mnav .acc summary{padding:14px 0;line-height:24px}
-  .mnav .acc summary.is-active{color:var(--text-link)}
-  .mnav .acc .acc-body{padding:0 0 16px;gap:16px}
-  .mnav .acc .acc-body ul{padding-left:0;list-style:none;display:block}
-  .mnav .acc-body a{display:block;padding:6px 0;color:var(--text-primary)}
-  .mnav-group{display:grid;gap:2px}
-  .mnav .acc-body a.mnav-group-title{font-weight:var(--fw-bold)}
-  .mnav-link{display:block;padding:14px 0;font-size:var(--fs-l);line-height:24px;font-weight:var(--fw-bold);color:var(--text-primary)}
-  .mnav-link:hover{text-decoration:none;color:var(--text-link)}
-  .mnav-phone{display:flex;flex-direction:column;gap:4px;margin-top:24px}
+  :root{--subnav-h:45px}
   .subnav .wrap{height:44px;gap:24px}
   .subnav a.sn{height:44px}
-}
-@media (max-width:768px){
-  .hdr-call{display:flex}
-  .hdr-top > .btn{margin-left:auto}
-}
-@media (max-width:360px){
-  .hdr-call{display:none}
 }
 
 /* ---------- Телефон (до 767px): отступ от краёв 16px, ряды карточек — лента с прокруткой вбок ---------- */
@@ -740,7 +861,8 @@ html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px + env(safe-ar
 }
 @media (max-width:600px){main .wy-advs{grid-template-columns:1fr;margin-top:32px}main .wy-co{padding:24px}}
 /* ---------- Наши партнёры ---------- */
-.logos{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+/* края ленты логотипов плавно уходят в фон: маска с плавным градиентом (ease-in-out) */
+.logos{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.031) 0.75%,rgba(0,0,0,0.129) 1.5%,rgba(0,0,0,0.293) 2.25%,rgba(0,0,0,0.5) 3%,rgba(0,0,0,0.707) 3.75%,rgba(0,0,0,0.871) 4.5%,rgba(0,0,0,0.969) 5.25%,rgba(0,0,0,1) 6%,rgba(0,0,0,1) 94%,rgba(0,0,0,0.969) 94.75%,rgba(0,0,0,0.871) 95.5%,rgba(0,0,0,0.707) 96.25%,rgba(0,0,0,0.5) 97%,rgba(0,0,0,0.293) 97.75%,rgba(0,0,0,0.129) 98.5%,rgba(0,0,0,0.031) 99.25%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.031) 0.75%,rgba(0,0,0,0.129) 1.5%,rgba(0,0,0,0.293) 2.25%,rgba(0,0,0,0.5) 3%,rgba(0,0,0,0.707) 3.75%,rgba(0,0,0,0.871) 4.5%,rgba(0,0,0,0.969) 5.25%,rgba(0,0,0,1) 6%,rgba(0,0,0,1) 94%,rgba(0,0,0,0.969) 94.75%,rgba(0,0,0,0.871) 95.5%,rgba(0,0,0,0.707) 96.25%,rgba(0,0,0,0.5) 97%,rgba(0,0,0,0.293) 97.75%,rgba(0,0,0,0.129) 98.5%,rgba(0,0,0,0.031) 99.25%,rgba(0,0,0,0) 100%)}
 .logos-track{display:flex;width:max-content;animation:logos-run 40s linear infinite}
 .logos:hover .logos-track{animation-play-state:paused}
 .logos-group{display:flex;gap:8px;padding-right:8px}
@@ -1015,7 +1137,7 @@ button.link-more:hover{color:var(--text-link-hover)}
 /* ---------- Аккордеон: слева заголовок, ссылка, подзаголовок и кнопка; справа карточки, кнопки «Раскрыть все» и «Закрыть все» ---------- */
 .acc-side{display:grid;grid-template-columns:1fr 2fr;gap:64px;align-items:start}
 .acc-side > *{min-width:0}
-.acc-side-h{position:sticky;top:calc(var(--hdr-h) + var(--subnav-h) + 32px)}
+.acc-side-h{position:sticky;top:calc(var(--hdr-vis) + var(--subnav-h) + 32px);transition:top .25s ease}
 .acc-side .lead{margin-top:12px}
 .acc-side-h{padding-top:44px} /* вровень с первой карточкой: сдвиг на высоту строки «Раскрыть все» */
 .acc-side:has(.acc-cards > .acc-grp:first-child > .acc-grp-h) .acc-side-h{padding-top:76px} /* и подписи группы, если список с неё начинается */
@@ -1100,85 +1222,3 @@ button.link-more:hover{color:var(--text-link-hover)}
 .lab-sets .wrap{display:flex;align-items:center;gap:16px}
 .lab-sets span{font-size:var(--fs-s);color:var(--ann-ink)}
 .lab-sets .tab-chips{margin:0}
-
-/* ---------- Шапка: варианты H1 и H3 (убрать вместе с вариантами) ---------- */
-.hx-stage{position:relative;background:var(--bg-alt);min-height:660px;overflow:hidden}
-.hx-stage-dark{background:#3A3F47}
-.hx-fake{padding-top:48px;padding-bottom:48px}
-.hx-stage-dark .hx-fake .ph{background:#4A5059;border-color:#5C636E}
-.hx-dim{position:absolute;inset:0;z-index:4;background:rgba(17,17,17,.24);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
-.hx-stage.is-dim .hx-dim{opacity:1;pointer-events:auto}
-.hx-src .hdr{z-index:5}
-.hx{position:relative;z-index:5;background:#fff}
-.hx-logo{display:block;flex-shrink:0}
-.hx-logo img{display:block;width:auto}
-.hx-item{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 16px;border:0;border-radius:999px;background:none;font:var(--fw-medium) var(--fs-m)/1 var(--font);color:var(--text-primary);cursor:pointer;white-space:nowrap;transition:background .15s}
-.hx-item:hover{text-decoration:none;color:var(--text-primary)}
-.hx-item .ms{transition:transform .16s;color:var(--text-secondary)}
-.hx-item[aria-expanded="true"] .ms{transform:rotate(180deg)}
-.hx-right{display:flex;align-items:center;gap:24px}
-.hx-ico{width:44px;height:44px;flex-shrink:0;border:1px solid var(--line);border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-primary);font-size:20px}
-.hx-ico:hover{border-color:var(--border-strong)}
-.hx-sbtn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:#fff;font:var(--fw-regular) var(--fs-m)/1 var(--font);color:var(--text-secondary);cursor:pointer;white-space:nowrap}
-.hx-sbtn:hover{border-color:var(--border-strong)}
-.hx-sbtn .ms{color:var(--text-primary)}
-.hx-phone{display:flex;flex-direction:column;flex-shrink:0;white-space:nowrap}
-.hx-phone a{color:var(--text-primary);font-weight:var(--fw-bold);font-size:var(--fs-l);line-height:24px}
-.hx-phone a:hover{color:var(--text-link);text-decoration:none}
-/* выпадающее окно: без тени; открывается быстро, содержимое соседних пунктов сменяется со сдвигом */
-.hx-drop{position:absolute;top:100%;background:#fff;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-6px);
-  transition:opacity .16s,transform .16s,height .22s ease,visibility 0s .16s}
-.hx.is-open .hx-drop{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s,height .22s ease}
-.hx-pane{position:absolute;top:0;left:0;right:0;opacity:0;visibility:hidden;transition:opacity .18s,transform .22s ease,visibility 0s .18s}
-.hx-pane.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .22s ease}
-.hx-pane.from-r{transform:translateX(40px)}
-.hx-pane.from-l{transform:translateX(-40px)}
-.hx-head{display:inline-flex;align-items:center;gap:2px;margin-bottom:12px;font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-medium);color:var(--text-secondary)}
-.hx-head:hover{color:var(--text-link);text-decoration:none}
-.hx-all{display:inline-flex;align-items:center;gap:2px;margin-top:24px;font-weight:var(--fw-medium)}
-.hx-prod,.hx-link{display:flex;gap:14px;padding:10px 12px;margin:0 -12px;border-radius:8px;color:var(--text-primary);transition:background .12s}
-.hx-prod:hover,.hx-link:hover{background:var(--bg-alt);text-decoration:none;color:var(--text-primary)}
-.hx-prod > .ms{flex-shrink:0;font-size:24px;margin-top:0;color:var(--text-primary)}
-.hx-prod b,.hx-link b{display:block;font-weight:var(--fw-medium);font-size:var(--fs-m);line-height:24px}
-.hx-prod small,.hx-link small{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
-.hx-link{flex-direction:column;gap:0}
-.hx-svc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
-
-/* H1 — три зоны в одну строку */
-.hx1{border-bottom:1px solid var(--line)}
-.hx1 .hx-bar{position:relative;height:96px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:32px}
-.hx-pill{display:flex;gap:2px;padding:4px;background:var(--bg-alt);border-radius:999px}
-.hx1 .hx-item:hover,.hx1 .hx-item[aria-expanded="true"]{background:#fff}
-.hx1 .hx-right{justify-self:end}
-.hx1 .hx-drop{left:50%;width:1040px;margin-left:-520px;top:calc(100% + 8px);border-radius:16px}
-.hx1 .hx-pane{padding:32px 40px 36px}
-.hx-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 40px}
-
-/* H3 — плашка над страницей */
-.hx3{background:none;padding-top:16px}
-.hx3 > .wrap{position:relative}
-.hx3 .hx-bar{height:88px;display:flex;align-items:center;gap:32px;padding:0 16px 0 24px;background:#fff;border-radius:16px}
-.hx3 nav{display:flex;gap:2px}
-.hx3 .hx-item:hover,.hx3 .hx-item[aria-expanded="true"]{background:var(--bg-alt)}
-.hx3 .hx-right{margin-left:auto;gap:20px}
-.hx3 .hx-item{padding:0 14px}
-.hx3 .hx-drop{left:var(--pad);right:var(--pad);top:calc(100% + 8px);border-radius:16px}
-.hx-fr{display:grid;grid-template-columns:280px 1fr;gap:48px;padding:32px 40px 40px 24px}
-.hx-intro{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
-.hx3 .hx-prod b{font-size:var(--fs-l);line-height:26px}
-.hx-list2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 48px}
-.hx-list2 .hx-link b{font-size:var(--h4-fluid);line-height:1.4}
-.hx-list2 .hx-link small{font-size:var(--fs-m);line-height:24px}
-
-/* окно поиска (общее для H1 и H3) */
-.hx-search{position:fixed;inset:0;z-index:200;background:rgba(17,17,17,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;justify-content:center;align-items:flex-start;padding-top:120px;animation:hx-in .16s ease}
-.hx-search[hidden]{display:none}
-.hx-s-in{width:880px;max-width:calc(100% - 32px);background:#fff;border-radius:16px;padding:16px 24px 28px}
-.hx-s-field{display:flex;align-items:center;gap:16px;height:72px;border-bottom:1px solid var(--line);margin-bottom:24px;font-size:28px}
-.hx-s-field input{flex:1;border:0;outline:0;background:none;font:var(--fw-regular) var(--h3-fluid)/1.3 var(--font);color:var(--text-primary)}
-.hx-s-x{border:0;background:none;cursor:pointer;font-size:24px;color:var(--text-secondary);padding:8px}
-.hx-s-list{display:flex;flex-direction:column;margin:8px -12px 0}
-.hx-s-list a{display:flex;align-items:center;gap:14px;padding:12px;border-radius:8px;font-size:var(--fs-l);line-height:28px;color:var(--text-primary)}
-.hx-s-list a .ms{color:var(--text-secondary)}
-.hx-s-list a:hover{background:var(--bg-alt);text-decoration:none}
-@keyframes hx-in{from{opacity:0}to{opacity:1}}

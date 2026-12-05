@@ -84,12 +84,15 @@ def build():
     for folder, fn, title, active, crumbs in PAGES:
         content = getattr(load(folder), fn)()
         cr = crumbs()
-        if cr and content.startswith('<section class="hero hero-d'):
-            # страница начинается с hero D (фото на всю ширину): крошки ставим на фото, а не белой полосой над ним
-            content = content.replace('<div class="hd-text">', cr.replace('class="wrap crumbs"', 'class="crumbs hd-crumbs"') + '<div class="hd-text">', 1)
-            cr = ''
+        hdr = header(active, folder)
+        if content.startswith('<section class="hero hero-d'):
+            # страница начинается с hero D (фото на всю ширину): шапка лежит поверх фото, пока страница не прокручена
+            hdr = hdr.replace('<header class="hx">', '<header class="hx hx-over">', 1)
+            if cr:  # крошки ставим на фото, а не белой полосой над ним
+                content = content.replace('<div class="hd-text">', cr.replace('class="wrap crumbs"', 'class="crumbs hd-crumbs"') + '<div class="hd-text">', 1)
+                cr = ''
         page = B.no_dot('<div class="page" data-page="%s">%s%s<main>%s</main>%s</div>'
-                        % (folder, header(active, folder), cr, content, footer(active, folder)))
+                        % (folder, hdr, cr, content, footer(active, folder)))
         html = ('<!doctype html><html lang="ru"><head>%s<title>%s — МСГ</title>%s'
                 '<link rel="stylesheet" href="../_shared/assets/styles.css"></head>'
                 '<body>%s%s<script charset="utf-8" src="../_shared/assets/app.js"></script></body></html>\n'

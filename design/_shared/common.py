@@ -40,64 +40,140 @@ def search_box():
               L('home-service'), L('checkup'), L('roadside'), L('services')))
 
 
+# =================================================================== Шапка (вариант H1a-4 с демо-страницы, принят 2026-12-05)
+# Логотип, меню в белой капсуле по центру, справа кнопки телефона (окно контактов) и поиска и «Оставить заявку».
+# Разделы: «Сервисы», «Клиентам», «Партнёрам», «Компания» («Информация» и «О компании» вместе), «Акции».
+# Описания сервисов — из карточек (CARDS), описания остальных пунктов — черновые (не тексты клиента).
+HX_SVC = [('Недвижимость', 'Сервисы для недвижимости', 'realty', ('home-service', 'checkup', 'acceptance', 'appraisal')),
+          ('Авто', 'Сервисы для авто', 'auto', ('tech', 'drive', 'tires')),
+          ('Жизнь', 'Сервисы для жизни', 'life', ('fin', 'multi', 'expert', 'legal'))]
+HX_ICON = {'home-service': 'home_repair_service', 'checkup': 'fact_check', 'acceptance': 'key', 'appraisal': 'request_quote',
+           'tech': 'car_crash', 'drive': 'sell', 'tires': 'tire_repair',
+           'fin': 'shield_lock', 'multi': 'verified_user', 'expert': 'badge', 'legal': 'gavel'}
+# пункт меню: (название, ключ ссылки, описание)
+HX_LINKS = {'howto': ('Как получить сервис', 'howto', 'Подключение и вызов специалиста'),
+            'refund': ('Отказ от договора и возврат', 'refund', 'Порядок и условия возврата'),
+            'faq': ('Вопросы и ответы', 'faq', 'Ответы на частые вопросы'),
+            'sales': ('Стать партнёром по продажам', 'sales', 'Предлагайте сервисы МСГ своим клиентам'),
+            'contractor': ('Стать исполнителем услуг', 'contractor', 'Выполняйте заявки клиентов МСГ'),
+            'about': ('О компании', 'about', ''),
+            'news': ('Новости', 'news', ''),
+            'contacts': ('Контакты', 'contacts', ''),
+            'docs': ('Правовая информация и документы', 'docs', '')}
+HX_MENU = [('clients', 'Клиентам', ('howto', 'refund', 'faq')),
+           ('partners', 'Партнёрам', ('sales', 'contractor')),
+           ('company', 'Компания', ('about', 'news', 'contacts', 'docs'))]
+# раздел шапки по активному пункту страницы (build.py)
+HX_SEC = {'services': 'services', 'clients': 'clients', 'partners': 'partners', 'info': 'company', 'about': 'company', 'promo': 'promo'}
+HX_POPULAR = [('Сантехник', 'home-service'), ('Электрик', 'home-service'), ('Приёмка квартиры', 'acceptance'),
+              ('Оценка для ипотеки', 'appraisal'), ('Эвакуатор', 'roadside')]
+
+
+def hx_logo():
+    """Логотип клиента; высота задаётся в стилях (в строке шапки 40–64px, в мобильном меню 40–44px)."""
+    return ('<a class="hx-logo" href="%s" aria-label="МультиСервисГарант, на главную">'
+            '<img src="../_shared/assets/msg-logo.svg" alt=""></a>' % L('home'))
+
+
+def hx_all(text='Все сервисы', k='services'):
+    return '<a class="hx-all" href="%s">%s%s</a>' % (L(k), text, I('chevron_right'))
+
+
+def hx_contacts():
+    """Окно контактов по клику на иконку телефона: на компьютере — под иконкой, на телефоне — шторка снизу.
+    Мессенджеры Telegram и MAX — демо, клиент не подтвердил; соцсетей в материалах нет."""
+    return ('<div class="hx-cont" id="hx-cont" role="dialog" aria-label="Контакты" hidden>'
+            '<button type="button" class="hx-cont-x" data-hx-cont-close aria-label="Закрыть">%s</button>'
+            '<p class="hx-cont-t">Колл-центр</p><a class="hx-tel" href="tel:%s">%s</a>'
+            '<p class="caption">Круглосуточно, бесплатно по России</p>'
+            '<a class="btn btn-primary hx-cont-call" href="tel:%s">%sПозвонить</a>'
+            '<dl class="hx-cont-dl">'
+            '<div><dt>Почта</dt><dd><a href="mailto:info@msgrf.ru">info@msgrf.ru</a></dd></div>'
+            '<div><dt>Мессенджеры</dt><dd><a href="#">Telegram</a>, <a href="#">MAX</a> <span class="tbd">демо</span></dd></div>'
+            '<div><dt>Офис в Москве</dt><dd>ул. Тверская, д. 16, стр. 1, БЦ «Галерея Актёр», офис Б-804<br>Будни, 09:00–18:00</dd></div>'
+            '</dl>%s</div>' % (I('close'), PHONE_TEL, PHONE, PHONE_TEL, I('call'), hx_all('Все контакты', 'contacts')))
+
+
+def hx_search():
+    """Поиск — окно поверх страницы с частыми запросами."""
+    rows = ''.join('<a href="%s">%s%s</a>' % (L(k), I('search'), t) for t, k in HX_POPULAR)
+    return ('<div class="hx-search" hidden><div class="hx-s-in" role="dialog" aria-label="Поиск">'
+            '<label class="hx-s-field">%s<input type="search" placeholder="Найти сервис или услугу" aria-label="Найти сервис или услугу">'
+            '<button type="button" class="hx-s-x" data-hx-close aria-label="Закрыть">%s</button></label>'
+            '<p class="caption">Частые запросы</p><div class="hx-s-list">%s</div>%s</div></div>'
+            % (I('search'), I('close'), rows, hx_all()))
+
+
 def header(active='services', page=''):
-    def cls(k):
-        return 'nav-link is-active' if k == active else 'nav-link'
-    realty = [('Домовой сервис', L('home-service')), ('Чекап недвижимости', L('checkup')),
-              ('Приёмка от застройщика', L('acceptance')), ('Оценка недвижимости', L('appraisal'))]
-    links = lambda items: [(t, L(k)) for t, k in items]
-    col = lambda title, href, links: (
-        '<div class="mega-col"><h4><a href="%s">%s</a></h4><ul class="plain">%s</ul></div>'
-        % (href, title, ''.join('<li><a href="%s">%s</a></li>' % (l[1], l[0]) for l in links)))
-    mega = ('<div class="mega"><div class="mega-grid">%s%s%s</div></div>'
-            % (col('Сервисы для недвижимости', L('realty'), realty),
-               col('Сервисы для авто', L('auto'), links(NAV_AUTO)),
-               col('Сервисы для жизни', L('life'), links(NAV_LIFE))))
-    droplist = lambda items: '<div class="drop">%s</div>' % ''.join('<a href="%s">%s</a>' % (L(k), t) for t, k in items)
-    search = search_box()
+    """Шапка: прилипает к верху, при прокрутке вниз прячется, вверх появляется; без подложки.
+    Меню раскрывается при наведении: сервисы — широкое окно по центру, «Клиентам», «Партнёрам», «Компания» — узкое под пунктом.
+    Когда капсуле не хватает места, пункты по одному уходят в «Ещё» (Акции, Компания, Партнёрам, Клиентам).
+    До 959px: логотип, телефон, поиск, «Оставить заявку» (скрывается, когда не помещается) и бургер; меню на весь экран, разделы аккордеоном.
+    Текущий раздел и текущая страница отмечены синим."""
+    sec = HX_SEC.get(active, '')
+    here = '../%s/index.html' % page
 
-    # меню бургера (экраны до 1024px): поиск, разделы аккордеоном, телефон
-    def m_links(items):
-        return '<ul class="plain">%s</ul>' % ''.join('<li><a href="%s">%s</a></li>' % (h, t) for t, h in items)
+    def cur(href):
+        return ' is-cur" aria-current="page' if href == here else ''
 
-    def m_stub(items):
-        return m_links(links(items))
+    def prod(k):
+        c = CARDS[k]
+        return ('<a class="hx-prod%s" href="%s">%s<span><b>%s</b><small>%s</small></span></a>'
+                % (cur(c['href']), c['href'], I(HX_ICON[k]), c['title'], c['desc'].rstrip('.')))
 
-    def m_group(title, href, items):
-        return '<div class="mnav-group"><a class="mnav-group-title" href="%s">%s</a>%s</div>' % (href, title, m_links(items))
+    def link(key, desc=True):
+        t, k, d = HX_LINKS[key]
+        return ('<a class="hx-prod%s" href="%s"><span><b>%s</b>%s</span></a>'
+                % (cur(L(k)), L(k), t, '<small>%s</small>' % d if desc and d else ''))
 
-    def m_sec(title, key, body, opened=False):
-        return ('<details%s><summary%s>%s</summary><div class="acc-body">%s</div></details>'
-                % (' open' if opened else '', ' class="is-active"' if key == active else '', title, body))
-    m_services = (m_links([('Все сервисы', L('services'))])
-                  + m_group('Сервисы для недвижимости', L('realty'), realty)
-                  + m_group('Сервисы для авто', L('auto'), links(NAV_AUTO))
-                  + m_group('Сервисы для жизни', L('life'), links(NAV_LIFE)))
-    mnav = ('<div class="mnav" hidden>%s<div class="acc" data-single>%s<a class="mnav-link" href="%s">Акции</a>%s%s%s<a class="mnav-link" href="%s">О компании</a></div>'
-            '<div class="mnav-phone"><a class="phone-big" href="tel:%s">%s</a><span class="caption">Круглосуточно, бесплатно по России</span></div></div>'
-            % (search, m_sec('Наши сервисы', 'services', m_services, True),
-               L('promo'),
-               m_sec('Партнёрам', 'partners', m_stub(NAV_PARTNERS)),
-               m_sec('Клиентам', 'clients', m_stub(NAV_CLIENTS)),
-               m_sec('Информация', 'info', m_stub([x for x in NAV_INFO if x[1] != 'about'])),
-               L('about'), PHONE_TEL, PHONE))
-    mobile_btns = ('<a class="hdr-call" href="tel:%s" aria-label="Позвонить: %s"><i class="ms" data-i="call" aria-hidden="true"></i></a>'
-                   '<button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false"><i class="ms" data-i="menu" aria-hidden="true"></i></button>' % (PHONE_TEL, PHONE))
-    return ('<header class="hdr"><div class="wrap hdr-top">'
-            '<a class="logo" href="%s"><span class="logo-mark">МСГ</span><span class="logo-name">МультиСервисГарант<small>Сервисы для авто, дома и жизни</small></span></a>'
-            '%s<div class="hdr-phone"><a href="tel:%s">%s</a><span class="caption">Круглосуточно, бесплатно по России</span></div>%s%s</div>%s'
-            '<nav class="hdr-nav" aria-label="Основное меню"><div class="wrap" style="position:static"><ul>'
-            '<li class="has-mega"><a class="%s" href="%s">Наши сервисы <span class="caret"><i class="ms" data-i="expand_more" aria-hidden="true"></i></span></a>%s</li>'
-            '<li><a class="%s" href="%s">Акции</a></li>'
-            '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Партнёрам <span class="caret"><i class="ms" data-i="expand_more" aria-hidden="true"></i></span></a>%s</li>'
-            '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Клиентам <span class="caret"><i class="ms" data-i="expand_more" aria-hidden="true"></i></span></a>%s</li>'
-            '<li class="has-drop" style="position:relative"><a class="%s" href="%s">Информация <span class="caret"><i class="ms" data-i="expand_more" aria-hidden="true"></i></span></a>%s</li>'
-            '<li><a class="%s" href="%s">О компании</a></li>'
-            '</ul></div></nav></header>'
-            % (L('home'), search, PHONE_TEL, PHONE, lead_btn(active, page, 'primary'), mobile_btns, mnav,
-               cls('services'), L('services'), mega, cls('promo'), L('promo'),
-               cls('partners'), L('sales'), droplist(NAV_PARTNERS), cls('clients'), L('howto'), droplist(NAV_CLIENTS),
-               cls('info'), L('contacts'), droplist([x for x in NAV_INFO if x[1] != 'about']), cls('about'), L('about')))
+    def item(key, title, extra=''):
+        return ('<button type="button" class="hx-item%s%s" data-hx="%s" aria-expanded="false" aria-haspopup="true">%s%s</button>'
+                % (extra, ' is-cur' if key == sec else '', key, title, I('expand_more')))
+    pill = (item('services', 'Сервисы') + ''.join(item(k, t) for k, t, _ in HX_MENU)
+            + '<a class="hx-item%s" data-k="promo" href="%s">Акции</a>' % (' is-cur' if sec == 'promo' else '', L('promo'))
+            + item('more', 'Ещё', ' hx-more-btn'))
+    # окна: сервисы тремя группами; «Клиентам», «Партнёрам», «Компания» — одна колонка без иконок, у «Компании» без описаний;
+    # «Ещё» — только разделы, которые не поместились в капсулу (группы с подзаголовками, пункты без описаний)
+    groups = ''.join('<div><a class="hx-head" href="%s">%s%s</a>%s</div>' % (L(key), long, I('chevron_right'), ''.join(prod(k) for k in keys))
+                     for _, long, key, keys in HX_SVC)
+    panes = '<div class="hx-pane" data-pane="services"><div class="hx-svc3">%s</div>%s</div>' % (groups, hx_all())
+    panes += ''.join('<div class="hx-pane" data-pane="%s" data-w="%d"><div class="hx-col">%s</div></div>'
+                     % (k, 380 if k == 'company' else 400, ''.join(link(x) for x in keys)) for k, _, keys in HX_MENU)
+    secs = ''.join('<div class="hx-more-sec" data-sec="%s" hidden><p class="hx-head">%s</p>%s</div>'
+                   % (k, t, ''.join(link(x, desc=False) for x in keys)) for k, t, keys in HX_MENU)
+    secs += ('<div class="hx-more-sec" data-sec="promo" hidden><a class="hx-prod%s" href="%s"><span><b>Акции</b></span></a></div>'
+             % (cur(L('promo')), L('promo')))
+    panes += '<div class="hx-pane" data-pane="more" data-w="380"><div class="hx-col hx-more-col">%s</div></div>' % secs
+
+    # мобильное меню: разделы аккордеоном (плюс и минус, как в аккордеоне сайта), сервисы по группам с иконками, внизу заявка и колл-центр
+    def acc(key, title, body):
+        pm = ('<span class="hx-pm" aria-hidden="true"><i class="ms ms-b acc-pm hx-plus" data-i="add"></i>'
+              '<i class="ms ms-b acc-pm hx-minus" data-i="remove"></i></span>')
+        return ('<details class="hx-acc"><summary><span%s>%s</span>%s</summary><div class="hx-acc-b">%s</div></details>'
+                % (' class="is-cur"' if key == sec else '', title, pm, body))
+
+    def ln(t, href, ic=''):
+        return '<a class="hx-m-ln%s" href="%s">%s<span>%s</span></a>' % (cur(href), href, I(ic) if ic else '', t)
+    svc = ''.join('<div class="hx-m-grp"><p class="hx-m-h"><a href="%s">%s%s</a></p><div class="hx-m-grid">%s</div></div>'
+                  % (L(key), long, I('chevron_right'), ''.join(ln(CARDS[k]['title'], CARDS[k]['href'], HX_ICON[k]) for k in keys))
+                  for _, long, key, keys in HX_SVC) + hx_all()
+    body = acc('services', 'Сервисы', svc) + ''.join(acc(k, t, ''.join(ln(HX_LINKS[x][0], L(HX_LINKS[x][1])) for x in keys)) for k, t, keys in HX_MENU)
+    body += '<a class="hx-m-plain%s" href="%s">Акции</a>' % (' is-cur' if sec == 'promo' else '', L('promo'))
+    mnav = ('<div class="hx-mnav" id="hx-mnav" role="dialog" aria-label="Меню" hidden><div class="hx-m-top">%s'
+            '<button type="button" class="hx-ico" data-hx-menu-close aria-label="Закрыть меню">%s</button></div>'
+            '<nav class="hx-m-body" aria-label="Основное меню">%s</nav>'
+            '<div class="hx-m-foot">%s<a class="hx-tel" href="tel:%s">%s</a><p class="caption">Круглосуточно, бесплатно по России</p></div></div>'
+            % (hx_logo(), I('close'), body, lead_btn(active, page, 'primary'), PHONE_TEL, PHONE))
+
+    phone = ('<div class="hx-cont-wrap"><button type="button" class="hx-ico" data-hx-cont aria-expanded="false" aria-controls="hx-cont" '
+             'aria-label="Контакты">%s</button><div class="hx-cont-bg" data-hx-cont-close></div>%s</div>' % (I('call'), hx_contacts()))
+    burger = ('<button type="button" class="hx-ico hx-burger" data-hx-menu aria-expanded="false" aria-controls="hx-mnav" '
+              'aria-label="Открыть меню">%s</button>' % I('menu'))
+    return ('<header class="hx"><div class="wrap hx-bar">%s<nav class="hx-pill" aria-label="Основное меню">%s</nav>'
+            '<div class="hx-right">%s<button type="button" class="hx-ico" data-hx-search aria-label="Поиск">%s</button>%s%s</div>'
+            '<div class="hx-drop">%s</div></div>%s</header><div class="hx-dim"></div>%s'
+            % (hx_logo(), pill, phone, I('search'), lead_btn(active, page, 'primary').replace('class="btn', 'class="hx-lead btn', 1),
+               burger, panes, mnav, hx_search()))
 
 
 def crumbs(items):
@@ -122,7 +198,7 @@ def footer(active='', page=''):
                                                                  (L('consent'), 'Согласие на обработку персональных данных'),
                                                                  (L('blocks'), 'Библиотека секций (для команды)'), (L('lab'), 'Демо-страница вариантов (временно)')])
     return ('<footer class="ftr"><div class="ftr-card"><div class="ftr-cols">%s%s</div><div class="ftr-bottom">'
-            '<div class="ftr-brand"><a class="ftr-logo" href="%s" aria-label="МультиСервисГарант, на главную">МСГ</a>'
+            '<div class="ftr-brand"><a class="ftr-logo" href="%s" aria-label="МультиСервисГарант, на главную"><img src="../_shared/assets/msg-logo.svg" alt=""></a>'
             '<p>Сервисы для авто, дома и жизни по всей России. Входим в экосистему САО «ВСК».</p></div>'
             '<div class="ftr-legal"><ul class="plain">%s</ul><span>© 2026 ООО «МультиСервисГарант»</span></div></div></div></footer>'
             % (cols, contacts, L('home'), legal))

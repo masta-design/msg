@@ -27,11 +27,11 @@
   --stats-py:48px; /* секция с цифрами — компактная полоса, вертикальные отступы меньше */
   --hero-top:32px; /* отступ hero от хлебных крошек */
   --hero-gap:96px; /* расстояние от hero до следующей белой секции */
-  --hdr-h:0px; --subnav-h:57px; /* --hdr-h: высота закреплённой шапки; на десктопе шапка не закреплена */
+  --hdr-h:72px; --hdr-vis:0px; --subnav-h:57px; /* --hdr-h: высота шапки; --hdr-vis: сколько шапка закрывает сверху сейчас (0, когда спрятана или не прилипла) */
   --font:'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-padding-top:calc(var(--hdr-h) + var(--subnav-h) + 16px)}
+html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 16px)}
 body{margin:0;font-family:var(--font);font-size:var(--fs-m);line-height:24px;font-weight:var(--fw-regular);color:var(--text-primary);background:var(--bg);-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 a{color:var(--text-link);text-decoration:none}

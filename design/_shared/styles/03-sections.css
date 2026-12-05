@@ -45,7 +45,9 @@
 .hero-d{padding-top:0}
 .hd-photo{position:relative;min-height:clamp(480px,62vh,680px);display:flex;align-items:flex-start}
 .hd-photo > .ph{position:absolute;inset:0;border:0;border-radius:0;justify-content:flex-end;align-items:flex-end;padding:24px 10% 96px}
-.hd-photo > .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(17,17,17,.8) 0,rgba(17,17,17,.6) 40%,rgba(17,17,17,0) 75%)}
+/* затемнение фото слева под текстом: плавный градиент (ease-in-out, как у градиента под шапкой); --hd-shade использует и шапка поверх hero */
+:root{--hd-shade:linear-gradient(90deg,rgba(17,17,17,.8) 0,rgba(17,17,17,0.6) 40%,rgba(17,17,17,0.592) 42.917%,rgba(17,17,17,0.566) 45.833%,rgba(17,17,17,0.523) 48.75%,rgba(17,17,17,0.461) 51.667%,rgba(17,17,17,0.385) 54.583%,rgba(17,17,17,0.3) 57.5%,rgba(17,17,17,0.215) 60.417%,rgba(17,17,17,0.139) 63.333%,rgba(17,17,17,0.077) 66.25%,rgba(17,17,17,0.034) 69.167%,rgba(17,17,17,0.008) 72.083%,rgba(17,17,17,0) 75%)}
+.hd-photo > .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--hd-shade)}
 .hd-photo > .wrap{position:relative;width:100%;pointer-events:none}
 /* Хлебные крошки на фото: если страница начинается с hero D, build.py ставит крошки внутрь hero, над заголовком */
 .hd-crumbs{position:relative;padding-top:20px;color:var(--text-inverse-secondary);pointer-events:auto}
@@ -73,7 +75,7 @@
 .hero-c .hero-body{max-width:900px}
 
 /* ---------- Подменю ---------- */
-.subnav{position:sticky;top:var(--hdr-h);z-index:40;background:#fff;border-bottom:1px solid var(--line)}
+.subnav{position:sticky;top:var(--hdr-vis);z-index:40;background:#fff;border-bottom:1px solid var(--line)}
 .subnav .wrap{display:flex;align-items:center;gap:36px;height:56px}
 .subnav a.sn{height:56px;display:flex;align-items:center;color:var(--text-secondary);font-weight:var(--fw-medium);font-size:var(--fs-m);border-bottom:2px solid transparent;margin-bottom:-1px}
 .subnav a.sn:hover{color:var(--text-primary);text-decoration:none}

@@ -34,17 +34,12 @@
     if (el) {
       e.preventDefault();
       var root = activeRoot();
-      var hdr = root.querySelector('.hdr'), sn = root.querySelector('.subnav');
-      var y = el.getBoundingClientRect().top + window.pageYOffset - (hdr && getComputedStyle(hdr).position === 'sticky' ? hdr.offsetHeight : 0) - (sn ? sn.offsetHeight : 0) - 8;
+      var hdr = root.querySelector('.hx'), sn = root.querySelector('.subnav'), top = el.getBoundingClientRect().top;
+      // шапка прячется при прокрутке вниз и появляется при прокрутке вверх: место под неё нужно только по пути вверх
+      var y = top + window.pageYOffset - (hdr && top < 0 ? hdr.offsetHeight : 0) - (sn ? sn.offsetHeight : 0) - 8;
       window.scrollTo({ top: y, behavior: 'smooth' });
     }
   });
-
-  /* ---------- Тень хедера ---------- */
-  function onScroll() {
-    document.querySelectorAll('.hdr').forEach(function (h) { h.classList.toggle('is-scrolled', window.pageYOffset > 4); });
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
 
   /* ---------- Подсветка якорного подменю ---------- */
   var io;
@@ -91,35 +86,6 @@
       sync();
     });
   }
-
-  /* ---------- Меню бургера ---------- */
-  function setMenu(hdr, open) {
-    var menu = hdr.querySelector('.mnav'), b = hdr.querySelector('.burger');
-    if (!menu || !b) return;
-    menu.hidden = !open;
-    b.innerHTML = open ? '<i class="ms ms-b" data-i="close" aria-hidden="true"></i>' : '<i class="ms" data-i="menu" aria-hidden="true"></i>';
-    b.setAttribute('aria-expanded', open ? 'true' : 'false');
-    b.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
-    document.documentElement.classList.toggle('mnav-open', open);
-  }
-  function closeMenus() {
-    document.querySelectorAll('.hdr').forEach(function (h) { setMenu(h, false); });
-  }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('.burger');
-    if (b) { var h = b.closest('.hdr'); setMenu(h, h.querySelector('.mnav').hidden); return; }
-    // переход по ссылке меню или открытие формы закрывают меню
-    if (e.target.closest('.mnav a, .hdr [data-modal]')) closeMenus();
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    var open = document.querySelector('.mnav:not([hidden])');
-    if (!open) return;
-    var hdr = open.closest('.hdr');
-    setMenu(hdr, false);
-    hdr.querySelector('.burger').focus();
-  });
-  window.matchMedia('(min-width: 1025px)').addEventListener('change', function (e) { if (e.matches) closeMenus(); });
 
   /* ---------- Модальное окно «Оставить заявку» ---------- */
   var modal = document.getElementById('modal');
@@ -629,7 +595,6 @@
 
   /* ---------- Старт ---------- */
   if (SPA) route(); else initSubnav();
-  onScroll();
 })();
 
 /* Калькулятор выплаты: процент от суммы, но не больше лимита тарифа */
@@ -676,40 +641,65 @@ document.querySelectorAll('[data-payout]').forEach(function (box) {
   });
 })();
 
-/* ---------- Демо-страница: варианты шапки H1 и H3 (убрать вместе с вариантами) ---------- */
+/* ---------- Шапка: выпадающие окна, окно контактов, мобильное меню, поиск, клавиатура ---------- */
 (function () {
   function items(h) { return [].slice.call(h.querySelectorAll('[data-hx]')); }
   function fit(h) {
     var drop = h.querySelector('.hx-drop'), on = drop.querySelector('.hx-pane.is-on');
     if (on) drop.style.height = on.offsetHeight + 'px';
   }
+  /* широкое окно (сервисы) — по центру строки, узкое (data-w) — под своим пунктом меню, не выходя за края; не шире строки */
+  function place(h, pane, key) {
+    var bar = h.querySelector('.hx-bar'), drop = h.querySelector('.hx-drop'), btn = h.querySelector('[data-hx="' + key + '"]');
+    var bw = bar.clientWidth, w = Math.min(+pane.getAttribute('data-w') || 1160, bw), left;
+    if (pane.getAttribute('data-w')) {
+      var r = btn.getBoundingClientRect(), br = bar.getBoundingClientRect();
+      left = Math.max(0, Math.min(r.left - br.left - 8, bw - w));
+    } else left = (bw - w) / 2;
+    pane.style.width = w + 'px';
+    drop.style.width = w + 'px';
+    drop.style.left = left + 'px';
+  }
   function show(h, key) {
     clearTimeout(h._t);
     var prev = h.getAttribute('data-open');
     if (prev === key) return;
     var drop = h.querySelector('.hx-drop'), pane = drop.querySelector('[data-pane="' + key + '"]'), list = items(h);
-    var dir = prev ? (list.indexOf(h.querySelector('[data-hx="' + key + '"]')) > list.indexOf(h.querySelector('[data-hx="' + prev + '"]')) ? 1 : -1) : 0;
-    drop.querySelectorAll('.hx-pane').forEach(function (p) {
-      if (p === pane) return;
-      var was = p.classList.contains('is-on');
-      p.classList.remove('is-on', 'from-l', 'from-r');
-      if (was && dir) p.classList.add(dir > 0 ? 'from-l' : 'from-r');
-    });
-    pane.classList.remove('from-l', 'from-r');
-    if (dir) { pane.classList.add(dir > 0 ? 'from-r' : 'from-l'); void pane.offsetWidth; pane.classList.remove('from-l', 'from-r'); }
-    pane.classList.add('is-on');
-    fit(h);
+    var panes = [].slice.call(drop.querySelectorAll('.hx-pane'));
+    if (!prev) {
+      /* открытие «с нуля»: содержимое, место и высота окна меняются мгновенно, без следов прошлого окна */
+      panes.concat(drop).forEach(function (el) { el.style.transition = 'none'; });
+      panes.forEach(function (p) { p.classList.remove('is-on', 'from-l', 'from-r'); });
+      pane.classList.add('is-on');
+      place(h, pane, key);
+      fit(h);
+      void drop.offsetWidth;
+      panes.concat(drop).forEach(function (el) { el.style.transition = ''; });
+    } else {
+      var dir = list.indexOf(h.querySelector('[data-hx="' + key + '"]')) > list.indexOf(h.querySelector('[data-hx="' + prev + '"]')) ? 1 : -1;
+      panes.forEach(function (p) {
+        if (p === pane) return;
+        var was = p.classList.contains('is-on');
+        p.classList.remove('is-on', 'from-l', 'from-r');
+        if (was) p.classList.add(dir > 0 ? 'from-l' : 'from-r');
+      });
+      pane.classList.remove('from-l', 'from-r');
+      pane.classList.add(dir > 0 ? 'from-r' : 'from-l'); void pane.offsetWidth; pane.classList.remove('from-l', 'from-r');
+      pane.classList.add('is-on');
+      place(h, pane, key);
+      fit(h);
+    }
     list.forEach(function (b) { b.setAttribute('aria-expanded', b.getAttribute('data-hx') === key ? 'true' : 'false'); });
     h.setAttribute('data-open', key);
     h.classList.add('is-open');
-    h.closest('.hx-stage').classList.add('is-dim');
+    document.documentElement.classList.add('hx-dimmed');
   }
   function hide(h) {
     clearTimeout(h._t);
     if (!h.classList.contains('is-open')) return;
     h.removeAttribute('data-open');
     h.classList.remove('is-open');
-    h.closest('.hx-stage').classList.remove('is-dim');
+    if (!document.querySelector('.hx-cont:not([hidden])')) document.documentElement.classList.remove('hx-dimmed');
     items(h).forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
   }
   document.addEventListener('mouseover', function (e) {
@@ -724,22 +714,173 @@ document.querySelectorAll('[data-payout]').forEach(function (box) {
     var h = e.target.closest('.hx');
     if (h && !(e.relatedTarget && h.contains(e.relatedTarget))) h._t = setTimeout(function () { hide(h); }, 200);
   });
+  /* окно контактов по клику на телефон */
+  function contClose() {
+    document.querySelectorAll('.hx-cont:not([hidden])').forEach(function (c) {
+      c.hidden = true;
+      var b = c.parentNode.querySelector('[data-hx-cont]');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+  document.addEventListener('mouseover', function (e) {
+    if (e.target.closest('.hx [data-hx]')) contClose();
+  });
+  /* мобильное меню (до 959px): окно на весь экран, разделы — аккордеон (details), при открытии все закрыты */
+  function menuClose() {
+    document.querySelectorAll('.hx-mnav:not([hidden])').forEach(function (m) {
+      m.hidden = true;
+      var b = m.closest('.hx').querySelector('[data-hx-menu]');
+      if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); }
+    });
+    document.documentElement.classList.remove('hx-lock');
+  }
+  window.matchMedia('(min-width:960px)').addEventListener('change', function (e) { if (e.matches) menuClose(); });
+  document.addEventListener('click', function (e) {
+    var mb = e.target.closest('[data-hx-menu]');
+    if (mb) {
+      contClose();
+      var mn = mb.closest('.hx').querySelector('.hx-mnav');
+      mn.querySelectorAll('.hx-acc').forEach(function (d) { d.open = false; });  // при открытии меню все разделы закрыты
+      mn.scrollTop = 0;
+      mn.hidden = false;
+      mb.setAttribute('aria-expanded', 'true');
+      document.documentElement.classList.add('hx-lock');
+      mn.querySelector('[data-hx-menu-close]').focus();
+      return;
+    }
+    if (e.target.closest('[data-hx-menu-close]')) menuClose();
+    else if (e.target.closest('.hx-mnav a')) menuClose();  // переход по ссылке или открытие заявки закрывают меню
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menuClose(); });
+  document.addEventListener('click', function (e) {
+    var cb = e.target.closest('[data-hx-cont]');
+    if (cb) {
+      var c = cb.parentNode.querySelector('.hx-cont'), open = c.hidden;
+      contClose();
+      document.querySelectorAll('.hx.is-open').forEach(hide);
+      if (open) {
+        c.hidden = false; cb.setAttribute('aria-expanded', 'true');
+        /* затемнение и размытие страницы, как у меню; на телефоне у шторки своё затемнение */
+        if (matchMedia('(min-width:768px)').matches) document.documentElement.classList.add('hx-dimmed');
+      }
+      return;
+    }
+    if (e.target.closest('[data-hx-cont-close]') || !e.target.closest('.hx-cont')) contClose();
+  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.hx [data-hx]');
     if (b) { var h = b.closest('.hx'); if (h.getAttribute('data-open') === b.getAttribute('data-hx')) hide(h); else show(h, b.getAttribute('data-hx')); return; }
-    if (e.target.closest('.hx-dim')) { document.querySelectorAll('.hx.is-open').forEach(hide); return; }
+    if (e.target.closest('.hx-dim')) { document.querySelectorAll('.hx.is-open').forEach(hide); document.documentElement.classList.remove('hx-dimmed'); return; }
     var s = document.querySelector('.hx-search');
     if (!s) return;
     if (e.target.closest('[data-hx-search]')) {
       document.querySelectorAll('.hx.is-open').forEach(hide);
+      s._from = e.target.closest('[data-hx-search]');
       s.hidden = false; s.querySelector('input').focus(); return;
     }
     if (!s.hidden && (e.target === s || e.target.closest('[data-hx-close]'))) s.hidden = true;
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    /* Esc закрывает всё и возвращает фокус на кнопку, которая открыла окно */
+    var back = null, oc = document.querySelector('.hx-cont:not([hidden])'), s = document.querySelector('.hx-search');
+    if (oc) back = oc.parentNode.querySelector('[data-hx-cont]');
+    document.querySelectorAll('.hx.is-open').forEach(function (h) {
+      if (h.contains(document.activeElement)) back = h.querySelector('[data-hx="' + h.getAttribute('data-open') + '"]');
+    });
+    if (s && !s.hidden) back = s._from;
+    contClose();
     document.querySelectorAll('.hx.is-open').forEach(hide);
-    var s = document.querySelector('.hx-search');
     if (s) s.hidden = true;
+    if (back) back.focus();
   });
+  /* клавиатура: стрелка вниз на пункте открывает окно и переводит фокус на первую ссылку; стрелки ходят по ссылкам окна,
+     вверх с первой — назад на пункт; фокус на другом пункте меню переключает окно, фокус вне шапки — закрывает */
+  function links(h) { return [].slice.call(h.querySelectorAll('.hx-pane.is-on a')); }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    var h = e.target.closest('.hx');
+    if (!h) return;
+    var b = e.target.closest('.hx-pill [data-hx]');
+    if (b && e.key === 'ArrowDown') {
+      e.preventDefault();
+      show(h, b.getAttribute('data-hx'));
+      setTimeout(function () { var l = links(h); if (l[0]) l[0].focus(); }, 30);  // окно становится видимым не сразу
+      return;
+    }
+    if (!e.target.closest('.hx-drop')) return;
+    e.preventDefault();
+    var list = links(h), i = list.indexOf(e.target);
+    if (e.key === 'ArrowDown' && i < list.length - 1) list[i + 1].focus();
+    else if (e.key === 'ArrowUp') {
+      if (i > 0) list[i - 1].focus();
+      else h.querySelector('[data-hx="' + h.getAttribute('data-open') + '"]').focus();
+    }
+  });
+  document.addEventListener('focusin', function (e) {
+    var h = e.target.closest('.hx');
+    document.querySelectorAll('.hx.is-open').forEach(function (x) { if (x !== h) hide(x); });
+    if (!h || !h.classList.contains('is-open') || e.target.closest('.hx-drop')) return;
+    var b = e.target.closest('.hx-pill [data-hx]');
+    if (b) show(h, b.getAttribute('data-hx')); else hide(h);
+  });
+})();
+
+/* ---------- Шапка при прокрутке: прилипает к верху, вниз прячется, вверх появляется ----------
+   html.hx-pinned — шапка прилипла и видна: подменю страницы встаёт под неё (--hdr-vis) */
+(function () {
+  var last = window.scrollY;
+  function busy(h) {
+    return h.classList.contains('is-open') || h.querySelector('.hx-cont:not([hidden]), .hx-mnav:not([hidden])') || h.contains(document.activeElement) && document.activeElement !== document.body;
+  }
+  function onScroll() {
+    var y = window.scrollY, d = y - last;
+    document.querySelectorAll('.hx').forEach(function (h) {
+      var stuck = y > 4;  // страница уехала вверх — шапка висит над контентом
+      h.classList.toggle('is-stuck', stuck);
+      if (!stuck) h.classList.remove('is-hidden');
+      else if (d > 4 && !busy(h)) h.classList.add('is-hidden');
+      else if (d < -4) h.classList.remove('is-hidden');
+      document.documentElement.classList.toggle('hx-pinned', stuck && !h.classList.contains('is-hidden'));
+    });
+    if (Math.abs(d) > 4) last = y;
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  /* фокус с клавиатуры на скрытой шапке — показать её */
+  document.addEventListener('focusin', function (e) { var h = e.target.closest('.hx'); if (h) { h.classList.remove('is-hidden'); onScroll(); } });
+  onScroll();
+})();
+
+/* ---------- Шапка: пункты меню уходят в «Ещё» по одному, когда строке не хватает ширины;
+   до 959px (капсулы нет) так же скрывается «Оставить заявку» — она остаётся в меню ---------- */
+(function () {
+  var ORDER = ['promo', 'company', 'partners', 'clients'];  // кто уходит первым
+  function el(h, k) { return h.querySelector('.hx-pill [data-hx="' + k + '"], .hx-pill [data-k="' + k + '"]'); }
+  function fitMore(h) {
+    var bar = h.querySelector('.hx-bar'), pill = h.querySelector('.hx-pill');
+    ORDER.forEach(function (k) { el(h, k).classList.remove('is-out'); });
+    h.classList.remove('has-more', 'no-lead');
+    var out = [];
+    var cs = getComputedStyle(bar), gap = parseFloat(cs.columnGap) || 0;
+    var avail = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var right = h.querySelector('.hx-right');
+    if (getComputedStyle(pill).display === 'none') {
+      if (h.querySelector('.hx-logo').offsetWidth + gap + right.scrollWidth > avail) h.classList.add('no-lead');
+    } else {
+      var need = function () {
+        return h.querySelector('.hx-logo').offsetWidth + right.offsetWidth + pill.offsetWidth + 2 * gap;
+      };
+      for (var i = 0; i < ORDER.length && need() > avail; i++) {
+        h.classList.add('has-more');
+        el(h, ORDER[i]).classList.add('is-out');
+        out.push(ORDER[i]);
+      }
+    }
+    h.querySelectorAll('.hx-more-sec').forEach(function (s) { s.hidden = out.indexOf(s.getAttribute('data-sec')) < 0; });
+  }
+  function all() { document.querySelectorAll('.hx').forEach(fitMore); }
+  var t;
+  window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(all, 60); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+  all();
 })();

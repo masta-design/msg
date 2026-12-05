@@ -18,8 +18,9 @@
 .ftr-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
 .ftr-brand{display:flex;flex-direction:column;gap:20px}
 .ftr-brand p{max-width:360px;font-size:var(--fs-s);line-height:20px}
-a.ftr-logo{display:flex;align-items:center;justify-content:center;width:160px;height:160px;border-radius:24px;background:#fff;color:var(--text-primary);font-size:48px;font-weight:var(--fw-bold);letter-spacing:.02em}
-a.ftr-logo:hover{color:var(--text-primary);text-decoration:none}
+/* логотип клиента белым: файл тёмный, цвет меняет фильтр */
+a.ftr-logo{display:block;align-self:flex-start}
+a.ftr-logo img{display:block;height:80px;width:auto;filter:brightness(0) invert(1)}
 .ftr-legal{display:flex;flex-direction:column;align-items:flex-end;gap:20px;font-size:var(--fs-s);line-height:20px;text-align:right}
 .ftr-legal li{padding:2px 0}
 .ftr-legal a{color:var(--text-inverse-secondary)}
