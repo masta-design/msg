@@ -334,8 +334,11 @@ REALTY_CITIES = ['Воронеж', 'Екатеринбург', 'Ижевск', '
                  'Челябинск', 'Ярославль']
 
 
-def partners_std(alt=False, button=True):
-    """«Логотипы» с кнопкой «Стать партнёром» (на самой странице «Стать партнёром по продажам» — button=False)."""
+def partners_std(alt=False, button=True, bare=False):
+    """«Логотипы» с кнопкой «Стать партнёром» (на самой странице «Стать партнёром по продажам» — button=False;
+    bare=True — без заголовка, подзаголовка и кнопки, только лента: главная, решение пользователя 2026-12-05)."""
+    if bare:
+        return partners_slider(None, None, ['партнёр %d' % i for i in range(1, 9)], id='partners', alt=alt)
     return partners_slider('Наши партнёры', 'Банки, застройщики, риелторы и автодилеры добавляют сервисы МСГ к своим продуктам',
                            ['партнёр %d' % i for i in range(1, 9)], id='partners', alt=alt,
                            button=btn('Стать партнёром', L('sales')) if button else None)

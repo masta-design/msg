@@ -665,7 +665,7 @@ def seg(label, name, options, cls=''):
 
 
 _PHONE_F = lambda: field('Телефон', 'phone', True, 'tel', '+7 ___ ___-__-__')
-_MAIL_F = lambda req=False: field('E-mail', 'email', req, 'email', 'name@mail.ru')
+_MAIL_F = lambda req=False: field('E-mail', 'email', req, 'email')  # без подсказки в поле (решение пользователя 2026-12-05)
 _ROW = lambda a, b: '<div class="row2">%s%s</div>' % (a, b)
 
 # Дополнительные поля заявки: показываются у тех сервисов, где от них зависит ответ (SERVICE_FIELDS).
@@ -688,8 +688,8 @@ def svc_line(service=None):
 
 
 def ask_fields(extra=''):
-    """Форма вопроса: вопрос, имя и способ ответа; контактное поле зависит от способа."""
-    return (field('Ваш вопрос', 'question', True, 'area', 'Опишите ситуацию или спросите об условиях') + extra + field('Имя', 'name', True)
+    """Форма вопроса: имя, вопрос и способ ответа; контактное поле зависит от способа."""
+    return (field('Имя', 'name', True) + field('Ваш вопрос', 'question', True, 'area', 'Опишите ситуацию или спросите об условиях') + extra
             + seg('Как ответить', 'reply', [('call', 'Звонок'), ('chat', 'Мессенджер'), ('mail', 'E-mail')])
             + '<div data-reply="call">%s</div>' % _PHONE_F()
             + '<div data-reply="chat" hidden>%s</div>' % _ROW(
@@ -700,37 +700,31 @@ def ask_fields(extra=''):
 
 # Виды форм: обычная заявка, партнёр по продажам, исполнитель услуг, заявление на возврат, вопрос.
 # Поля партнёра, исполнителя и возврата — по ответам клиента от 02.12.2026. Добавлено по решению пользователя 2026-12-03 (аудит, часть 2):
-# статус и города у исполнителя; e-mail, сервис, место покупки и «Не помню номер» у возврата.
-# Функция полей получает extra — готовый HTML дополнительных полей (в заявке партнёра он заменяет «Интересующий продукт»).
+# города у исполнителя; e-mail и «Не помню номер» у возврата.
+# 2026-12-05 (решение пользователя): у партнёра и исполнителя убраны юридическое наименование и ИНН, вместо «Контактного лица» — «Имя»;
+# у партнёра убран «Интересующий продукт», у исполнителя — «Кто вы», города необязательны; у возврата убраны «Сервис» и «Где оформляли».
+# Функция полей получает extra — готовый HTML дополнительных полей (программа участия в заявке партнёра).
 _PARTNER_OK = 'Сервисный отдел МСГ свяжется с вами в течение 1 рабочего дня и обсудит условия.'
 
 
 def _contractor(extra=''):
-    inn = field('ИНН', 'inn', True)
-    org = _ROW(field('Юридическое наименование', 'company', True), inn) + _ROW(field('Контактное лицо', 'name', True), _PHONE_F()) + _MAIL_F(True)
-    person = _ROW(field('ФИО', 'name', True), inn) + _ROW(_PHONE_F(), _MAIL_F(True))
-    return (seg('Кто вы', 'status', [('org', 'Компания'), ('ip', 'ИП'), ('self', 'Самозанятый')])
-            + '<div class="form-part" data-status="org ip">%s</div><div class="form-part" data-status="self" hidden>%s</div>' % (org, person)
-            + field('Города', 'cities', True, hint='Например, Казань и Набережные Челны')
+    return (_ROW(field('Имя', 'name', True), _PHONE_F()) + _MAIL_F(True)
+            + field('Города', 'cities', hint='Например, Казань и Набережные Челны')
             + field('Какие услуги выполняете', 'works', True, 'area', 'Перечислите услуги') + extra)
 
 
 def _refund(extra=''):
     cert = (field('Номер сертификата', 'cert', True, hint='Например, ДС-000123', tip='Указан в письме, которое пришло после покупки')
-            + '<label class="agree"><input type="checkbox" name="nocert" data-nocert> <span>Не помню номер, найдите по ФИО и телефону</span></label>')
+            + '<label class="agree"><input type="checkbox" name="nocert" data-nocert> <span>Не помню номер</span></label>')
     return (field('ФИО', 'name', True, tip='Владельца сертификата')
             + _ROW(field('Телефон', 'phone', True, 'tel', '+7 ___ ___-__-__', tip='Чтобы подтвердить заявление'),
-                   field('E-mail для подтверждения', 'email', True, 'email', 'name@mail.ru', tip='Пришлём копию заявления'))
-            + _ROW(field('Сервис', 'service', True, SERVICE_NAMES + ['Не помню'], 'Выберите сервис'),
-                   field('Где оформляли', 'place', True, ['В МСГ', 'У партнёра']))
+                   field('E-mail для подтверждения', 'email', True, 'email', tip='Пришлём копию заявления'))
             + '<div class="form-part">%s</div>' % cert
             + field('Причина расторжения', 'reason', True, 'area', 'Опишите в свободной форме') + extra)
 
 
 FORM_KINDS = {
-    'sales': (lambda extra='': (_ROW(field('Юридическое наименование', 'company', True), field('ИНН', 'inn', True))
-                       + _ROW(field('Контактное лицо', 'name', True), _PHONE_F()) + _MAIL_F(True)
-                       + (extra or field('Интересующий продукт', 'product', kind='service'))),
+    'sales': (lambda extra='': _ROW(field('Имя', 'name', True), _PHONE_F()) + _MAIL_F(True) + extra,
               'Отправить заявку', _PARTNER_OK),
     'contractor': (_contractor, 'Отправить заявку', _PARTNER_OK),
     # номер и дату в data-ref подставляет app.js
@@ -767,7 +761,7 @@ def form_fields(service=None, modal=False, kind=None, fields=None, extra=''):
     return ('<form class="form" novalidate>%s'
             '<div class="row2"><div class="field"><label>Имя <i>*</i></label><input name="name" required autocomplete="name"></div>'
             '<div class="field"><label>Телефон <i>*</i></label><input name="phone" type="tel" placeholder="+7 ___ ___-__-__" required></div></div>'
-            '<div class="field"><label>E-mail</label><input name="email" type="email" placeholder="name@mail.ru"></div>%s%s'
+            '<div class="field"><label>E-mail</label><input name="email" type="email"></div>%s%s'
             '<div class="field"><label>Комментарий</label><textarea name="comment" placeholder="Опишите ситуацию или вопрос"></textarea></div>'
             '%s<button class="btn btn-primary btn-block" type="submit">Отправить заявку</button>%s</form>'
             '<div class="success"><span class="ok"><i class="ms ms-b" data-i="check" aria-hidden="true"></i></span><h3>Заявка принята</h3>%s'
@@ -861,13 +855,13 @@ def partner_block(title, lead, points, id=None, alt=False, kicker='Для биз
 # ------------------------------------------------------------------ Наши партнёры
 def partners_slider(title, lead, logos, id=None, alt=False, button=None):
     """Логотипы партнёров: сверху заголовок и подзаголовок, справа кнопка; под ними на всю ширину контента бесконечная лента
-    логотипов без подложки, края ленты плавно уходят в цвет фона, при наведении лента останавливается. logos — названия
+    логотипов без подложки (title, lead и button не заданы — секция без шапки, только лента), края ленты плавно уходят в цвет фона, при наведении лента останавливается. logos — названия
     (в демо надпись LOGOTYPE); лента дублируется для бесшовного цикла."""
     def group(hidden=False):
         items = ''.join('<div class="lg-logo" role="img" aria-label="Лого: %s">LOGOTYPE</div>' % l for l in logos)
         return '<div class="logos-group"%s>%s</div>' % (' aria-hidden="true"' if hidden else '', items)
     inner = '<div class="logos lg-run" aria-label="Логотипы партнёров"><div class="logos-track">%s%s</div></div>' % (group(), group(True))
-    return sec(inner, id=id, alt=alt, h=head(title, lead, right=button))
+    return sec(inner, id=id, alt=alt, h=head(title, lead, right=button) if title or lead or button else None)  # без шапки — только лента
 
 
 # ------------------------------------------------------------------ Текст

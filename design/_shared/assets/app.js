@@ -144,7 +144,7 @@
     modal.classList.add('is-open');
     document.body.style.overflow = 'hidden';
     setTimeout(function () {
-      var f = modal.querySelector(opened.tab === 'ask' ? 'textarea[name="question"]' : opened.tab === 'partner' ? 'input[name="who"]:checked' : '.fw-main input[name="name"]');
+      var f = modal.querySelector(opened.tab === 'ask' ? '.fw-ask input[name="name"]' : opened.tab === 'partner' ? 'input[name="who"]:checked' : '.fw-main input[name="name"]');
       if (f) f.focus();
     }, 30);
   }
@@ -195,7 +195,6 @@
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t.name === 'reply') showParts(t.closest('form'), 'data-reply', t.value);
-    if (t.name === 'status') showParts(t.closest('form'), 'data-status', t.value); // исполнитель: компания, ИП или самозанятый
     if (t.name === 'who') showParts(t.closest('.fw-partner'), 'data-who', t.value); // окно «Партнёрство»: продавать или выполнять
     // возврат: «Не помню номер» отключает поле номера
     if (t.matches('[data-nocert]')) {
@@ -841,7 +840,7 @@ document.querySelectorAll('[data-payout]').forEach(function (box) {
    (пока открыто её окно или меню — остаётся). У самого верха (y <= 4) снова полная.
    html.hx-pinned — шапка выехала и видна: подменю страницы встаёт под неё (--hdr-vis) */
 (function () {
-  var UP = 150;                                     // столько надо прокрутить вверх, чтобы шапка выехала
+  var UP = 400;                                     // столько надо прокрутить вверх, чтобы шапка выехала
   var last = window.scrollY, prev = last, peak = last;  // peak — где началась прокрутка вверх
   function busy(h) {
     return h.classList.contains('is-open') || h.querySelector('.hx-cont:not([hidden]), .hx-mnav:not([hidden])') || h.contains(document.activeElement) && document.activeElement !== document.body;

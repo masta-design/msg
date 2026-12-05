@@ -28,9 +28,14 @@ a.ftr-logo img{display:block;height:80px;width:auto;filter:brightness(0) invert(
 /* ==========================================================
    G04 Модальное окно
    ========================================================== */
-.modal{position:fixed;inset:0;z-index:100;background:rgba(17,17,17,.55);display:none;align-items:flex-start;justify-content:center;padding:var(--sp-48) var(--sp-16);overflow-y:auto}
-.modal.is-open{display:flex}
-.modal-box{background:#fff;border-radius:0;width:560px;max-width:100%;padding:var(--sp-40);position:relative}
+/* Панель справа на всю высоту экрана (решение пользователя 2026-12-05); затемнение и размытие — как у .hx-dim под меню шапки */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(17,17,17,.24);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  display:flex;justify-content:flex-end;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .25s}
+.modal.is-open{opacity:1;visibility:visible;transition:opacity .2s}
+.modal-box{background:#fff;border-radius:0;width:560px;max-width:100%;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:var(--sp-40);position:relative;
+  transform:translateX(100%);transition:transform .25s ease}
+.modal.is-open .modal-box{transform:none}
+@media (prefers-reduced-motion:reduce){.modal,.modal-box{transition:none}}
 .modal-x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:var(--bg-alt);font-size:20px;cursor:pointer;color:var(--text-primary)}
 .modal-x:hover{background:var(--line)}
 .mtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg-alt);padding:4px;border-radius:0;margin:var(--sp-20) 0 4px}

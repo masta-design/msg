@@ -12,8 +12,7 @@ def svc_links(keys):
 def p_main():
     h = hero('D', 'Мастер, эвакуатор или юрист по одному звонку',
              lead='Выбираете сервис для дома, авто или жизни, платите один раз и получаете помощь, когда она понадобится.',
-             buttons=[btn('Подобрать сервис', '#', 'primary', M('buy'))], img='помощь дома, на дороге и в жизни',
-             caption=['Работаем по всей России, входим в экосистему САО «ВСК»', 'Продаёте сервисы или выполняете услуги? <a href="#for-partners">Партнёрам</a>'])
+             buttons=[btn('Подобрать сервис', '#', 'primary', M('buy'))], img='помощь дома, на дороге и в жизни')  # подписи под кнопкой убраны (решение пользователя 2026-12-05)
     drs = img_cards([
         dict(img='мастер за работой в квартире, 3:2', title='Для недвижимости', href=L('realty'),
              links=svc_links(['home-service', 'checkup', 'acceptance', 'appraisal'])),
@@ -47,5 +46,5 @@ def p_main():
               ('Что делать, если сервис не подошёл?', 'От него можно отказаться. Порядок и сроки описаны на странице <a href="%s">«Отказ от договора и возврат»</a>.' % L('refund'))],
              title='Вопросы и ответы', link='<a class="link-more" href="%s">Все вопросы <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('faq'))
     pr = img_cards(OFFERS_CLIENTS[:3], demo=True, h=head('Акции', right='<a class="link-more" href="%s">Все акции <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('promo')))
-    return (h + stats_std() + drs + st + df + rv + pr + fq + pe + partners_std(alt=True) + nw
+    return (h + stats_std() + drs + st + df + rv + pr + fq + pe + partners_std(alt=True, bare=True) + nw
             + lead_form('Не знаете, какой сервис выбрать?', 'Опишите ситуацию. Специалист перезвонит и подскажет сервис.', ['Бесплатная консультация', 'Ответим в течение 30 минут в рабочее время']))
