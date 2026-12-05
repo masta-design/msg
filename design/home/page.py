@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Главная страница."""
 from common import *  # noqa: F401,F403 — общие секции, шапка, данные
-from demo import NEWS, PROMO_BANNERS, REVIEWS_HOME
+from demo import NEWS, OFFERS_CLIENTS, REVIEWS_HOME
 
 
 def svc_links(keys):
@@ -43,6 +43,6 @@ def p_main():
               ('Кто приедет на помощь?', 'Мастера и механики МСГ или исполнители, которые работают с нами по договору. За результат отвечает МСГ.'),
               ('Что делать, если сервис не подошёл?', 'От него можно отказаться. Порядок и сроки описаны на странице <a href="%s">«Отказ от договора и возврат»</a>.' % L('refund'))],
              title='Вопросы и ответы', link='<a class="link-more" href="%s">Все вопросы <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('faq'))
-    pr = promo(PROMO_BANNERS, demo=True, h=head('Акции', right='<a class="link-more" href="%s">Все акции <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('promo')))
+    pr = img_cards(OFFERS_CLIENTS[:3], demo=True, h=head('Акции', right='<a class="link-more" href="%s">Все акции <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('promo')))
     return (h + stats_std() + drs + st + df + rv + pr + fq + pe + partners_std(alt=True) + nw
             + lead_form('Не знаете, какой сервис выбрать?', 'Опишите ситуацию. Специалист перезвонит и подскажет сервис.', ['Бесплатная консультация', 'Ответим в течение 30 минут в рабочее время']))

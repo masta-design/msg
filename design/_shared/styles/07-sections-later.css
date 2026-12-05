@@ -4,17 +4,9 @@
 .logos-track{display:flex;width:max-content;animation:logos-run 40s linear infinite}
 .logos:hover .logos-track{animation-play-state:paused}
 .logos-group{display:flex;gap:8px;padding-right:8px}
-/* «Логотипы»: карточка заголовка на треть ширины, справа лента карточек-логотипов (на белом фоне серые, на сером белые) */
-.lg{display:flex;gap:8px}
-.lg-head{flex:0 0 calc(100% / 3);min-height:480px;display:flex;flex-direction:column;justify-content:space-between;gap:var(--sp-24);padding:var(--sp-40);border-radius:var(--r-card);background:var(--bg-alt)}
-.sec.alt .lg-head{background:#fff}
-.lg-foot{display:flex;flex-direction:column;gap:var(--sp-20)}
-.lg-foot p{color:var(--text-secondary)}
-.lg-run{flex:1;min-width:0}
-.lg-run .logos-track{height:100%}
-.lg-logo{flex:0 0 320px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-card);background:var(--bg-alt);font-size:var(--h3-fluid);font-weight:var(--fw-bold);letter-spacing:.06em;color:var(--text-secondary)}
-.sec.alt .lg-logo{background:#fff}
-@keyframes logos-run{to{transform:translateX(-50%)}}
+/* «Логотипы»: шапка секции с кнопкой справа, под ней лента логотипов на всю ширину контента, без подложки */
+.lg-run .logos-group{gap:var(--sp-48);padding-right:var(--sp-48)}
+.lg-logo{flex:0 0 200px;height:96px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:var(--fw-bold);letter-spacing:.06em;color:var(--text-secondary)}
 @media (prefers-reduced-motion:reduce){.logos-track{animation:none}.logos{overflow-x:auto}}
 
 
@@ -253,10 +245,10 @@ button.link-more:hover{color:var(--text-link-hover)}
 .extras > div{flex:1 1 200px;min-width:0}
 .form-svc span{display:block}
 .field-l{display:block;font-size:var(--fs-s);font-weight:var(--fw-medium);margin-bottom:6px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg-alt);padding:4px;border-radius:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg-alt);padding:4px;border-radius:0}
 .seg label{margin:0;position:relative;cursor:pointer}
 .seg input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.seg span{display:block;padding:10px 8px;border-radius:8px;text-align:center;font:var(--fw-medium) var(--fs-s)/16px var(--font);color:var(--text-secondary)}
+.seg span{display:block;padding:10px 8px;border-radius:0;text-align:center;font:var(--fw-medium) var(--fs-s)/16px var(--font);color:var(--text-secondary)}
 .seg input:checked + span{background:#fff;color:var(--text-primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .seg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
 .seg-2{grid-template-columns:repeat(2,1fr)}

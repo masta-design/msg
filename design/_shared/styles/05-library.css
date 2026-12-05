@@ -6,7 +6,7 @@
 /* Без JS пометка — подпись с номером и названием над секцией (запасной вид) */
 .ann{padding:32px 0 0}
 .ann-box{display:flex;gap:8px;align-items:center;background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:var(--r-card);padding:12px 16px;font-size:var(--fs-s);line-height:20px}
-.ann-box .id{background:var(--ink);color:var(--text-inverse-primary);border-radius:6px;padding:2px 8px;font-weight:var(--fw-bold)}
+.ann-box .id{background:var(--ink);color:var(--text-inverse-primary);border-radius:0;padding:2px 8px;font-weight:var(--fw-bold)}
 /* С JS: пометки убраны из потока (.ann остаётся пустым якорем для оглавления),
    у секции слева сверху кнопка с номером и названием, она открывает окно настроек */
 .ann-ready .ann{height:0;padding:0;overflow:hidden}
@@ -18,7 +18,7 @@ main > [data-cfg][hidden]{display:none !important}
 .ann-ready main > .sec[data-cfg]:not(.sec-join){padding-top:var(--sec-py)}
 .ann-btn,.ann-pop{position:absolute;left:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)))}
 .ann-btn{top:16px;z-index:30}
-.ann-tag{font:var(--fw-bold) var(--fs-s)/20px var(--font);color:var(--ann-ink);background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:6px;padding:4px 10px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.ann-tag{font:var(--fw-bold) var(--fs-s)/20px var(--font);color:var(--ann-ink);background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:0;padding:4px 10px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}
 .ann-tag{display:inline-flex;align-items:center;gap:6px}
 .ann-tag:hover,.ann-tag[aria-expanded="true"]{border-color:var(--ann-ink)}
 /* у секций с сокращённым верхним отступом ярлык ближе к краю, чтобы не задевать заголовок */
@@ -32,8 +32,8 @@ main > [data-cfg][hidden]{display:none !important}
 .set-none{font-size:var(--fs-s);color:var(--text-secondary)}
 .set-row{display:grid;grid-template-columns:200px auto;gap:16px;align-items:center}
 .set-row > span{font:var(--fw-bold) var(--fs-s)/20px var(--font);color:var(--text-primary)}
-.set-seg{display:inline-flex;flex-wrap:wrap;justify-self:start;gap:2px;padding:2px;background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:6px}
-.set-seg button{border:0;background:none;font:var(--fw-bold) var(--fs-s)/20px var(--font);color:var(--ann-ink);padding:2px 10px;border-radius:4px;cursor:pointer}
+.set-seg{display:inline-flex;flex-wrap:wrap;justify-self:start;gap:2px;padding:2px;background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:0}
+.set-seg button{border:0;background:none;font:var(--fw-bold) var(--fs-s)/20px var(--font);color:var(--ann-ink);padding:2px 10px;border-radius:0;cursor:pointer}
 .set-seg button.is-active{background:#fff;color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .ann-ready .page-tabs{padding-top:64px} /* место для ярлыка над вкладками */
 .hero-c + .sec:has(> .wrap > .toc){padding-top:32px} /* оглавление сразу под H1: 32px, как отступ hero-c сверху (вместо --hero-gap 96px) */

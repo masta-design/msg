@@ -2,7 +2,7 @@
 import blocks as B
 from blocks import (I, L, M, ph, head, sec, btn, check_list, hero, subnav, img_cards, img_text, tariff_table, data_table, vs_table, accordion, steps,
                     geography, gallery, reviews, documents, lead_form, cta, partner_block, partners_slider,
-                    promo, rich_text, note_block, ann, modal_html,
+                    rich_text, note_block, ann, modal_html,
                     PHONE, PHONE_TEL, connect, why_block, stats, savings, payout,
                     yes_no, icon_cards, page_tabs)
 

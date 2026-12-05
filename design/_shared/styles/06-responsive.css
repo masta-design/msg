@@ -8,11 +8,10 @@
 }
 @media (max-width:1024px){
   :root{--pad:24px}
-  .ha-top,.hd-bar,.it,.lead-sec,.partner,.promo{grid-template-columns:1fr}
+  .ha-top,.hd-bar,.it,.lead-sec,.partner{grid-template-columns:1fr}
   .g3{grid-template-columns:repeat(2,1fr)}
   .steps{grid-template-columns:repeat(min(var(--n),3),minmax(0,1fr))}
   .slider-track{grid-auto-columns:calc((100% - var(--sp-24))/2)}
-  .promo-sec .slider-track{grid-auto-columns:calc(100% - 48px)}
   .ha-top{gap:var(--sp-24)}
   .hd-bar{gap:var(--sp-20)}
   .hd-terms{padding-left:0;border-left:0}
@@ -21,8 +20,6 @@
   .ftr-cols > .ftr-contacts{grid-column:auto}
   .rv{grid-template-columns:minmax(0,1fr);gap:var(--sp-32)}
   .rv-side{padding-top:0}
-  .sec .lg-head{flex-basis:40%;min-height:360px}
-  .sec .lg-logo{flex-basis:240px}
   .toc-list{columns:2}
 }
 @media (max-width:768px){
@@ -41,14 +38,10 @@
   .rv-slider .slider-track{grid-auto-columns:88%}
   .gal-sl .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:0}
   .gal-sl .slider-arrows{display:none}
-  .sec .lg{flex-direction:column}
-  .sec .lg-head{flex-basis:auto;min-height:0}
-  .sec .lg-run{height:200px;flex:none}
-  .sec .lg-logo{flex-basis:200px;font-size:var(--fs-l)}
   .ann-box{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-.ha-top>*,.hd-bar>*,.it>*,.lead-sec>*,.partner>*,.promo>*,.grid>*{min-width:0}
+.ha-top>*,.hd-bar>*,.it>*,.lead-sec>*,.partner>*,.grid>*{min-width:0}
 @media (max-width:768px){
   /* только предыдущий раздел со стрелкой назад */
   .crumbs{white-space:nowrap}
@@ -108,7 +101,6 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 16px + env(safe-
   .hd-photo:has(> .hero-video) .hd-text{max-width:none}
   .stats{grid-template-columns:none;grid-auto-columns:62%}
   .slider-track,.slider.four .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
-  .promo-sec .slider-track{margin-inline:0}
   /* сравнение с агрегатором: вопрос строкой над двумя колонками */
   /* «Сравнение»: базовые стили в 07-sections-later.css подключаются позже, поэтому здесь селекторы с .sec */
   .sec .vs-table{grid-template-columns:repeat(2,minmax(0,1fr))}

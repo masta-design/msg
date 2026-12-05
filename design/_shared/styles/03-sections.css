@@ -92,7 +92,7 @@ a.svc:hover h3{color:var(--text-link)}
 .svc-in,.svc-static{display:flex;flex-direction:column}
 .svc .ph{border-width:1.5px;border-radius:var(--r-card)}
 .svc-media{position:relative}
-.svc-tag{position:absolute;top:16px;left:16px;max-width:calc(100% - 32px);background:#fff;color:var(--text-primary);border-radius:6px;padding:4px 10px;
+.svc-tag{position:absolute;top:16px;left:16px;max-width:calc(100% - 32px);background:#fff;color:var(--text-primary);border-radius:0;padding:4px 10px;
   font-size:12px;line-height:16px;font-weight:var(--fw-medium);text-transform:uppercase;letter-spacing:.06em}
 .svc-body{padding:var(--sp-20) var(--sp-24) 0 0;display:flex;flex-direction:column;gap:10px;flex:1}
 .svc h5{margin:0 0 6px;font-size:var(--fs-s);font-weight:var(--fw-bold)}
@@ -277,15 +277,6 @@ figure{margin:0}
 .pt .ico{font-size:24px}
 .pt p{color:var(--text-secondary)}
 
-
-/* ---------- Промо ---------- */
-/* Промо-слайдер: первый баннер от левой границы контента, следующий виден справа до края экрана */
-.promo-sec{--edge:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)))}
-.promo-sec .slider-track{grid-auto-columns:calc(100% - 160px);padding:0 var(--edge);scroll-padding:0 var(--edge)}
-.promo{display:grid;grid-template-columns:1fr 1fr;border-radius:var(--r-card);overflow:hidden;background:var(--bg-alt)}
-.sec.alt .promo{background:#fff}
-.promo-body{padding:var(--sp-48);display:flex;flex-direction:column;gap:var(--sp-16);align-items:flex-start;justify-content:center}
-.promo .ph{border-radius:0;border-width:0 0 0 1.5px}
 
 /* ---------- Текст ---------- */
 .rich{max-width:880px;margin:0 auto;display:grid;gap:var(--sp-16);color:var(--text-secondary)}

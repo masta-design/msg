@@ -17,7 +17,7 @@
   --line:rgba(0,0,0,.11); /* прозрачный чёрный: контраст линии одинаков на белом и сером фоне */ --bg:#FFFFFF; --bg-alt:#F6F6F6;
   --ph:#E5E5E5; --ph-line:#BDBDBD;
   --accent:#2457F5; --accent-hover:#1A44C8; --accent-soft:#EEF2FF;
-  --r-btn:8px; --r-card:12px;
+  --r-btn:0; --r-card:0;
   --wrap:1600px; --h1-fluid:clamp(32px,2.145vw + 24.28px,76px); --h2-fluid:clamp(26px,.77vw + 23.23px,48px); --h3-fluid:clamp(20px,.333vw + 18.8px,28px); --h4-fluid:clamp(18px,.167vw + 17.4px,22px); --pad:40px;
   /* крупные цифры, цены, телефоны: плавно от 360px (меньшее) до 1680px (большее), как заголовки */
   --num-step:clamp(40px,1.818vw + 33.45px,64px); --num-stat:clamp(32px,1.212vw + 27.64px,48px); --num-price:clamp(28px,.909vw + 24.73px,40px); --num-gain:clamp(26px,.758vw + 23.27px,36px);

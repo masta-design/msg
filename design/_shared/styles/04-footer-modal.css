@@ -30,11 +30,11 @@ a.ftr-logo img{display:block;height:80px;width:auto;filter:brightness(0) invert(
    ========================================================== */
 .modal{position:fixed;inset:0;z-index:100;background:rgba(17,17,17,.55);display:none;align-items:flex-start;justify-content:center;padding:var(--sp-48) var(--sp-16);overflow-y:auto}
 .modal.is-open{display:flex}
-.modal-box{background:#fff;border-radius:16px;width:560px;max-width:100%;padding:var(--sp-40);position:relative}
+.modal-box{background:#fff;border-radius:0;width:560px;max-width:100%;padding:var(--sp-40);position:relative}
 .modal-x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:var(--bg-alt);font-size:20px;cursor:pointer;color:var(--text-primary)}
 .modal-x:hover{background:var(--line)}
-.mtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg-alt);padding:4px;border-radius:10px;margin:var(--sp-20) 0 4px}
-.mtabs button{border:0;background:none;padding:10px 8px;border-radius:8px;font:var(--fw-medium) var(--fs-s)/16px var(--font);color:var(--text-secondary);cursor:pointer}
+.mtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg-alt);padding:4px;border-radius:0;margin:var(--sp-20) 0 4px}
+.mtabs button{border:0;background:none;padding:10px 8px;border-radius:0;font:var(--fw-medium) var(--fs-s)/16px var(--font);color:var(--text-secondary);cursor:pointer}
 .mtabs button.is-active{background:#fff;color:var(--text-primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .only-cert{display:none}
 .mode-cert .only-cert{display:block}

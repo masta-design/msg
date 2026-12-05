@@ -846,31 +846,16 @@ def partner_block(title, lead, points, id=None, alt=False, kicker='Для биз
     return sec(inner, id=id, alt=alt)
 
 
-# ------------------------------------------------------------------ Промо-слайдер
-# Уникальная секция страницы «Главная»: в библиотеку секций не входит.
-def promo(banners, id=None, alt=False, h=None, demo=False):
-    tag = 'h3' if h else 'h2'
-    out = ''
-    for b in banners:
-        out += ('<div class="promo"><div class="promo-body">%s<%s>%s</%s><p class="lead">%s</p>%s</div>%s</div>'
-                % ('<span class="caption">Демо</span>' if demo else '', tag, b['title'], tag, b['text'], b['button'], ph(b['img'], '4x3')))
-    # первый баннер от левой границы контента, следующий виден справа до края экрана
-    return ('<section class="sec promo-sec%s"%s><div class="wrap">%s</div><div class="slider"><div class="slider-track">%s</div><div class="wrap">%s</div></div></section>'
-            % (' alt' if alt else '', ' id="%s"' % id if id else '', h or '', out, slider_nav()))
-
-
 # ------------------------------------------------------------------ Наши партнёры
 def partners_slider(title, lead, logos, id=None, alt=False, button=None):
-    """Логотипы партнёров: слева карточка на треть ширины (заголовок сверху, подзаголовок и кнопка внизу), справа бесконечная лента
-    карточек-логотипов, края ленты плавно уходят в цвет фона, при наведении лента останавливается. logos — названия (в демо надпись LOGOTYPE);
-    лента дублируется для бесшовного цикла."""
+    """Логотипы партнёров: сверху заголовок и подзаголовок, справа кнопка; под ними на всю ширину контента бесконечная лента
+    логотипов без подложки, края ленты плавно уходят в цвет фона, при наведении лента останавливается. logos — названия
+    (в демо надпись LOGOTYPE); лента дублируется для бесшовного цикла."""
     def group(hidden=False):
         items = ''.join('<div class="lg-logo" role="img" aria-label="Лого: %s">LOGOTYPE</div>' % l for l in logos)
         return '<div class="logos-group"%s>%s</div>' % (' aria-hidden="true"' if hidden else '', items)
-    b = '<div class="btns">%s</div>' % button if button else ''
-    return sec('<div class="lg"><div class="lg-head"><h2>%s</h2><div class="lg-foot"><p>%s</p>%s</div></div>'
-               '<div class="logos lg-run" aria-label="Логотипы партнёров"><div class="logos-track">%s%s</div></div></div>'
-               % (title, lead, b, group(), group(True)), id=id, alt=alt)
+    inner = '<div class="logos lg-run" aria-label="Логотипы партнёров"><div class="logos-track">%s%s</div></div>' % (group(), group(True))
+    return sec(inner, id=id, alt=alt, h=head(title, lead, right=button))
 
 
 # ------------------------------------------------------------------ Текст
