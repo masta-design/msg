@@ -779,11 +779,11 @@ def form_fields(service=None, modal=False, kind=None, fields=None, extra=''):
 def modal_html():
     return ('<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-t"><div class="modal-box">'
             '<button class="modal-x" aria-label="Закрыть"><i class="ms ms-b" data-i="close" aria-hidden="true"></i></button><h3 id="modal-t">Оставить заявку</h3>'
-            '<p class="muted" id="modal-s" style="margin-top:6px">Перезвоним, ответим на вопросы и поможем подобрать сервис</p>'
+            '<p class="muted" id="modal-s" style="margin-top:.375rem">Перезвоним, ответим на вопросы и поможем подобрать сервис</p>'
             '<div class="mtabs" role="tablist"><button data-mtab="buy" class="is-active">Хочу подключить сервис</button>'
             '<button data-mtab="cert">Уже есть сертификат</button><button data-mtab="partner">Партнёрство</button></div>'
-            '<div class="form-wrap fw-main" style="margin-top:20px">%s</div><div class="form-wrap fw-ask" style="margin-top:20px">%s</div>'
-            '<div class="fw-partner" style="margin-top:20px">%s<div class="form-wrap" data-who="sales">%s</div>'
+            '<div class="form-wrap fw-main" style="margin-top:1.25rem">%s</div><div class="form-wrap fw-ask" style="margin-top:1.25rem">%s</div>'
+            '<div class="fw-partner" style="margin-top:1.25rem">%s<div class="form-wrap" data-who="sales">%s</div>'
             '<div class="form-wrap" data-who="contractor" hidden>%s</div></div></div></div>'
             % (form_fields(modal=True), form_fields(modal=True, kind='ask'),
                # вкладка «Партнёрство»: те же формы, что на партнёрских страницах
