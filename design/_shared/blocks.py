@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Библиотека секций прототипа МСГ. Каждая функция = одна секция; список секций библиотеки — SECTIONS в design/library/page.py."""
 import re
+from urllib.parse import quote
 
 
 def I(name, mod=''):
@@ -24,8 +25,8 @@ FOLDERS = {'home': 'home', 'services': 'our-services', 'realty': 'real-estate', 
            'life': 'life', 'fin': 'financial-defender', 'multi': 'multi-protection', 'expert': 'personal-expert', 'legal': 'legal',
            # клиентам, партнёрам, информация, акции
            'howto': 'how-to-get', 'refund': 'refund', 'faq': 'faq', 'sales': 'sales-partner', 'contractor': 'contractor',
-           'contacts': 'contacts', 'docs': 'legal-info', 'about': 'about', 'news': 'news', 'article': 'news-article',
-           'promo': 'promo', 'offer': 'promo-article', 'lab': 'lab'}
+           'contacts': 'contacts', 'docs': 'legal-info', 'about': 'about', 'news': 'news', 'article': 'article',
+           'promo': 'promo', 'offer': 'article', 'lab': 'lab'}
 
 
 def L(name, anchor=''):
@@ -203,21 +204,45 @@ def img_card(c, demo=False):
     return '<%s class="svc"%s><div class="svc-in">%s<div class="svc-body">%s</div></div></%s>' % (tag, attr, media, o, tag)
 
 
-def img_cards(items, h=None, id=None, alt=False, note=None, demo=False):
+def img_cards(items, h=None, id=None, alt=False, note=None, demo=False, pages=None):
     """Секция «Карточки с фото»: сервисы, направления, акции, новости, кейсы. Состав и вид карточки — в img_card.
     Карточка всегда вертикальная, в ряду до трёх, остальные переносятся; одна-две делят ряд пополам. Слайдера нет (убран 2026-12-04).
-    demo=True — пометка «демо» в подписи, пока материал вымышленный."""
+    demo=True — пометка «демо» в подписи, пока материал вымышленный. pages=(текущая, всего) — пагинация под карточками."""
     cards = ''.join(img_card(c, demo) for c in items)
     n = '<p class="note-foot">%s</p>' % note if note else ''
-    return sec('<div class="grid g3">%s</div>%s' % (cards, n), id=id, alt=alt, h=h)
+    return sec('<div class="grid g3">%s</div>%s%s' % (cards, pager(*pages) if pages else '', n), id=id, alt=alt, h=h)
 
 
-def offices(items, h=None, id='offices', alt=True):
-    """Уникальная секция страницы «Контакты»: офисы в две колонки. items = [(город, адрес, [строки мелким текстом]), ...].
-    Карточка: заглушка карты 3:2, город, адрес, строки (вид офиса, режим работы). В библиотеку не входит."""
-    card = lambda city, addr, lines: ('<article class="svc svc-static">%s<div class="svc-body"><h3>%s</h3><p class="muted">%s</p>%s</div></article>'
-                                      % (ph('офис на карте, ' + city, '3x2', kind='Карта'), city, addr, ''.join('<p class="muted small">%s</p>' % x for x in lines)))
-    return sec('<div class="grid g2">%s</div>' % ''.join(card(*x) for x in items), id=id, alt=alt, h=h)
+# ------------------------------------------------------------------ Пагинация (по гайду Контура: guides.kontur.ru/components/navigation/paging)
+# Вариант на страницах «Новости» и «Акции»; в библиотеку — после утверждения. Тот же расчёт номеров — в app.js (pagerItems).
+def pager_items(cur, total):
+    """Номера страниц и многоточия (None). До 7 страниц — все. На первых трёх — 1–5, …, последняя (ссылка «Дальше» не сдвигается).
+    Дальше — выбранная и по две соседние, первая и последняя; многоточие может скрыть одну страницу только у 5-й с начала и с конца,
+    при 8 страницах вместо этого показываются все."""
+    if total <= 7 or (total == 8 and cur in (4, 5)):
+        return list(range(1, total + 1))
+    lo, hi = max(1, cur - 2), min(total, cur + 2)
+    if cur <= 3:
+        lo, hi = 1, 5
+    elif cur >= total - 2:
+        lo, hi = total - 4, total
+    out = ([1, None] if lo >= 3 else [1] if lo == 2 else []) + list(range(lo, hi + 1))
+    return out + ([None, total] if hi <= total - 2 else [total] if hi == total - 1 else [])
+
+
+def pager(cur, total):
+    """Пагинация: номера страниц, выбранная выделена, справа «Дальше» (на последней — серая). Под выбранной — подсказка о клавишах Ctrl + ← / →.
+    На одну страницу не показывается."""
+    if total < 2:
+        return ''
+    k = ('<span class="pg-keys" aria-hidden="true">%sCtrl%s</span>'
+         % (I('arrow_back') if cur > 1 else '', I('arrow_forward') if cur < total else ''))
+    li = ''.join('<li class="pg-gap" aria-hidden="true">…</li>' if p is None else
+                 '<li><span class="pg-cur" aria-current="page">%d</span>%s</li>' % (p, k) if p == cur else
+                 '<li><a class="pg-num" href="#" data-page="%d">%d</a></li>' % (p, p) for p in pager_items(cur, total))
+    nx = ('<a class="pg-next" href="#" data-page="%d">Дальше%s</a>' % (cur + 1, I('chevron_right')) if cur < total
+          else '<span class="pg-next is-off">Дальше%s</span>' % I('chevron_right'))
+    return '<nav class="pager" aria-label="Страницы" data-cur="%d" data-total="%d"><ul>%s</ul>%s</nav>' % (cur, total, li, nx)
 
 
 def title_link(title, href):
@@ -228,6 +253,7 @@ def title_link(title, href):
 # ------------------------------------------------------------------ Изображение + текст
 def img_text(title, paras, img, bullets=None, kicker=None, button=None, id=None, alt=False, side='left', sub=None, video=False):
     """Изображение или видео 4:3 и текст, колонки 50 на 50. side — где медиа: 'left' или 'right'.
+    Текст выше медиа — медиа выровнено по началу текста; медиа выше — текст по его центру.
     Порядок: надзаголовок, заголовок, абзацы, подзаголовок 3-го уровня (sub), список, кнопка. Обязательны заголовок, абзацы и медиа.
     Пункт списка с заголовком: '<h3>…</h3><p>…</p>', галочки у такого нет.
     Соседние секции ставить с картинкой на разных сторонах. video=True — img описывает ролик."""
@@ -354,7 +380,8 @@ def data_table(cols, rows, first='Услуга', h=None, note=None, id=None, alt
                    '<div class="dt-row dt-line">%s</div>' % ''.join('<div%s>%s</div>' % (lab[i] if i < len(lab) else '', _cell(c)) for i, c in enumerate(r)) for r in rows)
     nt = '<p class="note-foot">%s</p>' % note if note else ''
     cp = '<button type="button" class="btn btn-secondary dt-copy" data-copy>%s</button>' % copy if copy else ''
-    return sec('<div class="dtable" style="--n:%d">%s%s</div>%s%s' % (n, hd, body, cp, nt), id=id, alt=alt, h=h)
+    t = '<div class="dtable" style="--n:%d">%s%s</div>%s%s' % (n, hd, body, cp, nt)
+    return t if id == 'bare' else sec(t, id=id, alt=alt, h=h)  # id='bare' — без секции, для вставки в текст статьи
 
 
 def vs_table(cols, rows, h=None, id=None, alt=False):
@@ -408,6 +435,8 @@ def accordion(items, title, lead=None, link=None, ask=None, service=None, note=N
                       '<div class="acc-body">%s</div></details>' % (' open' if first else '', name, s, pm, _acc_text(body)))
             first = False
         out += '<div class="acc-grp">%s<div class="acc-list">%s</div></div>' % ('<p class="acc-grp-h">%s</p>' % g if g else '', cards)
+    if id == 'bare':  # без секции и левой колонки, для вставки в текст статьи
+        return '<div class="acc acc-cards">%s</div>' % out
     ctl = ('<div class="acc-all"><button type="button" data-acc-all="open">Раскрыть все<i class="ms" data-i="expand_more" aria-hidden="true"></i></button>'
            '<button type="button" data-acc-all="close">Закрыть все<i class="ms" data-i="expand_less" aria-hidden="true"></i></button></div>')
     b = ''
@@ -557,12 +586,60 @@ def geography(groups, title, lead=None, note=None, id=None, alt=False, button=No
 
 # ------------------------------------------------------------------ Способы связи
 # Уникальная секция страницы «Контакты»: в библиотеку секций не входит.
-def contact_hub(items, main, h=None, id=None, alt=False):
-    """Главный способ связи крупным блоком на 2 колонки и 2 строки, остальные — карточки со значком рядом и ниже, 3 колонки.
-    main = (значок, заголовок, текст, крупное значение, подсказка, кнопка); items — как в icon_cards."""
-    big = ('<div class="card ct-main"><div class="it-body"><span class="ico">%s</span><h2>%s</h2><p>%s</p>%s</div>'
-           '<div class="it-body"><p>%s</p>%s</div></div>' % tuple(main))
-    return sec('<div class="ct-grid">%s%s</div>' % (big, ''.join(icon_card(it, k) for k, it in enumerate(items, 1))), id=id, alt=alt, h=h)
+YMAPS = 'https://yandex.ru/maps/?text='
+YMAPS_WIDGET = 'https://yandex.ru/map-widget/v1/?z=16&text='
+
+
+def _copy_btn(text, attr, short=False):
+    """Квадратная кнопка копирования: иконка и подпись. short — на узких темах подпись прячется, остаётся иконка."""
+    return ('<button type="button" class="ct-copy%s" %s>%s<span>%s</span></button>'
+            % (' ct-copy-short' if short else '', attr, I('content_copy'), text))
+
+
+def _ct_contact(it):
+    """Контакт темы: почта с кнопкой «Скопировать» (mail) или ссылка-кнопка (link = (текст, адрес))."""
+    if it.get('mail'):
+        a = it['mail']
+        return ('<div class="ct-mail"><a href="mailto:%s">%s</a>%s</div>'
+                % (a, a.replace('@', '<wbr>@'), _copy_btn('Скопировать', 'data-copy-text="%s" aria-label="Скопировать адрес"' % a, True)))
+    t, u = it['link']
+    return '<a class="ct-pill" href="%s">%s</a>' % (u, t)
+
+
+def _ct_row(title, side, body, cls='', id=None):
+    h = '<h2>%s</h2>' % title if title else ''
+    i = ' id="%s"' % id if id else ''
+    return '<div class="ct-row %s"%s><div class="ct-side">%s%s</div><div class="ct-body">%s</div></div>' % (cls, i, h, side, body)
+
+
+def contact_rows(call, topics, messengers, offices, reqs, topics_title='Написать нам', copy='Скопировать реквизиты', id=None, alt=False):
+    """Уникальная секция страницы «Контакты», в библиотеку не входит. Блоки строками без линий: слева название, справа содержимое;
+    в контейнере до 1200px (экран 1280 и уже) название над содержимым.
+    call = (заголовок, текст, телефон-ссылка, подсказка, кнопка) — колл-центр: справа крупный телефон, подсказка, кнопка.
+    topics = [dict(title, text, mail=... или link=(текст, адрес))] — темы на подложке 2×2, контакт сразу под пояснением;
+    messengers = [(название, адрес, значок)] — кнопки слева под названием блока тем.
+    offices = [(город, адрес с индексом, [строки])] — каждый офис строкой: слева адрес-ссылка на Яндекс Карты (город после индекса),
+    вид офиса и часы; справа Яндекс Карта 21:9 (на карту — адрес дома, без офиса: иначе Яндекс ищет организации). «Офисы» над первым адресом.
+    reqs = [(подпись, значение)] — реквизиты парами в 2 колонки, слева кнопка копирования всех строк.
+    Кнопки (мессенджеры, копирование, ссылки) квадратные: на белом фоне серые, на подложке темы белые."""
+    title, text, tel, hint, button = call
+    out = _ct_row(title, '<p>%s</p>' % text, '<div class="ct-call">%s<p class="muted">%s</p>%s</div>' % (tel, hint, button))
+    side = '<div class="ct-acts">%s</div>' % ''.join('<a class="ct-pill" href="%s">%s%s</a>' % (u, ico, n) for n, u, ico in messengers)
+    tiles = ''.join('<article class="ct-topic"><h3>%s</h3><p class="muted">%s</p><div class="ct-acts">%s</div></article>'
+                    % (t['title'], t['text'], _ct_contact(t)) for t in topics)
+    out += _ct_row(topics_title, side, '<div class="ct-topics">%s</div>' % tiles)
+    for k, (city, addr, lines) in enumerate(offices):
+        idx, rest = addr.split(', ', 1)
+        full = '%s, %s, %s' % (idx, city, rest)
+        q = quote(re.split(r', (?:БЦ|этаж|офис|кабинет)\b', full)[0])
+        place = ('<div class="ct-place"><p><a class="ct-addr" href="%s%s" target="_blank" rel="noopener">%s</a></p>%s</div>'
+                 % (YMAPS, q, full, ''.join('<p class="muted">%s</p>' % x for x in lines)))
+        mp = ('<div class="ct-map"><iframe src="%s%s" title="Яндекс Карта: %s" loading="lazy" allowfullscreen></iframe></div>'
+              % (YMAPS_WIDGET, q, full.replace('"', '&quot;')))
+        out += _ct_row('Офисы' if k == 0 else '', place, mp, 'ct-office', 'offices' if k == 0 else None)
+    req = ''.join('<div class="ct-req"><dt>%s</dt><dd>%s</dd></div>' % r for r in reqs)
+    out += _ct_row('Реквизиты', _copy_btn(copy, 'data-copy-req'), '<dl class="ct-reqs">%s</dl>' % req, id='requisites')
+    return sec(out, id=id, alt=alt)
 
 
 # ------------------------------------------------------------------ Вкладки на всю страницу
@@ -610,9 +687,9 @@ def reviews(items, title='Отзывы', lead=None, score=REVIEWS_SCORE[0], coun
         src = r[5] if len(r) > 5 else REVIEW_SOURCES[k % 2]
         cards += ('<article class="rv-card"><div class="rv-stars" role="img" aria-label="5 из 5">%s</div><p class="rv-text">%s</p>'
                   '<div class="rv-foot"><span>%s</span><span>%s</span></div></article>' % (I('star', 'fill') * 5, r[3], r[4], src))
-    side = ('<div class="rv-side"><h2>%s</h2>%s<div class="rv-score"><b>%s</b><div class="rv-big" role="img" aria-label="Средняя оценка %s из 5">%s</div>'
+    side = ('<div class="rv-side">%s%s<div class="rv-score"><b>%s</b><div class="rv-big" role="img" aria-label="Средняя оценка %s из 5">%s</div>'
             '<p class="caption">по %s отзывам на Яндекс Картах и в 2ГИС</p></div></div>'
-            % (title, '<p class="lead">%s</p>' % lead if lead else '', score, score, squares, count))
+            % ('<h2>%s</h2>' % title if title else '', '<p class="lead">%s</p>' % lead if lead else '', score, score, squares, count))
     return sec('<div class="rv">%s<div class="slider rv-slider"><div class="slider-track">%s</div>%s</div></div>' % (side, cards, slider_nav()), id=id, alt=alt)
 
 
@@ -636,6 +713,8 @@ def documents(items, h=None, id=None, alt=False):
                   '<span class="file-body"><span class="file-title">%s</span><span class="file-meta">%s</span></span>'
                   '<span class="file-dl">%s</span></a>'
                   % (href or '#', ' target="_blank" rel="noopener"' if href else '', kind, I(FILE_ICONS.get(kind, 'draft')), title, meta, I('download')))
+    if id == 'bare':  # без секции, для вставки в текст статьи: карточки столбиком
+        return '<div class="files">%s</div>' % cards
     return sec('<div class="grid g3">%s</div>' % cards, id=id, alt=alt, h=h)
 
 
@@ -880,7 +959,47 @@ def note_block(text, variant='info', link=None):
     return '<div class="note%s"><span class="ico">%s</span><span>%s%s</span></div>' % (' warn' if variant == 'warn' else '', i, text, lk)
 
 
-# ------------------------------------------------------------------ Аннотация для P7
+# ------------------------------------------------------------------ Элементы текста статьи (внутри rich_text)
+# Вариант на странице article (шаблон новости и акции); в библиотеку — после утверждения пользователем.
+def art_lead(text):
+    """Лид: вступление крупнее обычного текста, первым в тексте статьи."""
+    return '<p class="rich-lead">%s</p>' % text
+
+
+def art_quote(text, who=None, role=None):
+    """Цитата с подписью: имя и должность."""
+    cap = '<figcaption><b>%s</b>%s</figcaption>' % (who, '<span>%s</span>' % role if role else '') if who else ''
+    return '<figure class="rich-quote"><blockquote><p>%s</p></blockquote>%s</figure>' % (text, cap)
+
+
+def article(html, id=None, alt=False):
+    """Статья: колонка слева (текст не шире 800px, фото и видео на всю ширину колонки), справа «Содержание» из заголовков h2 —
+    прилипает при прокрутке и подсвечивает раздел, который сейчас читают (app.js). Заголовкам h2 сборка даёт якоря a1, a2…"""
+    toc, n = [], [0]
+
+    def anchor(m):
+        n[0] += 1
+        toc.append('<li><a href="#a%d">%s</a></li>' % (n[0], re.sub('<[^>]+>', '', m.group(1))))
+        return '<h2 id="a%d">%s</h2>' % (n[0], m.group(1))
+    body = re.sub(r'<h2>(.*?)</h2>', anchor, html)
+    side = '<nav class="art-toc" aria-label="Содержание"><p class="art-toc-h">Содержание</p><ul>%s</ul></nav>' % ''.join(toc) if toc else ''
+    return sec('<div class="art"><div class="rich art-body">%s</div>%s</div>' % (body, side), id=id, alt=alt)
+
+
+def art_figure(label, caption=None, ratio='16x9'):
+    """Фото на всю ширину колонки статьи, подпись под ним. Вертикальное (ratio 3x4, 2x3, 9x16) — не выше 60% экрана, ширина по пропорции."""
+    w, hh = (int(x) for x in ratio.split('x'))
+    v = ' is-v' if hh > w else ''
+    return '<figure class="rich-fig%s">%s%s</figure>' % (v, ph(label, ratio), '<figcaption>%s</figcaption>' % caption if caption else '')
+
+
+def art_video(label, caption=None):
+    """Видео 16:9 на всю ширину колонки статьи: заглушка с кнопкой play по центру, подпись под ним."""
+    v = ('<div class="ph r-16x9 rich-video" role="img" aria-label="Видео: %s"><span class="ph-play" role="button" tabindex="0" aria-label="Смотреть видео">%s</span></div>'
+         % (label.replace('"', '&quot;'), I('play_arrow', 'fill')))
+    return '<figure class="rich-fig">%s%s</figure>' % (v, '<figcaption>%s</figcaption>' % caption if caption else '')
+
+
 def ann(bid, name, anchor, cfg=None):
     """Пометка секции библиотеки: название (кнопка над секцией) и якорь; bid — номер, пустой — без номера;
     cfg — JSON настроек окна (см. A и CFG в library/page.py)."""

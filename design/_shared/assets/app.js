@@ -884,3 +884,97 @@ document.querySelectorAll('[data-payout]').forEach(function (box) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
   all();
 })();
+
+/* ---------- «Контакты» (contact_rows): копирование почты и реквизитов ---------- */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-copy-text],[data-copy-req]');
+  if (!b || !navigator.clipboard) return;
+  var text = b.dataset.copyText || Array.prototype.map.call(b.closest('.ct-row').querySelectorAll('.ct-req'), function (r) {
+    return r.querySelector('dt').textContent.trim() + ': ' + r.querySelector('dd').textContent.trim();
+  }).join('\n');
+  var t = b.querySelector('span') || b, label = t.dataset.label || (t.dataset.label = t.textContent);
+  navigator.clipboard.writeText(text).then(function () {
+    t.textContent = 'Скопировано';
+    setTimeout(function () { t.textContent = label; }, 2000);
+  });
+});
+
+/* ---------- Пагинация (по гайду Контура): номера, «Дальше», Ctrl + ← / → (на Mac ⌥), стрелки двигают фокус по номерам ---------- */
+(function () {
+  function items(cur, total) { /* тот же расчёт, что pager_items в blocks.py */
+    var r = [], i, lo, hi;
+    if (total <= 7 || (total === 8 && (cur === 4 || cur === 5))) { for (i = 1; i <= total; i++) r.push(i); return r; }
+    lo = Math.max(1, cur - 2); hi = Math.min(total, cur + 2);
+    if (cur <= 3) { lo = 1; hi = 5; } else if (cur >= total - 2) { lo = total - 4; hi = total; }
+    if (lo >= 3) r.push(1, null); else if (lo === 2) r.push(1);
+    for (i = lo; i <= hi; i++) r.push(i);
+    if (hi <= total - 2) r.push(null, total); else if (hi === total - 1) r.push(total);
+    return r;
+  }
+  function ico(n) { return '<i class="ms" data-i="' + n + '" aria-hidden="true"></i>'; }
+  function render(nav, cur) {
+    var total = +nav.dataset.total;
+    nav.dataset.cur = cur;
+    var keys = '<span class="pg-keys" aria-hidden="true">' + (cur > 1 ? ico('arrow_back') : '') + 'Ctrl' + (cur < total ? ico('arrow_forward') : '') + '</span>';
+    nav.querySelector('ul').innerHTML = items(cur, total).map(function (p) {
+      if (p === null) return '<li class="pg-gap" aria-hidden="true">…</li>';
+      if (p === cur) return '<li><span class="pg-cur" aria-current="page">' + p + '</span>' + keys + '</li>';
+      return '<li><a class="pg-num" href="#" data-page="' + p + '">' + p + '</a></li>';
+    }).join('');
+    var nx = nav.querySelector('.pg-next');
+    nx.outerHTML = cur < total ? '<a class="pg-next" href="#" data-page="' + (cur + 1) + '">Дальше' + ico('chevron_right') + '</a>'
+                               : '<span class="pg-next is-off">Дальше' + ico('chevron_right') + '</span>';
+  }
+  function go(nav, cur) {
+    var total = +nav.dataset.total;
+    cur = Math.max(1, Math.min(total, cur));
+    if (cur === +nav.dataset.cur) return;
+    render(nav, cur);
+    /* демо: карточки не меняются, страница возвращается к началу списка */
+    var sec = nav.closest('section');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('.pager [data-page]');
+    if (!a) return;
+    e.preventDefault();
+    go(a.closest('.pager'), +a.dataset.page);
+  });
+  document.addEventListener('keydown', function (e) {
+    var mac = /Mac/.test(navigator.platform), mod = mac ? e.altKey : e.ctrlKey;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var t = e.target;
+    if (mod) { /* на странице одна видимая пагинация (на «Акциях» — на открытой вкладке) */
+      if (t.closest && t.closest('input,textarea,select,[contenteditable]')) return;
+      var nav = Array.prototype.filter.call(document.querySelectorAll('.pager'), function (n) { return n.offsetParent; })[0];
+      if (!nav) return;
+      e.preventDefault();
+      go(nav, +nav.dataset.cur + (e.key === 'ArrowRight' ? 1 : -1));
+      return;
+    }
+    if (!t.closest || !t.closest('.pager')) return;
+    var links = Array.prototype.slice.call(t.closest('.pager').querySelectorAll('.pg-num,.pg-cur'));
+    var i = links.indexOf(t.closest('.pg-num,.pg-cur'));
+    if (i < 0) return;
+    e.preventDefault();
+    var n = links[Math.max(0, Math.min(links.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)))];
+    if (n.classList.contains('pg-cur')) n.tabIndex = -1;
+    n.focus();
+  });
+})();
+
+/* ---------- Статья: «Содержание» подсвечивает раздел, который сейчас читают ---------- */
+(function () {
+  var toc = document.querySelector('.art-toc');
+  if (toc) {
+    var links = Array.prototype.slice.call(toc.querySelectorAll('a'));
+    var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+    var mark = function () {
+      var line = window.innerHeight * 0.3, on = 0;
+      heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top <= line) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle('is-on', i === on); });
+    };
+    window.addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
+})();

@@ -75,6 +75,16 @@ main .wrap{container:wrap / inline-size}
   .slider-track,.slider.four .slider-track{grid-auto-columns:88%}
   .cities{columns:2}
   .sec-head{flex-direction:column;align-items:flex-start}
+  /* ссылка справа от заголовка («Все новости»): помещается — справа от заголовка (по базовой линии), не помещается — сразу под заголовком
+     (до подзаголовка) с отступом как в «Вопросах и ответах» (.acc-link, 0.75rem). Надзаголовок и подзаголовок — отдельными строками,
+     их отступы за вычетом row-gap остаются прежними */
+  .sec-head:has(> .link-more){flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:var(--sp-32);row-gap:0.75rem}
+  .sec-head:has(> .link-more) > div{display:contents}
+  .sec-head:has(> .link-more) > div > *{flex:0 0 100%;order:2}
+  .sec-head:has(> .link-more) > div > :is(h1,h2,h3){flex:0 1 auto;order:0}
+  .sec-head:has(> .link-more) > div > .kicker{order:-1;margin-bottom:calc(0.5rem - 0.75rem)}
+  .sec-head:has(> .link-more) > div > .lead{margin-top:calc(.5lh - 0.75rem)}
+  .sec-head:has(> .link-more) > .link-more{flex:none;order:1}
   .sec-head > .btns{align-items:flex-start}
   .rv-slider .slider-track{grid-auto-columns:88%}
   .gal-sl .slider-track{grid-auto-columns:84%;gap:0.75rem;margin-inline:0}
@@ -292,7 +302,7 @@ body:has(.subnav){--tf-sub:var(--subnav-h)}
 
 /* ---------- Аккордеон: колонки друг под другом — заголовок без сдвига вровень с карточкой; в узком контейнере карточки плотнее ---------- */
 /* main в начале — чтобы перебить правила из 07-sections-later.css, который подключается позже */
-@container wrap (max-width:56.9375rem){main .acc-side .acc-side-h,main .acc-side:has(.acc-cards > .acc-grp:first-child > .acc-grp-h) .acc-side-h{padding-top:0}main .acc-cta{margin-top:var(--sp-24)}}
+@container wrap (max-width:56.9375rem){main .acc-side .acc-side-h,main .acc-side:has(.acc-cards > .acc-grp:first-child > .acc-grp-h) .acc-side-h{padding-top:0}main .acc-cta{margin-top:calc(2 * var(--sp-24))}}
 @container wrap (max-width:43.75rem){main .acc-cards .acc-body{padding:0 var(--sp-24) var(--sp-24)}} /* справа место под значок не нужно: текст на всю ширину */
 
 /* «Карточки с фото» (сетка): в ряду до трёх; одна или две карточки — колонки по половине ширины (одна занимает половину) */
@@ -311,10 +321,15 @@ body:has(.subnav){--tf-sub:var(--subnav-h)}
 @container wrap (max-width:80.375rem){
   /* между колонками одна вертикальная линия, между рядами одна горизонтальная (крест) */
   .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
-  .stat{padding:var(--sp-24) 0.5rem}
   .stat + .stat{border-left:0}
   .stat:nth-child(odd){border-right:1px solid var(--line)}
   .stat:nth-child(n+3){border-top:1px solid var(--line)}
+  /* поля 1rem только со стороны линий креста, снаружи 0 */
+  .stat{padding:0}
+  .stat:nth-child(odd){padding-right:1rem}
+  .stat:nth-child(even){padding-left:1rem}
+  .stat:has(+ .stat + .stat){padding-bottom:1rem}
+  .stat:nth-child(n+3){padding-top:1rem}
 }
 
 /* ---------- Hero Banner на планшете и телефоне (до 959px): сверху картинка 3:2, весь текст под ней на белом ---------- */
@@ -347,3 +362,4 @@ body:has(.subnav){--tf-sub:var(--subnav-h)}
   .hd-photo > .hero-video .ph-play{top:auto;bottom:1.5rem;left:auto;right:var(--pad);transform:none;width:3.5rem;height:3.5rem;font-size:1.25rem}
   .hd-photo:has(> .hero-video) .hd-text{max-width:none}
 }
+

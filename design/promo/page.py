@@ -5,9 +5,7 @@ from demo import OFFERS_CLIENTS, OFFERS_PARTNERS, OFFERS_NOTE, PROGRAMS
 
 
 def clients():
-    fq = faq([('Можно ли объединить несколько акций?', 'Акции не суммируются, если в условиях не указано иное.'), ('Действуют ли акции у партнёров?', 'Акции на этой странице действуют при оформлении через МСГ.'),
-              ('Как узнать, что скидка учтена?', 'Оператор назовёт итоговую стоимость до оплаты.')], title='Вопросы и ответы')
-    return img_cards(OFFERS_CLIENTS, demo=True, note=OFFERS_NOTE) + fq
+    return img_cards(OFFERS_CLIENTS, demo=True, note=OFFERS_NOTE, pages=(1, 3))  # пагинация — демо: 3 страницы
 
 
 def partners():

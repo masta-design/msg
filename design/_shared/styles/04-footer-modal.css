@@ -7,7 +7,7 @@
 .ftr a{color:var(--text-inverse-primary)}
 .ftr a:hover{color:var(--text-inverse-link)}
 /* колонки разделов сайта, промежуток, «Контакты» */
-.ftr-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 4rem minmax(0,1fr);column-gap:var(--sp-40)}
+.ftr-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 4rem minmax(min-content,1fr);column-gap:var(--sp-40)}
 .ftr-cols > .ftr-contacts{grid-column:6}
 .ftr h4{font-size:var(--fs-m);line-height:var(--lh);font-weight:var(--fw-regular);color:var(--text-inverse-secondary);margin-bottom:var(--sp-16)}
 .ftr-cols li{font-size:var(--fs-l);line-height:var(--lh-l);padding:0.25rem 0}
