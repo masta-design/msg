@@ -23,8 +23,8 @@
 .kicker{font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-bold);color:var(--text-link)}
 .grid{display:grid;gap:var(--sp-24)}
 .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
-/* поля карточки — от её ширины (проценты считаются от ширины колонки): 16px в узкой, 24px в карточке от 400px */
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:clamp(1rem,6%,1.5rem)}
+/* поля карточки — от её ширины (проценты считаются от ширины колонки): 16px в узкой, 24px в карточке от 400px; × множитель отступов из scale.py */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:calc(clamp(1rem,6%,1.5rem) * var(--space-mul))}
 .check{list-style:none;margin:0;padding:0;display:grid;gap:0.625rem}
 .check li{position:relative;padding-left:1.75rem}
 .check li::before{content:"check";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;position:absolute;left:0;top:0;color:inherit}

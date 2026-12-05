@@ -97,6 +97,8 @@ def css(s=None):
     for name, (lo, hi) in NUM.items():
         lo, hi = lo * s['NUM_MUL'], hi * s['NUM_MUL']
         L.append('  --num-%s:%s; /* %.0f → %.0fpx */' % (name, fluid(lo, hi, s['SCREEN']), lo, hi))
+    # множитель отступов отдельно: им умножаются отступы, которые считаются не от экрана, а от ширины блока (поля карточек)
+    L.append('  --space-mul:%g;' % s['SPACE_MUL'])
     k, add = s['SPACE_MOBILE']
     for n in SPACES:
         lo, hi = (n * k + add) * s['SPACE_MUL'], n * s['SPACE_MUL']
