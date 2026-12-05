@@ -341,6 +341,15 @@
     box.querySelectorAll('[data-panel]').forEach(function (p) { if (own(p)) p.hidden = p.getAttribute('data-panel') !== k; });
   });
 
+  /* ---------- Вкладки тарифов на телефоне: выбранная вкладка прокручивается в середину ленты вкладок.
+     Страница остаётся на месте: подписи строк не меняются, меняются только значения ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.tf-tabs [data-tab]');
+    if (!b) return;
+    var bar = b.parentNode;
+    bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+  });
+
   /* ---------- Окошко «Подробнее» рядом с кнопкой ---------- */
   function closePops(except) {
     document.querySelectorAll('[data-pop][aria-expanded="true"]').forEach(function (b) {

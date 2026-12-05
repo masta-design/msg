@@ -118,13 +118,15 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 .hx.has-more .hx-pill .hx-more-btn{display:inline-flex}
 /* до 959px: логотип, телефон, поиск, бургер; меню — окно на весь экран, разделы аккордеоном */
 @media (max-width:959.98px){
-  :root{--hdr-h:56px;--hdr-stuck:56px}
+  /* сверху до логотипа и кнопок столько же, сколько от краёв (--pad): строка 44px + 2 × --pad; прилипшая — 56px */
+  :root{--hdr-h:calc(44px + 2 * var(--pad));--hdr-stuck:56px}
   .hx .hx-pill,.hx .hx-drop{display:none}
   .hx .hx-right > .hx-lead{height:44px;margin:0 4px}
   /* «Оставить заявку» скрывается, когда строке не хватает места (класс ставит скрипт); в меню она есть всегда */
   .hx.no-lead .hx-right > .hx-lead{display:none}
   .hx.is-stuck .hx-bar .hx-logo img{height:36px}
-  .hx .hx-bar{grid-template-columns:auto 1fr;height:56px;gap:16px}
+  .hx .hx-bar{grid-template-columns:auto 1fr;height:var(--hdr-h);gap:16px}
+  .hx.is-stuck .hx-m-top{height:var(--hdr-stuck)}
   .hx-bar .hx-logo img{height:44px}
   .hx .hx-ico{width:44px;height:44px}
   .hx .hx-burger{display:flex}
@@ -170,10 +172,7 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 }
 /* на телефоне окно контактов — шторка снизу на всю ширину, страница затемнена */
 @media (max-width:767px){
-  /* сверху до логотипа и кнопок столько же, сколько от краёв (16px): строка 44 + 2 × 16; прилипшая остаётся 56px */
-  :root{--hdr-h:76px}
-  .hx .hx-bar{gap:8px;height:var(--hdr-h)}
-  .hx.is-stuck .hx-m-top{height:var(--hdr-stuck)}
+  .hx .hx-bar{gap:8px}
   .hx-bar .hx-logo img{height:40px}
   .hx-m-top .hx-logo img{height:40px}
   .hx-cont{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;border-radius:0;padding:28px 16px calc(24px + env(safe-area-inset-bottom));

@@ -220,13 +220,15 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 .hx.has-more .hx-pill .hx-more-btn{display:inline-flex}
 /* до 959px: логотип, телефон, поиск, бургер; меню — окно на весь экран, разделы аккордеоном */
 @media (max-width:959.98px){
-  :root{--hdr-h:56px;--hdr-stuck:56px}
+  /* сверху до логотипа и кнопок столько же, сколько от краёв (--pad): строка 44px + 2 × --pad; прилипшая — 56px */
+  :root{--hdr-h:calc(44px + 2 * var(--pad));--hdr-stuck:56px}
   .hx .hx-pill,.hx .hx-drop{display:none}
   .hx .hx-right > .hx-lead{height:44px;margin:0 4px}
   /* «Оставить заявку» скрывается, когда строке не хватает места (класс ставит скрипт); в меню она есть всегда */
   .hx.no-lead .hx-right > .hx-lead{display:none}
   .hx.is-stuck .hx-bar .hx-logo img{height:36px}
-  .hx .hx-bar{grid-template-columns:auto 1fr;height:56px;gap:16px}
+  .hx .hx-bar{grid-template-columns:auto 1fr;height:var(--hdr-h);gap:16px}
+  .hx.is-stuck .hx-m-top{height:var(--hdr-stuck)}
   .hx-bar .hx-logo img{height:44px}
   .hx .hx-ico{width:44px;height:44px}
   .hx .hx-burger{display:flex}
@@ -272,10 +274,7 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 }
 /* на телефоне окно контактов — шторка снизу на всю ширину, страница затемнена */
 @media (max-width:767px){
-  /* сверху до логотипа и кнопок столько же, сколько от краёв (16px): строка 44 + 2 × 16; прилипшая остаётся 56px */
-  :root{--hdr-h:76px}
-  .hx .hx-bar{gap:8px;height:var(--hdr-h)}
-  .hx.is-stuck .hx-m-top{height:var(--hdr-stuck)}
+  .hx .hx-bar{gap:8px}
   .hx-bar .hx-logo img{height:40px}
   .hx-m-top .hx-logo img{height:40px}
   .hx-cont{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;border-radius:0;padding:28px 16px calc(24px + env(safe-area-inset-bottom));
@@ -825,11 +824,7 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 16px + env(safe-
   /* Hero D с видео: текст на всю ширину, кнопка play внизу справа */
   .hd-photo > .hero-video .ph-play{top:auto;bottom:24px;left:auto;right:var(--pad);transform:none;width:56px;height:56px;font-size:20px}
   .hd-photo:has(> .hero-video) .hd-text{max-width:none}
-  /* «Цифры»: две колонки, без линий между ними */
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-32) 12px}
-  .stat{padding:0}
-  .stat + .stat{border-left:0}
-  .stat b{font-size:var(--num-price)}
+  .stat b{font-size:var(--num-price)} /* «Цифры» на телефоне мельче, чтобы «500 000+» влезало в половину ширины */
   /* «Отзывы»: листают пальцем, стрелки не нужны */
   .rv-slider .slider-nav{display:none}
   .slider-track,.slider.four .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
@@ -844,25 +839,76 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 16px + env(safe-
   .sec .vs-table > div{border-top:0!important} /* на телефоне строки без линий: параметр — подписью над парой панелей */
 }
 
-/* ---------- Таблица тарифов: первая колонка не сжимается, на узких экранах таблица прокручивается вбок ---------- */
+/* ---------- Таблица тарифов: таблица до 768px (колонки тарифов делят ширину, прокрутки вбок нет); до 1024px заголовок над таблицей;
+   на телефоне — вкладки тарифов, подписи строк на месте, справа значения выбранного ---------- */
 @media (max-width:1440px){
-  .tf-note{--cw:230px!important}
-  .tariffs{--cw:230px!important;grid-template-columns:minmax(200px,1fr) repeat(var(--n),var(--cw));min-width:calc(200px + var(--n) * (var(--cw) + 16px))}
+  .sec .tariffs,.sec .tariffs.tf-few{grid-template-columns:minmax(160px,1fr) repeat(var(--n),minmax(0,1fr));column-gap:12px;min-width:0}
+  .sec .tf-note,.sec .tf-note.tf-few{width:auto}
+  /* названия тарифов и цены мельче, поля колонок уже: при 4 колонках длинные слова («самозанятых») и «от 5 000 ₽ в год» не помещались */
+  .tariffs > .tf-h:not(.c0) h4{font-size:var(--fs-m);line-height:22px}
+  .tariffs > .tf-h:not(.c0),.tariffs > .tf-f,.tariffs > .tf-c:not(.c0){padding-left:var(--sp-16);padding-right:var(--sp-16)}
+  .tariffs .tf-price b{font-size:var(--num-sum)}
+  .tariffs > *{min-width:0}
+}
+@media (max-width:1100px){
+  /* 4 тарифа: заголовок в левой ячейке уже не помещается — над таблицей с 1100px */
+  .sec:has(.tf-n4) .tf-head{display:block}
+  .tf-head .sec-head{margin-bottom:var(--sp-24)}
+  .tf-n4 .tariffs > .tf-h.c0 > *{display:none}
+  .tf-n4 .tariffs > .tf-h:not(.c0),.tf-n4 .tariffs > .tf-f,.tf-n4 .tariffs > .tf-c:not(.c0){padding-left:12px;padding-right:12px}
 }
 @media (max-width:1024px){
-  .tariffs,.tf-note{--cw:220px!important}
+  .sec .tf-head{display:block} /* .sec: базовые стили в 07-sections-later.css подключаются позже */
+  .tf-head .sec-head{margin-bottom:var(--sp-24)}
+  .tariffs > .tf-h.c0 > *{display:none}
+  .sec .tariffs,.sec .tariffs.tf-few{grid-template-columns:minmax(120px,1.1fr) repeat(var(--n),minmax(0,1fr));column-gap:12px}
+  /* колонки узкие (на 768px около 105px под текст) — названия и значения мельче, чтобы слова не рвались */
+  .tariffs > .tf-h:not(.c0){padding:var(--sp-20) 12px 12px}
+  .tariffs > .tf-h:not(.c0) h4{font-size:var(--fs-m);line-height:22px}
+  .tariffs > .tf-c{font-size:var(--fs-s);line-height:20px}
+  .tariffs > .tf-f{padding:12px 12px var(--sp-20)}
+  .tf-f .btn{width:100%;padding:0 8px}
+  .tariffs > .tf-c{padding:10px 12px}
+  .tariffs > .tf-c.c0{padding-left:0}
+  .tariffs > .c0{font-size:var(--fs-s);line-height:20px}
+}
+@media (max-width:900px){
+  /* узкий планшет: отступы в ячейках 8px, чтобы «МультиЗащита», «Про и Премиум» не рвались */
+  .sec .tariffs,.sec .tariffs.tf-few{grid-template-columns:minmax(104px,.9fr) repeat(var(--n),minmax(0,1fr))}
+  .tariffs > .tf-h:not(.c0) h4{font-size:var(--fs-s);line-height:20px}
+  .tariffs > .tf-h:not(.c0),.tariffs > .tf-f,.tariffs > .tf-c:not(.c0){padding-left:8px;padding-right:8px}
+  .tariffs > .tf-c.c0{padding-right:8px}
+}
+@media (max-width:1000px){
+  /* четыре тарифа и больше в колонки до 1000px не помещаются (названия, «от 5 000 ₽ в год») — вкладки, как на телефоне */
+  .tf-scroll.tf-n4{display:none}
+  .sec .tf-mob.tf-n4{display:block;overflow-anchor:none}
 }
 @media (max-width:767px){
-  /* на телефоне названия строк закреплены слева, колонки тарифов уезжают под них */
-  .tf-scroll{margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scrollbar-width:thin}
-  .tf-note,main .tf-note.tf-few{width:auto} /* таблица прокручивается вбок — сноска на всю ширину */
-  main .tariffs.tf-few{grid-template-columns:140px repeat(var(--n),var(--cw))} /* main: базовое правило tf-few в 07 подключается позже */
-  .tariffs{grid-template-columns:140px repeat(var(--n),var(--cw));min-width:calc(140px + var(--n) * (var(--cw) + 16px))}
-  .tariffs > :is(.c0,.tf-g){position:sticky;left:0;z-index:3;background:var(--bg);box-shadow:calc(-1 * var(--pad)) 0 0 var(--bg);padding-right:12px}
-  .tariffs > .c0{font-size:var(--fs-s)}
-  .tariffs > .tf-line{z-index:4}
-  .sec.alt .tariffs > :is(.c0,.tf-g){background:var(--bg-alt);box-shadow:calc(-1 * var(--pad)) 0 0 var(--bg-alt)}
-  .tf-h.c0 h2{font-size:var(--h4-fluid)}
+  .tf-scroll{display:none}
+  .sec .tf-mob{display:block;overflow-anchor:none} /* без этого браузер при смене вкладки прокручивал страницу на сотни px */
+}
+@media (max-width:1000px){
+  /* вид вкладок (виден до 1000px при 4 тарифах, у остальных — на телефоне) */
+  /* вкладки не помещаются — листаются вбок */
+  /* вкладки закреплены сверху, пока виден блок тарифов: под подменю страницы и под шапкой, когда она выехала */
+  .sec .tf-tabs{position:sticky;top:calc(var(--hdr-vis) + var(--tf-sub,0px) + env(safe-area-inset-top,0px));z-index:30;transition:top .25s ease;background:#fff;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--pad)) var(--sp-20);padding:8px var(--pad)}
+  .sec.alt .tf-tabs{background:var(--bg-alt)}
+  body:has(.subnav){--tf-sub:var(--subnav-h)}
+  .tf-tabs::-webkit-scrollbar{display:none}
+  .tf-tabs .chip{flex-shrink:0}
+  /* над строками — «кому подходит», цена и кнопка выбранного тарифа */
+  .tf-mtop{padding-bottom:var(--sp-20)}
+  .tf-mtop .tf-for{margin:0 0 8px}
+  .tf-mtop .tf-price{margin-bottom:var(--sp-16)}
+  /* строки как в таблице: подпись слева (не меняется), значение выбранного тарифа справа, линия между строками */
+  .tf-mg{margin:0;padding:var(--sp-24) 0 8px;font-size:var(--fs-m);line-height:24px}
+  .tf-mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:var(--fs-s);line-height:20px}
+  .tf-ml{font-weight:var(--fw-medium)}
+  .tf-mv .ms{font-size:20px;line-height:20px}
+}
+@media (max-width:767px){
+  .tf-mtop .btn{width:100%} /* на телефоне кнопка на всю ширину, на планшете — по тексту */
 }
 
 /* ---------- Таблица условий до 768px: строка — карточка, у каждого значения подпись столбца (раньше заголовки шли отдельным списком) ---------- */
@@ -890,6 +936,39 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 16px + env(safe-
   main .wy-advs{grid-template-columns:1fr 1fr}
 }
 @media (max-width:600px){main .wy-advs{grid-template-columns:1fr}}
+
+/* ---------- «Цифры»: до 1366px четыре значения в ряд не помещаются («500 000+» упирается в соседнюю колонку) — две колонки ---------- */
+@media (max-width:1366px){
+  /* между колонками одна вертикальная линия, между рядами одна горизонтальная (крест) */
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+  .stat{padding:var(--sp-24) 8px}
+  .stat + .stat{border-left:0}
+  .stat:nth-child(odd){border-right:1px solid var(--line)}
+  .stat:nth-child(n+3){border-top:1px solid var(--line)}
+}
+
+/* ---------- Hero D на планшете и телефоне: сверху картинка 1:1, весь текст под ней на белом ---------- */
+@media (max-width:1024px){
+  .hd-photo,.hx-over ~ main > .hero-d:first-child .hd-photo{display:block;min-height:0;padding-top:0}
+  .hd-photo > .ph{position:relative;inset:auto;aspect-ratio:3 / 2;padding:0}
+  /* затемнение под текстом не нужно — текст ниже; градиент под шапкой сверху остаётся */
+  .hd-photo{--hd-shade:linear-gradient(transparent,transparent)}
+  .hd-photo > .ph::after{background:var(--hd-shade)}
+  .hd-photo > .hero-video .ph-play{top:auto;bottom:24px;left:auto;right:var(--pad);transform:none}
+  .hd-photo > .wrap{position:static;pointer-events:auto}
+  /* крошки остаются на картинке, под шапкой, как были */
+  .hd-crumbs{position:absolute;top:calc(var(--hdr-h) + env(safe-area-inset-top,0px));left:var(--pad);right:var(--pad)}
+  .hd-text,.hd-photo:has(> .hero-video) .hd-text,.hero-d.no-bar .hd-text,.hd-photo:has(.hd-crumbs) .hd-text{max-width:none;padding:var(--sp-32) 0 0;color:var(--text-primary)}
+  .hd-text .lead{color:var(--text-secondary)}
+  .hd-text .check li,.hd-text .check li::before{color:var(--text-primary)}
+  /* базовые стили .hd-cap в 07-sections-later.css подключаются позже — селекторы с .hero-d */
+  .hero-d .hd-cap{color:var(--text-secondary)}
+  .hero-d .hd-cap a{color:var(--text-link)}
+  .hd-bar{margin-top:var(--sp-32)}
+  /* кнопки полосы покупки на всю ширину: в ряд поровну, если не помещаются — друг под другом */
+  .hd-bar .btns{display:flex;flex-wrap:wrap}
+  .hd-bar .btns > .btn{flex:1 1 200px}
+}
 /* ---------- Наши партнёры ---------- */
 /* края ленты логотипов плавно уходят в фон: маска с плавным градиентом (ease-in-out) */
 .logos{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.031) 0.75%,rgba(0,0,0,0.129) 1.5%,rgba(0,0,0,0.293) 2.25%,rgba(0,0,0,0.5) 3%,rgba(0,0,0,0.707) 3.75%,rgba(0,0,0,0.871) 4.5%,rgba(0,0,0,0.969) 5.25%,rgba(0,0,0,1) 6%,rgba(0,0,0,1) 94%,rgba(0,0,0,0.969) 94.75%,rgba(0,0,0,0.871) 95.5%,rgba(0,0,0,0.707) 96.25%,rgba(0,0,0,0.5) 97%,rgba(0,0,0,0.293) 97.75%,rgba(0,0,0,0.129) 98.5%,rgba(0,0,0,0.031) 99.25%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.031) 0.75%,rgba(0,0,0,0.129) 1.5%,rgba(0,0,0,0.293) 2.25%,rgba(0,0,0,0.5) 3%,rgba(0,0,0,0.707) 3.75%,rgba(0,0,0,0.871) 4.5%,rgba(0,0,0,0.969) 5.25%,rgba(0,0,0,1) 6%,rgba(0,0,0,1) 94%,rgba(0,0,0,0.969) 94.75%,rgba(0,0,0,0.871) 95.5%,rgba(0,0,0,0.707) 96.25%,rgba(0,0,0,0.5) 97%,rgba(0,0,0,0.293) 97.75%,rgba(0,0,0,0.129) 98.5%,rgba(0,0,0,0.031) 99.25%,rgba(0,0,0,0) 100%)}
@@ -1062,8 +1141,12 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .tf-line{grid-column:1/-1;align-self:end;height:0;border-bottom:1px solid var(--line);z-index:2}
 .tf-f{padding:var(--sp-24) var(--sp-24) var(--sp-28)}
 .tf-price{margin-bottom:var(--sp-16)}
-.tf-price b{display:block;font-size:var(--num-phone);line-height:1.3;font-weight:var(--fw-bold);letter-spacing:-.01em}
-.tf-price span{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
+.tf-head{display:none} /* заголовок над таблицей — только до 1024px, иначе он в левой верхней ячейке */
+.tf-mob{display:none} /* вкладки тарифов — только на телефоне */
+.tf-per{font-size:var(--fs-s);line-height:20px;color:var(--text-secondary);white-space:nowrap} /* период — справа от цены */
+.tf-price p{margin:0}
+.tf-price b{font-size:var(--num-phone);line-height:1.3;font-weight:var(--fw-bold);letter-spacing:-.01em}
+.tf-price > span{display:block;font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 /* сноска тарифов — в правой половине секции */
 .tf-note{width:calc(var(--n) * var(--cw) + (var(--n) - 1) * 16px);max-width:100%;margin-left:auto} /* ширина колонок тарифов, вровень с ними справа */
 /* 1–2 тарифа: левая колонка той же ширины, что при трёх тарифах, тарифы делят остаток поровну */
@@ -1095,10 +1178,8 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .vs-table .vs-end{padding-bottom:var(--sp-28)}
 .vs-a.vs-end{border-radius:0 0 0 var(--r-card)}
 .vs-m.vs-end{border-radius:0 0 var(--r-card) 0}
-/* узкий экран (адаптив будет отдельно): тарифы прокручиваются вбок, строки таблиц складываются в столбик */
-.tf-scroll{overflow-x:auto}
+/* узкий экран: строки таблиц складываются в столбик */
 @media (max-width:768px){
-  .tariffs{min-width:calc(200px + var(--n) * (var(--cw) + 16px))}
   .dt-head{display:none}
   .dt-row{display:block}
   .dt-row > div{padding:2px 0}

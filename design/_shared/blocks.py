@@ -292,15 +292,20 @@ def _cell(c):
 
 def tariff_table(title, cols, groups, lead=None, note=None, id=None, alt=False, service=None):
     """Таблица тарифов: значения слева, справа 2–4 тарифа на серых подложках во всю высоту.
-    Сверху над тарифом название и «кому подходит», внизу цена и кнопка. Заголовок секции — в левой верхней ячейке.
+    Сверху над тарифом название и «кому подходит», внизу цена (период справа от неё) и кнопка. Заголовок секции — в левой верхней ячейке
+    (до 1024px — над таблицей). На телефоне вместо таблицы вкладки тарифов: подписи строк слева на месте, справа значения выбранного тарифа.
     cols = [dict(name, price, per, for_=None, extra=[...], href=None)]: с href кнопка «Подробнее» ведёт на страницу сервиса,
     без него «Оформить» открывает заявку на тариф (service — название сервиса для заявки).
     groups = [(название группы, [(строка, [значение по каждому тарифу])])]; значение True — ✓, False — «—»."""
     n = len(cols)
-    head_ = '<h2>%s</h2>%s' % (title, '<p class="lead">%s</p>' % lead if lead else '')
-    items = ['<div class="c0 tf-h" style="grid-row:1;grid-column:1">%s</div>' % head_]
-    items += ['<div class="tf-h" style="grid-row:1;grid-column:%d"><h4>%s</h4>%s</div>'
-              % (i + 2, c['name'], '<p class="tf-for">%s</p>' % c['for_'] if c.get('for_') else '') for i, c in enumerate(cols)]
+    hd = head(title, lead)
+    btns = [c.get('button') or (btn('Подробнее', c['href'], 'secondary') if c.get('href')
+            else btn('Оформить', '#', 'primary', M('buy', service, re.sub('<[^>]+>', '', c['name'])))) for c in cols]
+    price = ['<div class="tf-price"><p><b>%s</b> <span class="tf-per">%s</span></p>%s</div>'
+             % (c['price'], c['per'], ''.join('<span>%s</span>' % x for x in c.get('extra', []))) for c in cols]
+    fr = ['<p class="tf-for">%s</p>' % c['for_'] if c.get('for_') else '' for c in cols]
+    items = ['<div class="c0 tf-h" style="grid-row:1;grid-column:1">%s</div>' % hd]
+    items += ['<div class="tf-h" style="grid-row:1;grid-column:%d"><h4>%s</h4>%s</div>' % (i + 2, c['name'], fr[i]) for i, c in enumerate(cols)]
     r = 1
     for g, rows in groups:
         r += 1
@@ -311,18 +316,25 @@ def tariff_table(title, cols, groups, lead=None, note=None, id=None, alt=False, 
             items.append('<div class="c0 tf-c" style="grid-row:%d;grid-column:1">%s</div>' % (r, label))
             items += ['<div class="tf-c" style="grid-row:%d;grid-column:%d">%s</div>' % (r, i + 2, _cell(v)) for i, v in enumerate(vals)]
     r += 1
-    for i, c in enumerate(cols):
-        b = c.get('button') or (btn('Подробнее', c['href'], 'secondary') if c.get('href')
-             else btn('Оформить', '#', 'primary', M('buy', service, re.sub('<[^>]+>', '', c['name']))))
-        ex = ''.join('<span>%s</span>' % x for x in c.get('extra', []))
-        items.append('<div class="tf-f" style="grid-row:%d;grid-column:%d"><div class="tf-price"><b>%s</b><span>%s</span>%s</div>%s</div>'
-                     % (r, i + 2, c['price'], c['per'], ex, b))
+    items += ['<div class="tf-f" style="grid-row:%d;grid-column:%d">%s%s</div>' % (r, i + 2, price[i], btns[i]) for i in range(n)]
     panels = ''.join('<div class="tf-panel" style="grid-row:1 / span %d;grid-column:%d"></div>' % (r, i + 2) for i in range(n))
     v = '--n:%d;--cw:%dpx' % (n, 260 if n > 3 else 300)  # сноска получает те же переменные: её ширина = ширина колонок тарифов
     few = ' tf-few' if n < 3 else ''  # 1–2 тарифа делят ту же ширину, что заняли бы три
     nt = '<p class="note-foot tf-note%s" style="%s">%s</p>' % (few, v, note) if note else ''
-    inner = ('<div class="tf-scroll"><div class="tariffs%s" style="%s">%s%s</div></div>%s'
-             % (few, v, panels, ''.join(items), nt))
+
+    # телефон, как таблица с одной колонкой значений: подписи строк слева на месте, справа значения выбранного тарифа;
+    # вкладка меняет только значения (и цену с кнопкой над строками). Значения всех тарифов лежат рядом с [data-panel], лишние скрыты
+    def vals(get):
+        return ''.join('<div class="tf-mv" data-panel="%d"%s>%s</div>' % (i, '' if i == 0 else ' hidden', get(i)) for i in range(n))
+    tabs = ''.join('<button type="button" class="chip%s" role="tab" aria-selected="%s" data-tab="%d">%s</button>'
+                   % (' is-active' if i == 0 else '', 'true' if i == 0 else 'false', i, re.sub('<[^>]+>', '', c['name'])) for i, c in enumerate(cols))
+    top = '<div class="tf-mtop">%s</div>' % vals(lambda i: fr[i] + price[i] + btns[i])
+    body = ''.join('<h5 class="tf-mg">%s</h5>' % g + ''.join('<div class="tf-mrow"><div class="tf-ml">%s</div>%s</div>' % (l, vals(lambda i: _cell(vs[i])))
+                                                            for l, vs in rows) for g, rows in groups)
+    n4 = ' tf-n4' if len(cols) >= 4 else ''  # 4 тарифа и больше: вкладки уже до 1000px
+    mob = '<div class="tf-mob%s" data-tabs><div class="tab-chips tf-tabs" role="tablist">%s</div>%s%s</div>' % (n4, tabs, top, body)
+    inner = ('<div class="tf-head">%s</div><div class="tf-scroll%s"><div class="tariffs%s" style="%s">%s%s</div></div>%s%s'
+             % (hd, n4, few, v, panels, ''.join(items), mob, nt))
     return sec(inner, id=id, alt=alt)
 
 
