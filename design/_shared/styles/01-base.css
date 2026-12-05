@@ -14,6 +14,10 @@
      --leading — обычный и крупный текст, --leading-s — мелкий (14px — 20px), --leading-h — заголовки и крупные цифры.
      В узкой колонке добавка у текста плавно уменьшается до --leading-narrow (колонка 260 → 180px) — 06-responsive.css. em считается у элемента, где стоит var().
      Добавки меняйте в :root: var() внутри --lh подставляется там, где переменная объявлена, а готовая высота строки наследуется числом. */
+  /* заголовки внутри колонки сетки (карточки, шаги): как обычные (--h3-fluid, --h4-fluid), но в узкой колонке мельче — cqi, 1% ширины колонки (контейнер col).
+     Колонка только уменьшает заголовок, не увеличивает: иначе карточка во всю ширину телефона получала бы заголовок крупнее заголовка секции.
+     h4 ограничен 2cqi + 14.8px (18px в колонке 160px), h3 — 2cqi + 16px (20px в колонке 200px); не меньше 16 и 18px */
+  --h4-col:min(var(--h4-fluid),max(1rem,2cqi + .925rem)); --h3-col:min(var(--h3-fluid),max(1.125rem,2cqi + 1rem));
   --leading:.5rem; --leading-s:.375rem; --leading-h:.5rem; --leading-narrow:.25rem;
   --lh:calc(1em + var(--leading)); --lh-s:calc(1em + var(--leading-s)); --lh-h:calc(1em + var(--leading-h));
   /* Размеры текста и высота строки — в rem (1rem = 16px при обычных настройках): текст растёт вместе с размером шрифта, который пользователь выбрал в браузере или системе.
@@ -29,7 +33,7 @@
   --ph:#E5E5E5; --ph-line:#BDBDBD;
   --accent:#2457F5; --accent-hover:#1A44C8; --accent-soft:#EEF2FF;
   --r-btn:0; --r-card:0;
-  --wrap:100rem; --h1-fluid:clamp(2rem,2.145vw + 1.5175rem,4.75rem); --h2-fluid:clamp(1.625rem,.77vw + 1.4519rem,3rem); --h3-fluid:clamp(1.25rem,.333vw + 1.175rem,1.75rem); --h4-fluid:clamp(1.125rem,.167vw + 1.0875rem,1.375rem); --pad:2.5rem;
+  --wrap:100rem; /* --h1-fluid…--h4-fluid — шкала заголовков, 00-type-scale.css (числа в type_scale.py) */ --pad-base:2.5rem; --pad:max(var(--pad-base),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)); /* поля по краям; не меньше выреза экрана сбоку (горизонтальный iPhone) */
   /* крупные цифры, цены, телефоны: плавно от 360px (меньшее) до 1680px (большее), как заголовки */
   --num-step:clamp(2.5rem,1.818vw + 2.0906rem,4rem); --num-stat:clamp(2rem,1.212vw + 1.7275rem,3rem); --num-price:clamp(1.75rem,.909vw + 1.5456rem,2.5rem); --num-gain:clamp(1.625rem,.758vw + 1.4544rem,2.25rem);
   --num-csi:clamp(1.5rem,.606vw + 1.3638rem,2rem); --num-phone:clamp(1.375rem,.455vw + 1.2725rem,1.75rem); --num-sum:clamp(1.25rem,.303vw + 1.1819rem,1.5rem);
@@ -62,7 +66,7 @@ h1,h2,h3,h4,p{margin:0}
    в абзацах и списках браузер избегает короткой последней строки. Неразрывные пробелы ставит сборка (typo.py) */
 h1,h2,h3,h4,h5,.h1,.h2,.h3,.h4{text-wrap:balance}
 p,li,blockquote,figcaption{text-wrap:pretty}
-/* заголовки адаптивные: растут с шириной экрана (h1 44–76px, h2 32–48, h3 22–28, h4 18–22) */
+/* заголовки адаптивные: шкала из type_scale.py (00-type-scale.css), плавно от 360 до 1680px: h1 32–61px, h2 24–35, h3 21–26, h4 18–20 */
 h1,.h1{font-size:var(--h1-fluid);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:-.02em}
 h2,.h2{font-size:var(--h2-fluid);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:-.015em}
 h3,.h3{font-size:var(--h3-fluid);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:-.01em}
@@ -74,7 +78,7 @@ h4,.h4{font-size:var(--h4-fluid);line-height:var(--lh-h);font-weight:var(--fw-bo
 ul.plain{list-style:none;margin:0;padding:0}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
 /* страница не ниже экрана, футер всегда внизу: на короткой странице main растягивается и прижимает футер к низу */
-.page{min-height:100vh;display:flex;flex-direction:column}
+.page{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 .page > main{flex:1 0 auto}
 .page > .wrap{width:100%} /* .wrap прямо в колонке (крошки): margin:auto иначе сжимает его по тексту и ставит по центру */
 .page[hidden]{display:none}

@@ -23,7 +23,8 @@
 .kicker{font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-bold);color:var(--text-link)}
 .grid{display:grid;gap:var(--sp-24)}
 .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:var(--sp-24)}
+/* поля карточки — от её ширины (проценты считаются от ширины колонки): 16px в узкой, 24px в карточке от 400px */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:clamp(1rem,6%,1.5rem)}
 .check{list-style:none;margin:0;padding:0;display:grid;gap:0.625rem}
 .check li{position:relative;padding-left:1.75rem}
 .check li::before{content:"check";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;position:absolute;left:0;top:0;color:inherit}
@@ -43,7 +44,7 @@
 .ha-media .ph{width:100%;max-height:45rem}
 /* Hero D: фото на всю ширину экрана, текст поверх, под фото полоса покупки */
 .hero-d{padding-top:0}
-.hd-photo{position:relative;min-height:clamp(30rem,62vh,42.5rem);display:flex;align-items:flex-start}
+.hd-photo{position:relative;min-height:clamp(min(30rem,80svh),62svh,42.5rem);display:flex;align-items:flex-start}
 .hd-photo > .ph{position:absolute;inset:0;border:0;border-radius:0;justify-content:flex-end;align-items:flex-end;padding:1.5rem 10% 6rem}
 /* затемнение фото слева под текстом: плавный градиент (ease-in-out, как у градиента под шапкой); --hd-shade использует и шапка поверх hero */
 :root{--hd-shade:linear-gradient(90deg,rgba(17,17,17,.8) 0,rgba(17,17,17,0.6) 40%,rgba(17,17,17,0.592) 42.917%,rgba(17,17,17,0.566) 45.833%,rgba(17,17,17,0.523) 48.75%,rgba(17,17,17,0.461) 51.667%,rgba(17,17,17,0.385) 54.583%,rgba(17,17,17,0.3) 57.5%,rgba(17,17,17,0.215) 60.417%,rgba(17,17,17,0.139) 63.333%,rgba(17,17,17,0.077) 66.25%,rgba(17,17,17,0.034) 69.167%,rgba(17,17,17,0.008) 72.083%,rgba(17,17,17,0) 75%)}
@@ -198,7 +199,7 @@ a.svc:hover h3{color:var(--text-link)}
 .cities li{break-inside:avoid}
 .cities.more li:nth-child(n+25){display:none}
 /* весь список — в области до половины высоты экрана с прокруткой (колонки внутри не ломаются: высоту ограничивает обёртка) */
-.geo-scroll{max-height:max(20rem,50vh);overflow-y:auto;overscroll-behavior:contain}
+.geo-scroll{max-height:max(20rem,50svh);overflow-y:auto;overscroll-behavior:contain}
 .geo-more{margin-top:var(--sp-16)}
 
 /* ---------- Галерея ---------- */

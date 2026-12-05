@@ -234,4 +234,4 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 .hx-over:not(.is-stuck) .hx-right .hx-ico:hover,.hx-over:not(.is-stuck) .hx-right .hx-ico[aria-expanded="true"]{background:rgba(255,255,255,.3);color:var(--text-inverse-primary)}
 .hx-over ~ main > .hero-d:first-child .hd-photo > .ph::after{background:linear-gradient(180deg,rgba(17,17,17,0.6) 0px,rgba(17,17,17,0.592) 1.25rem,rgba(17,17,17,0.566) 2.5rem,rgba(17,17,17,0.523) 3.75rem,rgba(17,17,17,0.461) 5rem,rgba(17,17,17,0.385) 6.25rem,rgba(17,17,17,0.3) 7.5rem,rgba(17,17,17,0.215) 8.75rem,rgba(17,17,17,0.139) 10rem,rgba(17,17,17,0.077) 11.25rem,rgba(17,17,17,0.034) 12.5rem,rgba(17,17,17,0.008) 13.75rem,rgba(17,17,17,0) 15rem),var(--hd-shade)}
 .hx-over ~ main > .hero-d:first-child{margin-top:calc(-1 * var(--hdr-h) - env(safe-area-inset-top,0px))}
-.hx-over ~ main > .hero-d:first-child .hd-photo{padding-top:calc(var(--hdr-h) + env(safe-area-inset-top,0px));min-height:calc(clamp(30rem,62vh,42.5rem) + var(--hdr-h))}
+.hx-over ~ main > .hero-d:first-child .hd-photo{padding-top:calc(var(--hdr-h) + env(safe-area-inset-top,0px));min-height:calc(clamp(min(30rem,80svh),62svh,42.5rem) + var(--hdr-h))}

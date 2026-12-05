@@ -879,8 +879,8 @@ document.querySelectorAll('[data-payout]').forEach(function (box) {
     h.querySelectorAll('.hx-more-sec').forEach(function (s) { s.hidden = out.indexOf(s.getAttribute('data-sec')) < 0; });
   }
   function all() { document.querySelectorAll('.hx').forEach(fitMore); }
-  var t;
-  window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(all, 60); });
+  // сразу, без задержки: подгонка дешёвая, а с задержкой шапка на миг вылезала за край при повороте экрана
+  window.addEventListener('resize', all);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
   all();
 })();

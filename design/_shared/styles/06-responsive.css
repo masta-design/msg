@@ -32,11 +32,20 @@ main .wrap{container:wrap / inline-size}
   --lh:calc(1em + clamp(var(--leading-narrow),5cqi - .3125rem,var(--leading)));
   --lh-s:calc(1em + clamp(var(--leading-narrow),5cqi - .3125rem,var(--leading-s)))}
 :where(.stat,.grid > *,.steps > *) :where(p,span,li,figcaption,small):where(:not(.ms)){line-height:var(--lh)}
+/* заголовки карточек и шагов — от ширины колонки (--h3-col, --h4-col в 01-base.css); :where — правила с классами важнее */
+:where(.grid > *,.steps > *) h4{font-size:var(--h4-col)}
+:where(.grid > *,.steps > *) h3{font-size:var(--h3-col)}
+
+/* ---------- Низкий экран (горизонтальный телефон, высота до 480px): шапка компактная, подменю не закрепляется ---------- */
+@media (max-height:30rem){
+  :root{--hdr-h:var(--hdr-stuck)}
+  .subnav{position:relative;top:auto}
+}
 
 /* ---------- Отступ от краёв страницы ---------- */
-@media (max-width:64rem){:root{--pad:1.5rem}}
+@media (max-width:64rem){:root{--pad-base:1.5rem}}
 @media (max-width:47.9375rem){
-  :root{--pad:1rem}
+  :root{--pad-base:1rem}
   /* на телефоне текст, кроме заголовков h1–h4 и крупных цифр, не крупнее 16px: --fs-l плавный и до 768px равен 16px (01-base.css) */
   .hx-s-field input,main .geo-find input{font-size:var(--fs-m)}
 }
@@ -173,7 +182,6 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
   .grid.g2,.grid.g3,.grid.g4{grid-template-columns:1fr}
   :is(.grid.g2,.grid.g3,.grid.g4):not(:has(> * > :not(.ico,h4))){grid-template-columns:repeat(2,minmax(0,1fr))}
   .steps{grid-template-columns:1fr}
-  .card.inc:not(:has(> :not(.ico,h4))){padding:var(--sp-16)}
   .slider-track,.slider.four .slider-track{grid-auto-columns:84%;gap:0.75rem}
   /* «Сравнение»: вопрос строкой над двумя колонками; базовые стили в 07-sections-later.css подключаются позже, поэтому селекторы с .sec */
   .sec .vs-table{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -311,7 +319,7 @@ body:has(.subnav){--tf-sub:var(--subnav-h)}
 /* ---------- Hero Banner на планшете и телефоне (до 959px): сверху картинка 3:2, весь текст под ней на белом ---------- */
 @container hero (max-width:59.9375rem){
   .hd-photo,.hx-over ~ main > .hero-d:first-child .hd-photo{display:block;min-height:0;padding-top:0}
-  .hd-photo > .ph{position:relative;inset:auto;aspect-ratio:3 / 2;padding:0}
+  .hd-photo > .ph{position:relative;inset:auto;width:100%;aspect-ratio:3 / 2;padding:0;max-height:max(15rem,60svh)} /* на низком экране (горизонтальный телефон) картинка не выше 60% экрана */
   /* затемнение под текстом не нужно — текст ниже; градиент под шапкой сверху остаётся */
   .hd-photo{--hd-shade:linear-gradient(transparent,transparent)}
   .hd-photo > .ph::after{background:var(--hd-shade)}
