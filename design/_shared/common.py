@@ -65,8 +65,6 @@ HX_MENU = [('clients', 'Клиентам', ('howto', 'refund', 'faq')),
            ('company', 'Компания', ('about', 'news', 'contacts', 'docs'))]
 # раздел шапки по активному пункту страницы (build.py)
 HX_SEC = {'services': 'services', 'clients': 'clients', 'partners': 'partners', 'info': 'company', 'about': 'company', 'promo': 'promo'}
-HX_POPULAR = [('Сантехник', 'home-service'), ('Электрик', 'home-service'), ('Приёмка квартиры', 'acceptance'),
-              ('Оценка для ипотеки', 'appraisal'), ('Эвакуатор', 'roadside')]
 
 
 def hx_logo():
@@ -95,13 +93,11 @@ def hx_contacts():
 
 
 def hx_search():
-    """Поиск — окно поверх страницы с частыми запросами."""
-    rows = ''.join('<a href="%s">%s%s</a>' % (L(k), I('search'), t) for t, k in HX_POPULAR)
+    """Поиск — окно поверх страницы: только поле с иконкой и кнопка закрытия."""
     return ('<div class="hx-search" hidden><div class="hx-s-in" role="dialog" aria-label="Поиск">'
             '<label class="hx-s-field">%s<input type="search" placeholder="Найти сервис или услугу" aria-label="Найти сервис или услугу">'
             '<button type="button" class="hx-s-x" data-hx-close aria-label="Закрыть">%s</button></label>'
-            '<p class="caption">Частые запросы</p><div class="hx-s-list">%s</div>%s</div></div>'
-            % (I('search'), I('close'), rows, hx_all()))
+            '</div></div>' % (I('search'), I('close')))
 
 
 def header(active='services', page=''):

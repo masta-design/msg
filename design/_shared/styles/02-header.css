@@ -19,6 +19,10 @@ html.hx-dimmed .hx-dim{opacity:1;pointer-events:auto}
 /* шапка белая: на страницах без фото — сразу, на страницах с hero на всю ширину — после прокрутки; снизу тень 1px, когда прилипла */
 .hx{position:sticky;top:0;z-index:60;padding-top:env(safe-area-inset-top,0px);background:#fff;transition:transform .25s ease,background .2s,box-shadow .2s}
 .hx.is-stuck{box-shadow:0 1px 1px rgba(17,17,17,.08)}
+/* прилипшая шапка — полупрозрачный белый фон с сильным размытием под ним (как у подменю страницы, --glass-*).
+   Фон и размытие — в ::before: backdrop-filter на самой шапке сломал бы окна поиска, контактов и мобильное меню (position:fixed внутри шапки) */
+.hx.is-stuck{background:transparent}
+.hx.is-stuck::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);pointer-events:none}
 .hx.is-hidden{transform:translateY(-110%)}
 .hx-logo img{transition:height .2s,filter .2s}
 .hx.is-stuck .hx-bar .hx-logo img{height:40px}
@@ -69,8 +73,10 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 .hx .hx-prod b{font-size:var(--fs-l);line-height:26px}
 /* кнопки телефона и поиска — белые круги, как капсула меню */
 /* кнопки телефона и поиска: на белой шапке — светло-серые круги, на фото — белые с тенью 1px */
-.hx .hx-ico{background:var(--bg-alt)}
-.hx .hx-ico:hover,.hx .hx-ico[aria-expanded="true"]{background:var(--bg-alt);color:var(--text-link)}
+/* кнопки телефона, поиска и бургера: на белой шапке (и прилипшей) — без подложки, при наведении иконка синяя;
+   полупрозрачные белые круги — только поверх фото hero (.hx-over ниже), там они отделяют иконку от фона */
+.hx .hx-ico{background:none}
+.hx .hx-ico:hover,.hx .hx-ico[aria-expanded="true"]{background:none;color:var(--text-link)}
 /* окно контактов: на компьютере — под кнопкой телефона, справа по её краю */
 .hx-cont-wrap{position:relative}
 .hx-cont{position:absolute;top:calc(100% + 18px);right:-64px;width:380px;background:#fff;border-radius:16px;padding:24px 28px 28px;z-index:6;
@@ -116,7 +122,10 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
   .hx .hx-burger{display:flex}
   .hx-mnav{position:fixed;inset:0;z-index:220;background:#fff;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;animation:hx-in .16s ease}
   .hx-mnav:not([hidden]){display:flex}
-  .hx-m-top{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;height:72px;padding:0 var(--pad)}
+  /* строка меню повторяет строку шапки: та же высота и отступ сверху, логотип того же размера (у прилипшей — меньше),
+     чтобы логотип и крестик стояли ровно там, где были логотип и бургер */
+  .hx-m-top{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-sizing:content-box;height:var(--hdr-h);padding:env(safe-area-inset-top,0px) var(--pad) 0}
+  .hx.is-stuck .hx-m-top .hx-logo img{height:36px}
   .hx-m-top .hx-logo img{height:44px}
   .hx-m-top .hx-logo{display:flex;align-items:center;min-height:44px}
   .hx-mnav .hx-ico{background:var(--bg-alt)}
@@ -143,7 +152,8 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
   .hx-m-foot .hx-tel{display:flex;align-items:center;min-height:48px}
   .hx-m-foot{margin-top:auto;padding:32px var(--pad) calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:4px}
   .hx-m-foot .btn{width:100%;margin-bottom:20px}
-  html.hx-lock{overflow:hidden}
+  /* место под полосу прокрутки сохраняется: иначе при открытии меню строка шире и крестик уезжает правее бургера */
+  html.hx-lock{overflow:hidden;scrollbar-gutter:stable}
   .hx:has(.hx-mnav:not([hidden])){z-index:300}
 }
 /* сервисы в мобильном меню — в две колонки, когда хватает ширины (на узком телефоне названия переносились на 2–3 строки) */
@@ -168,14 +178,17 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 /* окно поиска */
 .hx-search{position:fixed;inset:0;z-index:200;background:rgba(17,17,17,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;justify-content:center;align-items:flex-start;padding-top:120px;animation:hx-in .16s ease}
 .hx-search[hidden]{display:none}
-.hx-s-in{width:880px;max-width:calc(100% - 32px);background:#fff;border-radius:16px;padding:16px 24px 28px}
-.hx-s-field{display:flex;align-items:center;gap:16px;height:72px;border-bottom:1px solid var(--line);margin-bottom:24px;font-size:28px}
-.hx-s-field input{flex:1;border:0;outline:0;background:none;font:var(--fw-regular) var(--h3-fluid)/1.3 var(--font);color:var(--text-primary)}
-.hx-s-x{border:0;background:none;cursor:pointer;font-size:24px;color:var(--text-secondary);padding:8px}
-.hx-s-list{display:flex;flex-direction:column;margin:8px -12px 0}
-.hx-s-list a{display:flex;align-items:center;gap:14px;padding:12px;border-radius:8px;font-size:var(--fs-l);line-height:28px;color:var(--text-primary)}
-.hx-s-list a .ms{color:var(--text-secondary)}
-.hx-s-list a:hover{background:var(--bg-alt);text-decoration:none}
+/* только поле: иконка, ввод, крестик. Иконка и крестик не сжимаются, поле ввода ужимается (min-width:0) —
+   иначе на телефоне input по своей ширине выталкивал крестик за край окна, а иконка сжималась до нуля.
+   Рамку фокуса у поля не рисуем: курсор в поле и так виден */
+.hx-s-in{width:880px;max-width:calc(100% - 32px);background:#fff;border-radius:16px;padding:8px 12px 8px 24px}
+.hx-s-field{display:flex;align-items:center;gap:16px;height:72px;font-size:28px}
+.hx-s-field > .ms,.hx-s-x{flex-shrink:0}
+.hx-s-field input{flex:1;min-width:0;border:0;outline:0;background:none;font:var(--fw-regular) var(--h3-fluid)/1.3 var(--font);color:var(--text-primary)}
+.hx-search .hx-s-field input:focus-visible{outline:0}
+/* свой крестик очистки браузера не показываем: рядом уже есть крестик закрытия окна */
+.hx-s-field input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.hx-s-x{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:24px;color:var(--text-secondary);padding:0}
 @keyframes hx-in{from{opacity:0}to{opacity:1}}
 
 /* поле поиска на странице 404 */
