@@ -27,7 +27,7 @@
   --stats-py:48px; /* секция с цифрами — компактная полоса, вертикальные отступы меньше */
   --hero-top:32px; /* отступ hero от хлебных крошек */
   --hero-gap:96px; /* расстояние от hero до следующей белой секции */
-  --hdr-h:72px; --hdr-vis:0px; --subnav-h:57px; /* --hdr-h: высота шапки; --hdr-vis: сколько шапка закрывает сверху сейчас (0, когда спрятана или не прилипла) */
+  --hdr-h:96px; --hdr-stuck:72px; --hdr-vis:0px; --subnav-h:57px; /* --hdr-h: высота шапки; --hdr-stuck: высота прилипшей при прокрутке; --hdr-vis: сколько шапка закрывает сверху сейчас (0, когда спрятана или не прилипла) */
   --font:'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box}

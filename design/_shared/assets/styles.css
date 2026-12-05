@@ -28,7 +28,7 @@
   --stats-py:48px; /* секция с цифрами — компактная полоса, вертикальные отступы меньше */
   --hero-top:32px; /* отступ hero от хлебных крошек */
   --hero-gap:96px; /* расстояние от hero до следующей белой секции */
-  --hdr-h:72px; --hdr-vis:0px; --subnav-h:57px; /* --hdr-h: высота шапки; --hdr-vis: сколько шапка закрывает сверху сейчас (0, когда спрятана или не прилипла) */
+  --hdr-h:96px; --hdr-stuck:72px; --hdr-vis:0px; --subnav-h:57px; /* --hdr-h: высота шапки; --hdr-stuck: высота прилипшей при прокрутке; --hdr-vis: сколько шапка закрывает сверху сейчас (0, когда спрятана или не прилипла) */
   --font:'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -115,8 +115,10 @@ html.hx-dimmed .hx-dim{opacity:1;pointer-events:auto}
 .hx.is-hidden{transform:translateY(-110%)}
 .hx-logo img{transition:height .2s,filter .2s}
 .hx.is-stuck .hx-bar .hx-logo img{height:40px}
+.hx.is-stuck{margin-bottom:calc(var(--hdr-h) - var(--hdr-stuck))}
+.hx.is-stuck .hx-bar{height:var(--hdr-stuck)}
 /* шапка прилипла и видна — подменю страницы и липкие заголовки встают под неё */
-html.hx-pinned{--hdr-vis:var(--hdr-h)}
+html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 /* текущий раздел и текущая страница — синим */
 .hx .hx-item.is-cur,.hx .hx-item.is-cur .ms,.hx-prod.is-cur,.hx-prod.is-cur > .ms,.hx-m-ln.is-cur,.hx-acc summary .is-cur{color:var(--text-link)}
 /* управление с клавиатуры: заметная рамка фокуса */
@@ -142,8 +144,9 @@ html.hx-pinned{--hdr-vis:var(--hdr-h)}
 .hx-svc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
 
 /* три зоны в одну строку, без подложки */
-/* высота строки 72px: отступы сверху и снизу 12px (было 24px) */
-.hx .hx-bar{position:relative;height:72px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:32px}
+/* высота строки 96px: отступы сверху и снизу 24px; прилипшая при прокрутке — 72px (отступы 12px).
+   Место в потоке не меняется (margin-bottom у прилипшей), чтобы страница не дёргалась */
+.hx .hx-bar{position:relative;height:var(--hdr-h);transition:height .2s;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:32px}
 /* меню — ссылки с шевронами без своей подложки */
 .hx-pill{display:flex;gap:2px;padding:4px}
 .hx .hx-item:hover,.hx .hx-item[aria-expanded="true"]{background:var(--bg-alt)}
@@ -194,7 +197,7 @@ html.hx-pinned{--hdr-vis:var(--hdr-h)}
 .hx.has-more .hx-pill .hx-more-btn{display:inline-flex}
 /* до 959px: логотип, телефон, поиск, бургер; меню — окно на весь экран, разделы аккордеоном */
 @media (max-width:959.98px){
-  :root{--hdr-h:56px}
+  :root{--hdr-h:56px;--hdr-stuck:56px}
   .hx .hx-pill,.hx .hx-drop{display:none}
   .hx .hx-right > .hx-lead{height:44px;margin:0 4px}
   /* «Оставить заявку» скрывается, когда строке не хватает места (класс ставит скрипт); в меню она есть всегда */

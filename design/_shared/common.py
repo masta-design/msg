@@ -184,7 +184,7 @@ def crumbs(items):
 
 def footer(active='', page=''):
     """Футер — тёмная полоса на всю ширину экрана, содержимое в ширину контента: колонки разделов сайта, после промежутка «Контакты»;
-    внизу слева крупный логотип и под ним строка о компании, справа столбиком служебные ссылки и под ними копирайт."""
+    внизу слева крупный логотип и под ним копирайт, справа столбиком служебные ссылки."""
     def col(title, items, cls=''):
         return '<div%s><h4>%s</h4><ul class="plain">%s</ul>' % (cls, title, ''.join('<li><a href="%s">%s</a></li>' % (u, t) for t, u in items))
     links = lambda items: [(t, L(k)) for t, k in items]
@@ -199,8 +199,8 @@ def footer(active='', page=''):
                                                                  (L('blocks'), 'Библиотека секций (для команды)'), (L('lab'), 'Демо-страница вариантов (временно)')])
     return ('<footer class="ftr"><div class="ftr-card"><div class="ftr-cols">%s%s</div><div class="ftr-bottom">'
             '<div class="ftr-brand"><a class="ftr-logo" href="%s" aria-label="МультиСервисГарант, на главную"><img src="../_shared/assets/msg-logo.svg" alt=""></a>'
-            '<p>Сервисы для авто, дома и жизни по всей России. Входим в экосистему САО «ВСК».</p></div>'
-            '<div class="ftr-legal"><ul class="plain">%s</ul><span>© 2026 ООО «МультиСервисГарант»</span></div></div></div></footer>'
+            '<p>© 2026 ООО «МультиСервисГарант»</p></div>'
+            '<div class="ftr-legal"><ul class="plain">%s</ul></div></div></div></footer>'
             % (cols, contacts, L('home'), legal))
 
 
