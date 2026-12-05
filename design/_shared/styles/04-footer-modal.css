@@ -10,7 +10,7 @@
 .ftr-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 64px minmax(0,1fr);column-gap:var(--sp-40)}
 .ftr-cols > .ftr-contacts{grid-column:6}
 .ftr h4{font-size:var(--fs-m);line-height:24px;font-weight:var(--fw-regular);color:var(--text-inverse-secondary);margin-bottom:var(--sp-16)}
-.ftr-cols li{font-size:var(--fs-l);line-height:28px;padding:4px 0}
+.ftr-cols li{font-size:var(--fs-l);line-height:var(--lh-l);padding:4px 0}
 .ftr-cols li a.ftr-tel{font-weight:var(--fw-bold)}
 .ftr-cols .btn{margin-top:var(--sp-20)}
 .ftr .btn-secondary{background:transparent;color:var(--text-inverse-primary);border-color:#fff}

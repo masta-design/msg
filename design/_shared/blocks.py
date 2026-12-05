@@ -126,11 +126,9 @@ def hero_media(label, ratio, video=None):
 
 def hero(variant='A', h1='', lead=None, bullets=None, buttons=None, img=None, price=None, video=None, under=None, offer=None, caption=None,
          bar_buttons=None, price_note=None):
-    """A — заголовок и подзаголовок слева, список, кнопки и строка under справа, ниже фото по ширине контента;
+    """A — заголовок и подзаголовок слева, список и кнопки справа (строки под кнопками нет), ниже фото по ширине контента;
     C — компактный, без кнопок;
-    D — фото на всю ширину экрана, на нём заголовок, подзаголовок, список, кнопки (buttons) и строки caption (строка или список, можно со ссылками).
-    У D включаемая полоса покупки под фото: цена (price), условия (under, offer) и свои кнопки (bar_buttons); со стоимостью — сноска о ценах.
-    Кнопки на фото и на полосе не зависят друг от друга: без полосы кнопки на фото остаются на месте.
+    D — основа секций «Hero Banner» и «Hero Banner с ценой» (на страницах вызывать hero_banner и hero_banner_price, не hero('D')).
     В img пропорция в конце подписи («…, 4:3») не нужна: у A и D она задаётся вариантом."""
     l = '<p class="lead">%s</p>' % lead if lead else ''
     bl = check_list(bullets) if bullets else ''
@@ -153,11 +151,25 @@ def hero(variant='A', h1='', lead=None, bullets=None, buttons=None, img=None, pr
     u = '<p class="hero-under">%s</p>' % under if under else ''
     body = '<div class="hero-body"><h1>%s</h1>%s%s%s%s</div>' % (h1, l, bl, bt, u)
     if variant == 'A':
-        side = bl + bt + u
+        side = bl + bt
         return ('<section class="hero hero-a"><div class="wrap"><div class="ha-top"><div class="ha-titles"><h1>%s</h1>%s</div>%s</div></div>'
                 '<div class="wrap ha-media">%s</div></section>'  # фото или видео — по ширине контента
                 % (h1, l, '<div class="ha-side">%s</div>' % side if side else '', hero_media(pic + ', 21:9', '21x9', video)))
     return '<section class="hero hero-c"><div class="wrap">%s</div></section>' % body
+
+def hero_banner(h1, lead=None, bullets=None, buttons=None, img=None, video=None):
+    """Секция «Hero Banner»: фото или видео на всю ширину экрана, на нём заголовок, подзаголовок, список
+    и кнопки (главная и второстепенная). Полосы с ценой нет."""
+    return hero('D', h1, lead=lead, bullets=bullets, buttons=buttons, img=img, video=video)
+
+
+def hero_banner_price(h1, lead=None, bullets=None, img=None, video=None, price=None, desc=None, buttons=None, price_note=None):
+    """Секция «Hero Banner с ценой»: фото или видео на всю ширину экрана с заголовком, подзаголовком и списком, кнопок на фото нет;
+    под фото белая полоса: цена (price = (подпись, сумма)), описание стоимости (desc — одно поле: срок, условие, проверка, акция;
+    можно в несколько строк через <br>), кнопки (buttons) и сноска о ценах (PRICE_NOTE или своя price_note)."""
+    return hero('D', h1, lead=lead, bullets=bullets, img=img, video=video, price=price, under=desc,
+                bar_buttons=buttons, price_note=price_note)
+
 
 
 # ------------------------------------------------------------------ Подменю

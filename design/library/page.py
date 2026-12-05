@@ -9,7 +9,7 @@ from lib_settings import (F, FL, FT, opt, N, cfg_block, accordion_demo, img_card
 # Номеров нет: на секции ссылаемся по названию. В оглавлении и на странице секции идут по алфавиту —
 # чтобы добавить секцию, допишите её сюда и добавьте демо A('<название>', ...) в p_blocks.
 SECTIONS = {
-    'Hero с фото/видео под текстом': 'hero-a', 'Hero компактный': 'hero-c', 'Hero с фото/видео на фоне': 'hero-d',
+    'Hero с фото/видео под текстом': 'hero-a', 'Hero компактный': 'hero-c', 'Hero Banner': 'hero-banner', 'Hero Banner с ценой': 'hero-banner-price',
     'Медиа и текст': 'img-text', 'Текстовая секция': 'rich-text',
     'Карточки с фото': 'img-cards', 'Карточки с иконкой': 'icon-cards',
     'Аккордеон': 'accordion', 'Таблица тарифов': 'tariff-table', 'Таблица': 'data-table', 'Две карточки': 'two-cards',
@@ -42,15 +42,17 @@ def p_blocks():
 
     # === Первый экран
     o += A('Hero с фото/видео под текстом', [media],
-           lambda media: hero('A', 'Заголовок страницы в одну-две строки', lead=FL, bullets=fish3, buttons=two, under='Строка под кнопками',
+           lambda media: hero('A', 'Заголовок страницы в одну-две строки', lead=FL, bullets=fish3, buttons=two,
                               img='главная иллюстрация услуги', video='click' if media == 'video' else None), bg=False)
     o += A('Hero компактный', render=lambda: hero('C', 'Заголовок каталога', lead=FL), bg=False)
-    o += A('Hero с фото/видео на фоне', [opt('Полоса покупки', 'bar', [('yes', 'есть'), ('no', 'нет')]), media],
-           lambda bar, media: hero('D', 'Заголовок страницы в две-три строки', lead=FL, bullets=fish3, buttons=two,
-                                   caption=[FT, 'Короткая строка со <a href="#">ссылкой</a>'], img='главная иллюстрация',
-                                   video='click' if media == 'video' else None,
-                                   **(dict(price=('Стоимость услуги', '0 000 ₽'), under='Строка под ценой: срок, условие или проверка',
-                                               offer='Строка об акции', bar_buttons=two, price_note=PN) if bar == 'yes' else {})), bg=False)
+    o += A('Hero Banner', [media],
+           lambda media: hero_banner('Заголовок страницы в две-три строки', lead=FL, bullets=fish3, buttons=two, img='главная иллюстрация',
+                                     video='click' if media == 'video' else None), bg=False)
+    o += A('Hero Banner с ценой', [media],
+           lambda media: hero_banner_price('Заголовок страницы в две-три строки', lead=FL, bullets=fish3, img='главная иллюстрация',
+                                           video='click' if media == 'video' else None,
+                                           price=('Стоимость услуги', '0 000 ₽'),
+                                           desc='Описание стоимости: срок, условие, проверка или акция', buttons=two, price_note=PN), bg=False)
 
 
     # === Текст и описание

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import blocks as B
-from blocks import (I, L, M, ph, head, sec, btn, check_list, hero, subnav, img_cards, img_text, tariff_table, data_table, vs_table, accordion, steps,
+from blocks import (I, L, M, ph, head, sec, btn, check_list, hero, hero_banner, hero_banner_price, subnav, img_cards, img_text, tariff_table, data_table, vs_table, accordion, steps,
                     geography, gallery, reviews, documents, lead_form, cta, partner_block, partners_slider,
                     rich_text, note_block, ann, modal_html,
                     PHONE, PHONE_TEL, connect, why_block, stats, savings, payout,

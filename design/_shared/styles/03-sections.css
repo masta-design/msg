@@ -146,7 +146,7 @@ a.svc:hover h3{color:var(--text-link)}
 .acc{border-top:1px solid var(--line)}
 .acc details{border-bottom:1px solid var(--line)}
 .acc details:last-child{border-bottom:0}
-.acc summary{list-style:none;display:flex;align-items:center;gap:var(--sp-16);padding:var(--sp-20) 4px;cursor:pointer;font-weight:var(--fw-bold);font-size:var(--fs-l);line-height:28px}
+.acc summary{list-style:none;display:flex;align-items:center;gap:var(--sp-16);padding:var(--sp-20) 4px;cursor:pointer;font-weight:var(--fw-bold);font-size:var(--fs-l);line-height:var(--lh-l)}
 .acc summary::-webkit-details-marker{display:none}
 .acc summary::after{content:"add";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;font-size:20px;width:24px;text-align:center;color:inherit;flex-shrink:0;margin-left:auto}
 .acc details[open] summary::after{content:"remove"}
@@ -229,7 +229,7 @@ figure{margin:0}
 .rv-card{display:flex;flex-direction:column;gap:var(--sp-20);min-height:340px;padding:var(--sp-32);border-radius:var(--r-card);background:var(--bg-alt)}
 .sec.alt .rv-card{background:#fff}
 .rv-stars{display:flex;gap:2px;font-size:20px}
-.rv-text{font-size:var(--fs-l);line-height:28px;font-weight:var(--fw-medium)}
+.rv-text{font-size:var(--fs-l);line-height:var(--lh-l);font-weight:var(--fw-medium)}
 .rv-foot{margin-top:auto;display:flex;justify-content:space-between;gap:var(--sp-16);font-size:var(--fs-s);line-height:20px;color:var(--text-secondary)}
 .csi{display:flex;align-items:baseline;gap:8px}
 .csi b{font-size:var(--num-csi)}
@@ -283,7 +283,7 @@ figure{margin:0}
 .rich h1,.rich h2,.rich h3,.rich h4{color:var(--text-primary)}
 .rich h3{margin-top:12px}
 .rich ul,.rich ol{margin:0;padding-left:22px;display:grid;gap:6px}
-.rich blockquote{margin:8px 0;padding:8px 0 8px var(--sp-24);border-left:3px solid var(--ink);font-size:var(--fs-l);line-height:28px;color:var(--text-primary)}
+.rich blockquote{margin:8px 0;padding:8px 0 8px var(--sp-24);border-left:3px solid var(--ink);font-size:var(--fs-l);line-height:var(--lh-l);color:var(--text-primary)}
 
 /* ---------- Примечание ---------- */
 .note{display:flex;gap:14px;align-items:flex-start;padding:var(--sp-16) var(--sp-20);border-radius:var(--r-card);background:var(--bg-alt);color:var(--text-secondary)}

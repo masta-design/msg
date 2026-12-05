@@ -82,6 +82,19 @@
         nav._fade = true;
         strip.addEventListener('scroll', sync, { passive: true });
         window.addEventListener('resize', sync);
+        /* стрелки для мыши: сдвигают ленту на две трети ширины; видны только при мыши (06-responsive.css) */
+        ['l', 'r'].forEach(function (side) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'sn-arr ' + side;
+          b.setAttribute('aria-label', side === 'l' ? 'Предыдущие разделы' : 'Следующие разделы');
+          b.innerHTML = '<i class="ms" data-i="' + (side === 'l' ? 'chevron_left' : 'chevron_right') + '" aria-hidden="true"></i>';
+          b.addEventListener('click', function () {
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            strip.scrollBy({ left: (side === 'l' ? -1 : 1) * strip.clientWidth * 2 / 3, behavior: reduce ? 'auto' : 'smooth' });
+          });
+          nav.appendChild(b);
+        });
       }
       sync();
     });
