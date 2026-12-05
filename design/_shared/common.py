@@ -86,7 +86,7 @@ def hx_contacts():
             '<p class="caption">Круглосуточно, бесплатно по России</p>'
             '<a class="btn btn-primary hx-cont-call" href="tel:%s">%sПозвонить</a>'
             '<dl class="hx-cont-dl">'
-            '<div><dt>Почта</dt><dd><a href="mailto:info@msgrf.ru">info@msgrf.ru</a></dd></div>'
+            '<div><dt>Почта</dt><dd><a href="mailto:customer_support@finsbroker.ru">customer_support@<wbr>finsbroker.ru</a></dd></div>'
             '<div><dt>Мессенджеры</dt><dd><a href="#">Telegram</a>, <a href="#">MAX</a> <span class="tbd">демо</span></dd></div>'
             '<div><dt>Офис в Москве</dt><dd>ул. Тверская, д. 16, стр. 1, БЦ «Галерея Актёр», офис Б-804<br>Будни, 09:00–18:00</dd></div>'
             '</dl>%s</div>' % (I('close'), PHONE_TEL, PHONE, PHONE_TEL, I('call'), hx_all('Все контакты', 'contacts')))
@@ -189,7 +189,7 @@ def footer(active='', page=''):
                              ('Сервисы для жизни', L('life')), ('Акции', L('promo'))]),
         col('Клиентам', links(NAV_CLIENTS)), col('Партнёрам', links(NAV_PARTNERS)), col('Информация', links(NAV_INFO))])
     contacts = ('<div class="ftr-contacts"><h4>Контакты</h4><ul class="plain"><li><a class="ftr-tel" href="tel:%s">%s</a></li>'
-                '<li><a href="mailto:info@msgrf.ru">info@msgrf.ru</a></li></ul>%s</div>' % (PHONE_TEL, PHONE, lead_btn(active, page, 'secondary')))
+                '<li><a href="mailto:customer_support@finsbroker.ru">customer_support@<wbr>finsbroker.ru</a></li></ul>%s</div>' % (PHONE_TEL, PHONE, lead_btn(active, page, 'secondary')))
     legal = ''.join('<li><a href="%s">%s</a></li>' % x for x in [(L('privacy'), 'Политика обработки персональных данных'),
                                                                  (L('consent'), 'Согласие на обработку персональных данных'),
                                                                  (L('blocks'), 'Библиотека секций (для команды)'), (L('lab'), 'Демо-страница вариантов (временно)')])
@@ -284,7 +284,7 @@ def life_cards():
 def related(keys, alt=False, group='realty'):
     """«Связанные сервисы»: только сервисы того же направления (group), без текущего."""
     page, text = RELATED_ALL[group]
-    # «Горизонтальные карточки с фото», как в каталогах; в карточках цена — сноска об ориентировочных ценах
+    # «Карточки с фото», как в каталогах; в карточках цена — сноска об ориентировочных ценах
     return img_cards([CARDS[k] for k in keys], id='related', alt=alt, note=B.PRICE_NOTE,
                          h=head('Связанные сервисы', right='<a class="link-more" href="%s">%s <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % (L(page), text)))
 
@@ -347,7 +347,7 @@ def partners_std(alt=False, button=True, bare=False):
 def docs_std(name):
     return documents([('Правила оказания услуг «%s»' % name, 'PDF, 320 КБ, редакция от 01.09.2026'),
                       ('Публичная оферта', 'PDF, 210 КБ, редакция от 01.09.2026'),
-                      ('Политика обработки персональных данных', 'PDF, 180 КБ, редакция от 15.06.2026')],
+                      ('Политика обработки персональных данных', 'PDF, 180 КБ, редакция от 15.06.2026', L('privacy'))],
                      id='docs', h=head('Документы'))
 
 

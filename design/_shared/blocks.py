@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Библиотека секций прототипа МСГ. Каждая функция = одна секция; номера S01… присваиваются автоматически на странице библиотеки (design/library/page.py)."""
+"""Библиотека секций прототипа МСГ. Каждая функция = одна секция; список секций библиотеки — SECTIONS в design/library/page.py."""
 import re
 
 
@@ -613,7 +613,7 @@ def reviews(items, title='Отзывы', lead=None, score=REVIEWS_SCORE[0], coun
 
 
 # ------------------------------------------------------------------ Документы
-# тип файла → иконка Bootstrap Icons вместо надписи
+# тип файла → иконка Material Symbols вместо надписи
 FILE_ICONS = {'PDF': 'picture_as_pdf', 'DOCX': 'description', 'DOC': 'description', 'XLSX': 'table', 'PPTX': 'slideshow', 'ZIP': 'folder_zip'}
 
 
@@ -631,7 +631,7 @@ def documents(items, h=None, id=None, alt=False):
         cards += ('<a class="file" href="%s"%s><span class="file-type" role="img" aria-label="%s">%s</span>'
                   '<span class="file-body"><span class="file-title">%s</span><span class="file-meta">%s</span></span>'
                   '<span class="file-dl">%s</span></a>'
-                  % (href or '#', ' target="_blank" rel="noopener"' if href else '', kind, I(FILE_ICONS.get(kind, 'file-earmark')), title, meta, I('download')))
+                  % (href or '#', ' target="_blank" rel="noopener"' if href else '', kind, I(FILE_ICONS.get(kind, 'draft')), title, meta, I('download')))
     return sec('<div class="grid g3">%s</div>' % cards, id=id, alt=alt, h=h)
 
 

@@ -20,7 +20,7 @@ SVC = lambda *more: C(('Наши сервисы', L('services')), ('Сервис
 GRP = lambda key, group, title: C(('Наши сервисы', L('services')), (group, L(key)), (title, None))
 PAGES = [
     ('home', 'p_main', 'Главная', '', lambda: ''),
-    ('our-services', 'p_services', 'Все сервисы', 'services', lambda: C(('Наши сервисы', None))),
+    ('our-services', 'p_services', 'Наши сервисы', 'services', lambda: C(('Наши сервисы', None))),
     ('real-estate', 'p_realty', 'Сервисы для недвижимости', 'services', lambda: C(('Наши сервисы', L('services')), ('Сервисы для недвижимости', None))),
     ('home-service', 'p_home', 'Домовой сервис', 'services', lambda: SVC(('Домовой сервис', None))),
     ('checkup', 'p_checkup', 'Чекап недвижимости', 'services', lambda: SVC(('Чекап недвижимости', None))),
@@ -56,7 +56,7 @@ PAGES = [
 
 FONT = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
-        # иконки Google Material Symbols, стиль Sharp (Apache 2.0): в дизайне — шрифт Google Fonts, <i class="ms">имя</i>;
+        # иконки Google Material Symbols, стиль Sharp (Apache 2.0): в дизайне — шрифт Google Fonts, <i class="ms" data-i="имя"> (глиф рисует ::before);
         # в вёрстке — свой SVG-спрайт только с нужными иконками
         '<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet">')
 HEAD = ('<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
