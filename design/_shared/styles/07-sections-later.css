@@ -93,8 +93,10 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .svc h3 a{color:var(--text-primary)}
 .svc h3 a:hover{color:var(--text-link);text-decoration:none}
 .svc h3 .arrow{white-space:nowrap}
-.svc-body ul.svc-links{padding-left:0;color:inherit;font-size:inherit;line-height:inherit;gap:0}
-.svc-links li{padding:6px 0}
+/* ссылки на сервисы направления — капсулы в несколько рядов, сразу под заголовком (или описанием) */
+.svc-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.svc-links .chip{height:40px;padding:0 16px;font-size:var(--fs-s)}
+.svc-links .chip:hover{border-color:var(--accent);color:var(--text-link)}
 
 /* ---------- Два входа для партнёров ---------- */
 
@@ -102,8 +104,6 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 
 /* ---------- Цена в hero: строка под ценой ---------- */
 .hero-under{color:var(--text-secondary);max-width:560px}
-.svc-links li:has(.caption){display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.svc-links li .caption{white-space:nowrap;font-size:inherit;line-height:inherit}
 
 /* ---------- Как подключить и как пользоваться ---------- */
 .cn{display:flex;flex-direction:column;gap:28px;padding:40px}

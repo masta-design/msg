@@ -172,7 +172,7 @@ def img_card(c, demo=False):
     подпись на плашке поверх фото — только until (срок акции) или date (дата новости);
     cost — стоимость работ, price — цена с периодом через слэш («5 000 ₽ / на 1 год», «15 000 ₽ / единоразово»), обе над заголовком; desc или text — описание;
     notes = [(заголовок, абзац), ...] — пункты «заголовок и абзац» (рекомендация и риски кейса); button — кнопка внизу;
-    href — карточка целиком ссылка; links = [(название, ссылка[, цена]), ...] — список ссылок под описанием (направление):
+    href — карточка целиком ссылка; links = [(название, ссылка[, цена]), ...] — ссылки-капсулы под описанием (направление):
     тогда ссылка href только у заголовка, с шевроном. Изображение всегда 3:2, без рамки и заливки у карточки."""
     links = c.get('links')
     cap = c.get('until') or c.get('date') or ''
@@ -182,8 +182,8 @@ def img_card(c, demo=False):
           if links and c.get('href') else '<h3>%s</h3>' % c['title'])
     t = c.get('desc') or c.get('text')
     o += '<p class="muted">%s</p>' % t if t else ''
-    o += '<ul class="plain svc-links">%s</ul>' % ''.join(
-        '<li><a href="%s">%s</a>%s</li>' % (x[1], x[0], '<span class="caption">%s</span>' % x[2] if len(x) > 2 else '') for x in links) if links else ''
+    o += '<div class="svc-links">%s</div>' % ''.join(
+        '<a class="chip" href="%s">%s%s</a>' % (x[1], x[0], ' <span class="count">%s</span>' % x[2] if len(x) > 2 else '') for x in links) if links else ''
     o += ''.join('<div><h5>%s</h5><p>%s</p></div>' % x for x in c.get('notes', []))
     o += '<div class="svc-foot">%s</div>' % c['button'] if c.get('button') else ''
     media = '<div class="svc-media">%s%s</div>' % (ph(c['img'], '3x2'), '<span class="svc-tag">%s</span>' % cap if cap else '')

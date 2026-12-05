@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
 """Главная страница."""
-import re
 from common import *  # noqa: F401,F403 — общие секции, шапка, данные
 from demo import NEWS, PROMO_BANNERS, REVIEWS_HOME
 
 
-def with_price(keys):
-    """Ссылки направлений с ценами из карточек каталога."""
-    return [(CARDS[k]['title'], CARDS[k]['href'], re.sub(r'\s*<small>.*', '', CARDS[k]['price']) + (' / год' if 'год' in CARDS[k]['price'] else '')) for k in keys]
+def svc_links(keys):
+    """Ссылки направлений на сервисы (без цен, решение пользователя 2026-12-05)."""
+    return [(CARDS[k]['title'], CARDS[k]['href']) for k in keys]
 
 
 def p_main():
@@ -16,13 +15,13 @@ def p_main():
              buttons=[btn('Подобрать сервис', '#', 'primary', M('buy'))], img='помощь дома, на дороге и в жизни',
              caption=['Работаем по всей России, входим в экосистему САО «ВСК»', 'Продаёте сервисы или выполняете услуги? <a href="#for-partners">Партнёрам</a>'])
     drs = img_cards([
-        dict(img='мастер за работой в квартире, 3:2', title='Для недвижимости', text='Ремонт, проверка, приёмка и оценка жилья.', href=L('realty'),
-             links=with_price(['home-service', 'checkup', 'acceptance', 'appraisal'])),
-        dict(img='эвакуатор на трассе, 3:2', title='Для авто', text='Помощь на дороге, скидки в автосервисах, ремонт шин и дисков.', href=L('auto'),
-             links=with_price(['tech', 'drive', 'tires'])),
-        dict(img='консультация юриста по видеосвязи, 3:2', title='Для жизни', text='Юрист, налоги, защита от мошенников.', href=L('life'),
-             links=with_price(['fin', 'multi', 'expert', 'legal'])),
-    ], id='directions', note=B.PRICE_NOTE, h=head('Все сервисы по направлениям', right='<a class="link-more" href="%s">Весь каталог <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('services')))
+        dict(img='мастер за работой в квартире, 3:2', title='Для недвижимости', href=L('realty'),
+             links=svc_links(['home-service', 'checkup', 'acceptance', 'appraisal'])),
+        dict(img='эвакуатор на трассе, 3:2', title='Для авто', href=L('auto'),
+             links=svc_links(['tech', 'drive', 'tires'])),
+        dict(img='консультация юриста по видеосвязи, 3:2', title='Для жизни', href=L('life'),
+             links=svc_links(['fin', 'multi', 'expert', 'legal'])),
+    ], id='directions', h=head('Все сервисы по направлениям', right='<a class="link-more" href="%s">Весь каталог <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('services')))
     st = steps([('Выбираете сервис', 'Позвоните или оставьте заявку, и мы подскажем подходящий.'), ('Получаете сертификат', 'Он приходит на e-mail после оплаты.'),
                 ('Обращаетесь за помощью', 'Колл-центр принимает заявки круглосуточно.'), ('Специалист решает вопрос', 'Он звонит вам, согласует время и организует помощь.')],
                alt=True, h=head('Как это работает', right='<a class="link-more" href="%s">Подробный порядок <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('howto')))
