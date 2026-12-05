@@ -182,8 +182,8 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 16px + env(safe-
   .tf-ml{font-weight:var(--fw-medium)}
   .tf-mv .ms{font-size:20px;line-height:20px}
 }
-@media (max-width:767px){
-  .tf-mtop .btn{width:100%} /* на телефоне кнопка на всю ширину, на планшете — по тексту */
+@media (max-width:440px){
+  .tf-mtop .btn{width:100%} /* кнопка тарифа на всю ширину только на узком телефоне, шире — по тексту */
 }
 
 /* ---------- Таблица условий до 768px: строка — карточка, у каждого значения подпись столбца (раньше заголовки шли отдельным списком) ---------- */
