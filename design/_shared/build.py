@@ -73,8 +73,8 @@ def load(folder):
 def build_css():
     """Склеивает части из _shared/styles/ по порядку имён в assets/styles.css (порядок важен для каскада)."""
     src = os.path.join(HERE, 'styles')
-    import type_scale
-    type_scale.write(src)  # шкала заголовков → styles/00-type-scale.css
+    import scale
+    scale.write(src)  # глобальные размеры (текст, заголовки, цифры, отступы) → styles/00-tokens.css
     parts = sorted(f for f in os.listdir(src) if f.endswith('.css'))
     css = ''.join(open(os.path.join(src, f), encoding='utf-8').read() for f in parts)
     css = css.replace('@charset "utf-8";\n', '')  # @charset действует только в самом начале файла

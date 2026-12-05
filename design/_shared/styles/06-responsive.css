@@ -93,6 +93,8 @@ main .wrap{container:wrap / inline-size}
   .cta .btns > .btn{width:100%}
   /* «Отзывы»: листают пальцем, стрелки не нужны */
   .rv-slider .slider-nav{display:none}
+  /* «Цифры»: подпись под числом на шаг мельче (14px) */
+  .stat span{font-size:var(--fs-s);line-height:var(--lh-s)}
 }
 @container wrap (max-width:43.75rem){
   /* «Карточки с иконкой»: кнопка в шапке на всю ширину — только когда шапка столбиком (телефон); на планшете она справа от заголовка */
@@ -213,10 +215,9 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
 @container wrap (max-width:85rem){
   .sec .tariffs,.sec .tariffs.tf-few{grid-template-columns:minmax(10rem,1fr) repeat(var(--n),minmax(0,1fr));column-gap:0.75rem;min-width:0}
   .sec .tf-note,.sec .tf-note.tf-few{width:auto}
-  /* названия тарифов и цены мельче, поля колонок уже: при 4 колонках длинные слова («самозанятых») и «от 5 000 ₽ в год» не помещались */
+  /* названия тарифов мельче, поля колонок уже: при 4 колонках длинные слова («самозанятых») и «от 5 000 ₽ в год» не помещались; цена сама мельче в узкой колонке (07-sections-later.css) */
   .tariffs > .tf-h:not(.c0) h4{font-size:var(--fs-m);line-height:var(--lh-s)}
   .tariffs > .tf-h:not(.c0),.tariffs > .tf-f,.tariffs > .tf-c:not(.c0){padding-left:var(--sp-16);padding-right:var(--sp-16)}
-  .tariffs .tf-price b{font-size:var(--num-sum)}
   .tariffs > *{min-width:0}
 }
 @container wrap (max-width:63.75rem){

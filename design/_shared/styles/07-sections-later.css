@@ -156,7 +156,10 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .tf-mob{display:none} /* вкладки тарифов — только на телефоне */
 .tf-per{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary);white-space:nowrap} /* период — справа от цены */
 .tf-price p{margin:0}
-.tf-price b{font-size:var(--num-phone);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:-.01em}
+/* цена — обычный размер --num-phone, но в узкой колонке тарифа мельче: от ширины колонки (контейнер tf), 13.75% её ширины (так период в колонке 160px остаётся на строке с ценой), не меньше 20px;
+   одно правило на таблицу и вкладки, без переключения размера при смене раскладки */
+.tf-f,.tf-mtop{container:tf / inline-size}
+.tf-price b{font-size:min(var(--num-phone),max(1.25rem,13.75cqi));line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:-.01em}
 .tf-price > span{display:block;font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
 /* сноска тарифов — в правой половине секции */
 .tf-note{width:calc(var(--n) * var(--cw) + (var(--n) - 1) * 1rem);max-width:100%;margin-left:auto} /* ширина колонок тарифов, вровень с ними справа */
