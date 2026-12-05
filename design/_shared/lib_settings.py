@@ -114,13 +114,12 @@ TEL = '+7 000 000-00-00'  # демо обезличено: свой телефо
 
 def icon_cards_demo():
     """«Карточки с иконкой»: (настройки, render). Настроек нет: шапка всегда сверху, карточки на подложке, колонок по числу карточек (до 4)."""
-    wt = '<p>%s</p><h5>Не входит</h5><ul><li>Пункт</li></ul>' % FL
     items = [dict(ico=I('build'), title='Заголовок карточки', text=FT),
              dict(ico=I('bolt'), title='Заголовок карточки', list=['Пункт', 'Пункт', 'Пункт']),
              dict(ico=I('call'), title='Заголовок карточки', value='<a href="#">%s</a>' % TEL, text=FT, links=[('Ссылка', '#')]),
              dict(ico=I('domain'), title='Заголовок карточки', text=FT, href='#'),
              dict(ico=I('star'), title='Заголовок карточки', text=FT, button=btn('Действие', '#', 'secondary')),
-             dict(ico=I('search'), title='Заголовок карточки', list=['Пункт', 'Пункт', 'Пункт'], more=[wt, wt])]
+             dict(ico=I('search'), title='Заголовок карточки', list=['Пункт', 'Пункт', 'Пункт'])]
     # справа от заголовка столбиком: сверху ссылка, под ней кнопка, по правому краю
     acts = '<div class="btns">%s%s</div>' % ('<a class="link-more" href="#">Текстовая ссылка <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>', btn('Кнопка', '#', 'secondary'))
     return [], lambda: icon_cards(items, h=head(F, FL, right=acts), img='изображение объекта, 21:9', note='Сноска под карточками.', id='ic-demo')

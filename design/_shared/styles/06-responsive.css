@@ -19,6 +19,7 @@ main .wrap{container:wrap / inline-size}
 .subnav .wrap{container-type:normal}
 .hero-d{container:hero / inline-size}
 .ftr{container:ftr / inline-size}
+.gal{container:gal / inline-size} /* «Галерея»: лента на всю ширину экрана, вне .wrap */
 
 /* ---------- Отступ от краёв страницы ---------- */
 @media (max-width:1024px){:root{--pad:24px}}
@@ -59,6 +60,32 @@ main .wrap{container:wrap / inline-size}
   .rv-slider .slider-track{grid-auto-columns:88%}
   .gal-sl .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:0}
   .ann-box{grid-template-columns:1fr}
+}
+/* ---------- Телефон: кнопки действия на всю ширину, слайдеры без стрелок ---------- */
+@container wrap (max-width:700px){
+  /* одна кнопка — на всю ширину; две — в ряд поровну, если не помещаются — друг под другом (как в «Hero Banner с ценой») */
+  .ha-side .btns{display:flex;flex-wrap:wrap;align-self:stretch}
+  .ha-side .btns > .btn{flex:1 1 200px}
+  .acc-cta .btn,.it-body > .btn,.it-body .btns > .btn,.cn-foot .btn,.inc-foot .btn,.geo-side .btns > .btn,.dt-copy{width:100%}
+  .cn-foot{align-items:stretch}
+  .it-body > .btns{align-self:stretch}
+  /* «Карточки с иконкой»: кнопка в шапке тоже на всю ширину */
+  .sec-head > .btns:has(> .btn){align-self:stretch}
+  .sec:has(.ic-grid) .sec-head > .btns > .btn{width:100%}
+  /* «Призыв к действию»: кнопки друг под другом */
+  .cta .btns{flex-direction:column;align-self:stretch}
+  .cta .btns > .btn{width:100%}
+  /* «Отзывы»: листают пальцем, стрелки не нужны */
+  .rv-slider .slider-nav{display:none}
+}
+@container hero (max-width:767px){
+  .hd-text .btns{display:flex;flex-wrap:wrap}
+  .hd-text .btns > .btn{flex:1 1 200px}
+}
+@container gal (max-width:767px){
+  /* «Галерея»: без стрелок, листают пальцем; картинка шириной как карточка «Отзывов» (88% ширины контента) */
+  .gal-sl .slider-arrows{display:none}
+  .gal-sl .slider-track{grid-auto-columns:88%;gap:12px}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .ha-top>*,.hd-bar>*,.it>*,.lead-sec>*,.partner>*,.grid>*{min-width:0}
@@ -156,8 +183,6 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 16px + env(safe-
     .grid::-webkit-scrollbar,.steps::-webkit-scrollbar{display:none}
     .grid.g2 > *,.grid.g3 > *,.grid.g4 > *,.steps > *{scroll-snap-align:start;min-width:0}
     .slider-track,.slider.four .slider-track{margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
-    /* «Отзывы» и галерея: листают пальцем, стрелки не нужны */
-    .rv-slider .slider-nav,.gal-sl .slider-arrows{display:none}
   }
 }
 
@@ -229,8 +254,8 @@ body:has(.subnav){--tf-sub:var(--subnav-h)}
   .tf-ml{font-weight:var(--fw-medium)}
   .tf-mv .ms{font-size:20px;line-height:20px}
 }
-@container wrap (max-width:408px){
-  .tf-mtop .btn{width:100%} /* кнопка тарифа на всю ширину только в самом узком контейнере, шире — по тексту */
+@container wrap (max-width:700px){
+  .tf-mtop .btn{width:100%} /* кнопка тарифа во вкладках на всю ширину */
 }
 
 /* ---------- Таблица условий в узком контейнере: строка — карточка, у каждого значения подпись столбца ---------- */
@@ -280,6 +305,8 @@ body:has(.subnav){--tf-sub:var(--subnav-h)}
   .hd-photo > .wrap{position:static;pointer-events:auto}
   /* крошки остаются на картинке, под шапкой, как были */
   .hd-crumbs{position:absolute;top:calc(var(--hdr-h) + env(safe-area-inset-top,0px));left:var(--pad);right:var(--pad)}
+  /* под крошками — тот же плавный (easing) градиент, что под шапкой, только длиннее на высоту шапки: начинает светлеть ниже, крошки на нём читаются */
+  .hero-d .hd-photo:has(.hd-crumbs) > .ph::after,.hx-over ~ main > .hero-d:first-child .hd-photo:has(.hd-crumbs) > .ph::after{--crumb-shade:calc(var(--hdr-h) + env(safe-area-inset-top,0px) + 240px);background:linear-gradient(180deg,rgba(17,17,17,0.6) calc(var(--crumb-shade) * 0/12),rgba(17,17,17,0.592) calc(var(--crumb-shade) * 1/12),rgba(17,17,17,0.566) calc(var(--crumb-shade) * 2/12),rgba(17,17,17,0.523) calc(var(--crumb-shade) * 3/12),rgba(17,17,17,0.461) calc(var(--crumb-shade) * 4/12),rgba(17,17,17,0.385) calc(var(--crumb-shade) * 5/12),rgba(17,17,17,0.3) calc(var(--crumb-shade) * 6/12),rgba(17,17,17,0.215) calc(var(--crumb-shade) * 7/12),rgba(17,17,17,0.139) calc(var(--crumb-shade) * 8/12),rgba(17,17,17,0.077) calc(var(--crumb-shade) * 9/12),rgba(17,17,17,0.034) calc(var(--crumb-shade) * 10/12),rgba(17,17,17,0.008) calc(var(--crumb-shade) * 11/12),rgba(17,17,17,0) calc(var(--crumb-shade) * 12/12))}
   .hd-text,.hd-photo:has(> .hero-video) .hd-text,.hero-d.no-bar .hd-text,.hd-photo:has(.hd-crumbs) .hd-text{max-width:none;padding:var(--sp-32) 0 0;color:var(--text-primary)}
   .hd-text .lead{color:var(--text-secondary)}
   .hd-text .check li,.hd-text .check li::before{color:var(--text-primary)}

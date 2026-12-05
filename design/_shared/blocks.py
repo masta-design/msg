@@ -252,13 +252,6 @@ def icon_card(it, k=1, frame=True, id=None, go=False):
     body += '<p>%s</p>' % it['text'] if it.get('text') else ''
     body += '<div class="ct-links">%s</div>' % ''.join('<a href="%s">%s</a>' % (u, t) for t, u in it['links']) if it.get('links') else ''
     body += '<ul>%s</ul>' % ''.join('<li>%s</li>' % x for x in it['list']) if it.get('list') else ''
-    if it.get('more'):
-        m = it['more']
-        wide = isinstance(m, (list, tuple))
-        pid = '%s-pop-%d' % (id or 'ic', k)
-        body += ('<div class="pop"><button type="button" class="dc-more" data-pop aria-expanded="false" aria-controls="%s">Подробнее</button>'
-                 '<div class="pop-box%s" id="%s" role="group" aria-label="%s" hidden><button type="button" class="pop-x" data-pop-close aria-label="Закрыть"><i class="ms ms-b" data-i="close" aria-hidden="true"></i></button>%s</div></div>'
-                 % (pid, ' wide' if wide else '', pid, it['title'], ''.join('<div>%s</div>' % x for x in (m if wide else [m]))))
     body += '<div class="inc-foot">%s</div>' % it['button'] if it.get('button') else ''
     tag, attr = ('a', ' href="%s"' % it['href']) if it.get('href') else ('div', '')
     arrow = '<span class="ic-go">%s</span>' % I('arrow_outward') if go and it.get('href') else ''
@@ -276,10 +269,9 @@ def icon_cards(items, h=None, note=None, id=None, alt=False, img=None):
     """Состав, ситуации, преимущества, входы для партнёров, способы связи. Карточки на подложке (на белом фоне серая, на сером белая), без рамки;
     значок сверху, под ним заголовок и содержимое. Шапка (h) всегда над карточками, кнопки и ссылки — справа от заголовка (head(..., right=...)).
     Колонки — по числу карточек (ic_cols), не больше 4.
-    items = [(значок, заголовок[, описание или [пункты]]) или dict(ico, title, value, text, links, list, button, more, href), ...]:
+    items = [(значок, заголовок[, описание или [пункты]]) или dict(ico, title, value, text, links, list, button, href), ...]:
     value — крупное значение под заголовком (телефон, почта), text — описание, links = [(текст, ссылка), ...] — ссылки столбиком,
     list — пункты, button — кнопка внизу карточки, href — карточка целиком ссылка (в правом верхнем углу стрелка),
-    more — html окошка или [html, html] для окошка в две колонки: кнопка «Подробнее» внизу карточки открывает окошко рядом, поверх страницы.
     img — широкая картинка 21:9 над сеткой."""
     n = '<p class="note-foot">%s</p>' % note if note else ''
     g = '<div class="grid g%d ic-grid">%s</div>' % (ic_cols(len(items)), ''.join(icon_card(it, k, True, id, go=True) for k, it in enumerate(items, 1)))

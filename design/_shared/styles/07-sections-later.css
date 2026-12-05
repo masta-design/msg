@@ -126,24 +126,6 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 
 /* ---------- Входит и не входит ---------- */
 
-/* ---------- Карточки со значком: кнопка «Подробнее» с окошком ---------- */
-.dc-more{font-weight:var(--fw-bold);color:var(--text-link)}
-.dc-more::after{content:"add";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;margin-left:6px;vertical-align:-.125em}
-
-.pop{position:relative;margin-top:auto}
-.pop > .dc-more{border:0;background:none;padding:0;font:inherit;font-weight:var(--fw-bold);cursor:pointer}
-.pop > .dc-more:hover{color:var(--text-link-hover)}
-.pop > .dc-more[aria-expanded="true"]::after{content:"remove"}
-.pop-box{position:absolute;left:-8px;right:-8px;top:calc(100% + 8px);z-index:20;padding:var(--sp-20) 48px var(--sp-20) var(--sp-20);background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 12px 40px rgba(0,0,0,.16)}
-.pop-box[hidden]{display:none}
-.pop-box.up{top:auto;bottom:calc(100% + 8px)}
-.pop-box > div{display:grid;gap:10px;align-content:start}
-.pop-box h5{margin:4px 0 0;font-size:var(--fs-s);color:var(--text-primary);font-weight:var(--fw-bold)}
-.pop-box ul{margin:0;padding-left:20px}
-.pop-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;background:none;font-size:24px;line-height:1;color:var(--text-secondary);cursor:pointer}
-.pop-x:hover{color:var(--text-primary)}
-@container wrap (min-width:912px){.pop-box.wide{right:auto;width:calc(200% + 64px);display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-32)}}
-
 /* ---------- Партнёрский блок в карточке ---------- */
 .partner-card{padding:var(--sp-56);border-radius:var(--r-card);background:var(--bg-alt)}
 .sec.alt .partner-card{background:#fff}
