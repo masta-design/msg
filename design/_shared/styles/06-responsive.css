@@ -36,6 +36,7 @@
   .geo{grid-template-columns:minmax(0,1fr);gap:40px}
   .cta{padding:48px 24px}
   .sec-head{flex-direction:column;align-items:flex-start}
+  .sec-head > .btns{align-items:flex-start}
   .ftr-cols{grid-template-columns:1fr 1fr}
   .ftr-bottom{flex-direction:column;align-items:flex-start}
   .ftr-legal{align-items:flex-start;text-align:left}

@@ -418,13 +418,13 @@ def _steps_v(items):
 
 
 def steps(items, h=None, id=None, alt=False):
-    """Шаги: крупный номер «01.», под ним название и описание; без карточек и линий (вариант S3, утверждён 2026-12-04).
+    """Шаги: крупный номер «01», под ним название и описание; без карточек и линий (вариант S3, утверждён 2026-12-04).
     В ряду до 5 шагов, шестой и следующие переходят в следующие ряды.
     items = [(название, описание), ...]; строка вместо пары — шаг без описания."""
     out = ''
     for i, it in enumerate(items, 1):
         t, d = (it, None) if isinstance(it, str) else it
-        out += '<div class="step"><span class="step-num">%02d.</span><div class="step-t"><h4>%s</h4>%s</div></div>' % (i, t, '<p>%s</p>' % d if d else '')
+        out += '<div class="step"><span class="step-num">%02d</span><div class="step-t"><h4>%s</h4>%s</div></div>' % (i, t, '<p>%s</p>' % d if d else '')
     return sec('<div class="steps" style="--n:%d">%s</div>' % (min(len(items), 5), out), id=id, alt=alt, h=h)
 
 

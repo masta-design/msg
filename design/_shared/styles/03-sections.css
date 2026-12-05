@@ -19,6 +19,7 @@
 .sec-head{margin-bottom:40px;display:flex;justify-content:space-between;align-items:flex-end;gap:32px}
 .sec-head .lead{margin-top:12px;max-width:760px}
 .sec-head .kicker{margin-bottom:8px}
+.sec-head > .btns{flex-direction:column;align-items:flex-end;flex-shrink:0;gap:16px} /* ссылка и кнопка справа от заголовка — столбиком, по правому краю */
 .kicker{font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-bold);color:var(--text-link)}
 .grid{display:grid;gap:24px}
 .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}

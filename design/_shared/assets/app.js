@@ -473,7 +473,9 @@
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'ann-tag';
-    b.textContent = text;
+    // значок настроек: ярлык не просто подпись, он открывает окно «Настройки»
+    b.innerHTML = '<i class="ms" data-i="settings" aria-hidden="true"></i>';
+    b.appendChild(document.createTextNode(text));
     b.setAttribute('aria-expanded', 'false');
     return b;
   }
@@ -601,7 +603,8 @@
   function joinSections(main) {
     var prev = null;
     Array.prototype.forEach.call(main.children, function (el) {
-      if (el.hidden || el.matches('.ann, .grp')) return;
+      if (el.matches('.ann')) { prev = null; return; } // полоса-разделитель между секциями: отступы не схлопываем
+      if (el.hidden || el.matches('.grp')) return;
       var isSec = el.matches('section.sec');
       el.classList.remove('sec-join');
       var alt = el.classList.contains('alt');

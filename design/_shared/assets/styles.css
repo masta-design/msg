@@ -164,6 +164,7 @@ ul.plain{list-style:none;margin:0;padding:0}
 .sec-head{margin-bottom:40px;display:flex;justify-content:space-between;align-items:flex-end;gap:32px}
 .sec-head .lead{margin-top:12px;max-width:760px}
 .sec-head .kicker{margin-bottom:8px}
+.sec-head > .btns{flex-direction:column;align-items:flex-end;flex-shrink:0;gap:16px} /* ссылка и кнопка справа от заголовка — столбиком, по правому краю */
 .kicker{font-size:var(--fs-s);line-height:20px;font-weight:var(--fw-bold);color:var(--text-link)}
 .grid{display:grid;gap:24px}
 .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
@@ -492,12 +493,16 @@ a.ftr-logo:hover{color:var(--text-primary);text-decoration:none}
 /* С JS: пометки убраны из потока (.ann остаётся пустым якорем для оглавления),
    у секции слева сверху кнопка с номером и названием, она открывает окно настроек */
 .ann-ready .ann{height:0;padding:0;overflow:hidden}
+/* Между секциями библиотеки — серая вдавленная полоса (пометка .ann стоит перед каждой секцией), чтобы было видно, где секция начинается и кончается */
+.ann-ready main > .ann{height:32px;background:#E2E2E2;box-shadow:inset 0 8px 10px -6px rgba(0,0,0,.22),inset 0 -8px 10px -6px rgba(0,0,0,.14)}
+.ann-ready main > .ann > *{display:none}
 /* секция собрана во всех сочетаниях настроек, видно одно (app.js); отступы соседей считает app.js (.sec-join), а не CSS */
 main > [data-cfg][hidden]{display:none !important}
 .ann-ready main > .sec[data-cfg]:not(.sec-join){padding-top:var(--sec-py)}
 .ann-btn,.ann-pop{position:absolute;left:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)))}
 .ann-btn{top:16px;z-index:30}
 .ann-tag{font:var(--fw-bold) var(--fs-s)/20px var(--font);color:var(--ann-ink);background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:6px;padding:4px 10px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.ann-tag{display:inline-flex;align-items:center;gap:6px}
 .ann-tag:hover,.ann-tag[aria-expanded="true"]{border-color:var(--ann-ink)}
 /* у секций с сокращённым верхним отступом ярлык ближе к краю, чтобы не задевать заголовок */
 .sec.sec-join > .ann-btn{top:4px}
@@ -567,6 +572,7 @@ main > [data-cfg][hidden]{display:none !important}
   .geo{grid-template-columns:minmax(0,1fr);gap:40px}
   .cta{padding:48px 24px}
   .sec-head{flex-direction:column;align-items:flex-start}
+  .sec-head > .btns{align-items:flex-start}
   .ftr-cols{grid-template-columns:1fr 1fr}
   .ftr-bottom{flex-direction:column;align-items:flex-start}
   .ftr-legal{align-items:flex-start;text-align:left}
@@ -844,7 +850,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .cn{display:flex;flex-direction:column;gap:28px;padding:40px}
 .cn h3 + p{margin-top:4px}
 .cn .step-n,.sec.alt .cn .step-n{background:#fff}
-.cn-foot{margin-top:auto;padding-top:4px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px}
+.cn-foot{margin-top:auto;padding-top:4px;display:flex;flex-direction:column;align-items:flex-start;gap:24px} /* низ карточки столбиком: телефон, под ним кнопка в левом нижнем углу */
 @media (max-width:768px){.cn{padding:24px}}
 
 /* ---------- Почему МСГ: преимущества и цифры ---------- */
@@ -925,7 +931,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 /* Таблица условий: строки-полосы */
 .dt-row{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(var(--n),minmax(0,1fr));padding:10px 24px;border-radius:var(--r-btn)}
 .dt-row > div{padding-right:24px}
-.dt-head{padding-top:0;padding-bottom:12px;font-size:var(--fs-s);color:var(--text-secondary)}
+.dt-head{padding-top:0;padding-bottom:12px;color:var(--text-secondary)} /* размер как у значений, тише только цветом */
 .dt-line > div:first-child{font-weight:var(--fw-medium)}
 .dt-line:nth-child(even of .dt-line){background:var(--bg-alt)}
 .sec.alt .dt-line:nth-child(even of .dt-line){background:#fff}
@@ -942,7 +948,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .vs-q{padding-left:0!important;font-weight:var(--fw-medium)}
 .vs-a{background:var(--bg-alt)} /* столбец агрегатора контрастен фону секции: на белой — серый, на серой — белый */
 .sec.alt .vs-a{background:#fff}
-.vs-m{background:var(--ink);color:var(--text-inverse-primary);font-weight:var(--fw-bold);border-top-color:rgba(255,255,255,.14)!important}
+.vs-m{background:var(--ink);color:var(--text-inverse-primary);border-top-color:rgba(255,255,255,.14)!important}
 .vs-a.vs-top{border-radius:var(--r-card) 0 0 0}
 .vs-m.vs-top{border-radius:0 var(--r-card) 0 0}
 .vs-table .vs-end{padding-bottom:28px}
@@ -1072,9 +1078,10 @@ button.link-more:hover{color:var(--text-link-hover)}
 @media (max-width:768px){.po-card{padding:20px}.po-res{grid-template-columns:1fr}}
 
 /* ---------- Шеврон рядом с текстом ссылки или заголовка: высотой со строчную букву и по её центру ----------
-   Знак шеврона занимает 0,82 em шрифта иконок (от 0,09 до 0,91 над базовой линией), строчная буква Inter — 0,55 em.
-   0,55 / 0,82 = 0,67 em; центр шеврона опускаем к центру строчной буквы: −0,09 em от размера иконки. Цвет — цвет текста. */
-.link-more .ms,.search-all .ms,.arrow .ms{font-size:1em;vertical-align:-.28em}
+   Шеврон Material Symbols занимает 0,46 em шрифта иконок (от 0,28 до 0,73 над базовой линией), строчная буква Inter — 0,55 em.
+   0,55 / 0,46 = 1,2 em; центр шеврона (0,5 em) опускаем к центру строчной буквы (0,23 em текста): −0,28 em от размера иконки.
+   Толщина 400, как у обычного текста ссылки (300 рядом с текстом еле видна). Цвет — цвет текста. */
+.link-more .ms,.search-all .ms,.arrow .ms{font-size:1.2em;vertical-align:-.28em;font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 24}
 /* ==========================================================
    Демо-страница вариантов (временная, design/lab). Удалить вместе со страницей.
    ========================================================== */
