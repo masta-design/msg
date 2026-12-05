@@ -7,6 +7,7 @@
 /* «Логотипы»: шапка секции с кнопкой справа, под ней лента логотипов на всю ширину контента, без подложки */
 .lg-run .logos-group{gap:var(--sp-48);padding-right:var(--sp-48)}
 .lg-logo{flex:0 0 200px;height:96px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:var(--fw-bold);letter-spacing:.06em;color:var(--text-secondary)}
+@keyframes logos-run{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.logos-track{animation:none}.logos{overflow-x:auto}}
 
 
@@ -87,9 +88,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .svc h3 a:hover{color:var(--text-link);text-decoration:none}
 .svc h3 .arrow{white-space:nowrap}
 /* ссылки на сервисы направления — капсулы в несколько рядов, сразу под заголовком (или описанием) */
-.svc-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.svc-links .chip{height:40px;padding:0 16px;font-size:var(--fs-s)}
-.svc-links .chip:hover{border-color:var(--accent);color:var(--text-link)}
+.svc-links{margin:4px 0 0} /* ссылки на сервисы через запятую */
 
 /* ---------- Два входа для партнёров ---------- */
 

@@ -170,7 +170,10 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 }
 /* на телефоне окно контактов — шторка снизу на всю ширину, страница затемнена */
 @media (max-width:767px){
-  .hx .hx-bar{gap:8px}
+  /* сверху до логотипа и кнопок столько же, сколько от краёв (16px): строка 44 + 2 × 16; прилипшая остаётся 56px */
+  :root{--hdr-h:76px}
+  .hx .hx-bar{gap:8px;height:var(--hdr-h)}
+  .hx.is-stuck .hx-m-top{height:var(--hdr-stuck)}
   .hx-bar .hx-logo img{height:40px}
   .hx-m-top .hx-logo img{height:40px}
   .hx-cont{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;border-radius:0;padding:28px 16px calc(24px + env(safe-area-inset-bottom));

@@ -182,8 +182,8 @@ def img_card(c, demo=False):
           if links and c.get('href') else '<h3>%s</h3>' % c['title'])
     t = c.get('desc') or c.get('text')
     o += '<p class="muted">%s</p>' % t if t else ''
-    o += '<div class="svc-links">%s</div>' % ''.join(
-        '<a class="chip" href="%s">%s%s</a>' % (x[1], x[0], ' <span class="count">%s</span>' % x[2] if len(x) > 2 else '') for x in links) if links else ''
+    o += '<p class="svc-links">%s</p>' % ', '.join(
+        '<a href="%s">%s%s</a>' % (x[1], x[0], ' <span class="count">%s</span>' % x[2] if len(x) > 2 else '') for x in links) if links else ''
     o += ''.join('<div><h5>%s</h5><p>%s</p></div>' % x for x in c.get('notes', []))
     o += '<div class="svc-foot">%s</div>' % c['button'] if c.get('button') else ''
     media = '<div class="svc-media">%s%s</div>' % (ph(c['img'], '3x2'), '<span class="svc-tag">%s</span>' % cap if cap else '')

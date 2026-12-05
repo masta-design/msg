@@ -828,21 +828,24 @@ document.querySelectorAll('[data-payout]').forEach(function (box) {
 
 /* ---------- Шапка при прокрутке ----------
    У верха страницы шапка уезжает вместе со страницей и не меняет вид. Когда она целиком за краем экрана (y > её высоты),
-   становится компактной (is-stuck) — этого не видно. Прокрутка вверх — выезжает (is-shown), вниз — уезжает обратно
+   становится компактной (is-stuck) — этого не видно. Прокрутка вверх на UP px подряд — выезжает (is-shown), вниз — уезжает обратно
    (пока открыто её окно или меню — остаётся). У самого верха (y <= 4) снова полная.
    html.hx-pinned — шапка выехала и видна: подменю страницы встаёт под неё (--hdr-vis) */
 (function () {
-  var last = window.scrollY;
+  var UP = 150;                                     // столько надо прокрутить вверх, чтобы шапка выехала
+  var last = window.scrollY, prev = last, peak = last;  // peak — где началась прокрутка вверх
   function busy(h) {
     return h.classList.contains('is-open') || h.querySelector('.hx-cont:not([hidden]), .hx-mnav:not([hidden])') || h.contains(document.activeElement) && document.activeElement !== document.body;
   }
   function onScroll(show) {
     var y = window.scrollY, d = y - last;
+    if (y > prev) peak = y;
+    prev = y;
     document.querySelectorAll('.hx').forEach(function (h) {
       var H = parseFloat(getComputedStyle(h).getPropertyValue('--hdr-h')) || 96;  // высота полной шапки
       var shown = h.classList.contains('is-shown');
       if (y <= 4) shown = false;
-      else if (show === true || d < -4 && y > H) shown = true;           // вверх (или фокус с клавиатуры) — выезжает
+      else if (show === true || peak - y >= UP && y > H) shown = true;  // вверх на UP px (или фокус с клавиатуры) — выезжает
       else if (d > 4 && y > H && !busy(h)) shown = false;                // вниз за пределами верхней части — уезжает
       h.classList.toggle('is-shown', shown);
       h.classList.toggle('is-stuck', shown || y > H);

@@ -89,17 +89,23 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 16px + env(safe-
   /* лента: карточка 84% ширины экрана, край следующей виден справа; лента выходит к краям экрана.
      Не лентой: документы, «Входит и не входит», «Как подключить» (длинные списки читаются сверху вниз)
      и общие списки на страницах «Новости» и «Акции» */
-  .page:not([data-page=news],[data-page=promo]) :is(.grid.g2,.grid.g3,.grid.g4):has(> * > :not(.ico,h4)):not(:has(> .file,> .cn)),.stats,.steps{
+  .page:not([data-page=news],[data-page=promo]) :is(.grid.g2,.grid.g3,.grid.g4):has(> * > :not(.ico,h4)):not(:has(> .file,> .cn)),.steps{
     display:grid!important;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;gap:12px;
     overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
     margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
-  .grid::-webkit-scrollbar,.stats::-webkit-scrollbar,.steps::-webkit-scrollbar{display:none}
-  .grid.g2 > *,.grid.g3 > *,.grid.g4 > *,.stats > *,.steps > *{scroll-snap-align:start;min-width:0}
+  .grid::-webkit-scrollbar,.steps::-webkit-scrollbar{display:none}
+  .grid.g2 > *,.grid.g3 > *,.grid.g4 > *,.steps > *{scroll-snap-align:start;min-width:0}
   .card.inc:not(:has(> :not(.ico,h4))){padding:var(--sp-16)}
   /* Hero D с видео: текст на всю ширину, кнопка play внизу справа */
   .hd-photo > .hero-video .ph-play{top:auto;bottom:24px;left:auto;right:var(--pad);transform:none;width:56px;height:56px;font-size:20px}
   .hd-photo:has(> .hero-video) .hd-text{max-width:none}
-  .stats{grid-template-columns:none;grid-auto-columns:62%}
+  /* «Цифры»: две колонки, без линий между ними */
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-32) 12px}
+  .stat{padding:0}
+  .stat + .stat{border-left:0}
+  .stat b{font-size:var(--num-price)}
+  /* «Отзывы»: листают пальцем, стрелки не нужны */
+  .rv-slider .slider-nav{display:none}
   .slider-track,.slider.four .slider-track{grid-auto-columns:84%;gap:12px;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
   /* сравнение с агрегатором: вопрос строкой над двумя колонками */
   /* «Сравнение»: базовые стили в 07-sections-later.css подключаются позже, поэтому здесь селекторы с .sec */
