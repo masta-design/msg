@@ -228,7 +228,7 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
   .sec .tf-note,.sec .tf-note.tf-few{width:auto}
   /* названия тарифов мельче, поля колонок уже: при 4 колонках длинные слова («самозанятых») и «от 5 000 ₽ в год» не помещались; цена сама мельче в узкой колонке (07-sections-later.css) */
   .tariffs > .tf-h:not(.c0) .h4{font-size:var(--fs-m);line-height:var(--lh-s)}
-  .tariffs > .tf-h:not(.c0),.tariffs > .tf-f,.tariffs > .tf-c:not(.c0){padding-left:var(--sp-16);padding-right:var(--sp-16)}
+  .tariffs > .tf-h:not(.c0),.tariffs > .tf-c:not(.c0){padding-left:var(--sp-16);padding-right:var(--sp-16)}
   .tariffs > *{min-width:0}
 }
 @container wrap (max-width:63.75rem){
@@ -236,7 +236,7 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
   .sec:has(.tf-n4) .tf-head{display:block}
   .tf-head .sec-head{margin-bottom:var(--sp-24)}
   .tf-n4 .tariffs > .tf-h.c0 > *{display:none}
-  .tf-n4 .tariffs > .tf-h:not(.c0),.tf-n4 .tariffs > .tf-f,.tf-n4 .tariffs > .tf-c:not(.c0){padding-left:0.75rem;padding-right:0.75rem}
+  .tf-n4 .tariffs > .tf-h:not(.c0),.tf-n4 .tariffs > .tf-c:not(.c0){padding-left:0.75rem;padding-right:0.75rem}
 }
 @container wrap (max-width:61rem){
   .sec .tf-head{display:block} /* .sec: базовые стили в 07-sections-later.css подключаются позже */
@@ -247,7 +247,6 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
   .tariffs > .tf-h:not(.c0){padding:var(--sp-20) 0.75rem 0.75rem}
   .tariffs > .tf-h:not(.c0) .h4{font-size:var(--fs-m);line-height:var(--lh-s)}
   .tariffs > .tf-c{font-size:var(--fs-s);line-height:var(--lh-s)}
-  .tariffs > .tf-f{padding:0.75rem 0.75rem var(--sp-20)}
   .tf-f .btn{width:100%;padding:0 0.5rem}
   .tariffs > .tf-c{padding:0.625rem 0.75rem}
   .tariffs > .tf-c.c0{padding-left:0}
@@ -257,7 +256,7 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
   /* узко: отступы в ячейках 8px, чтобы «МультиЗащита», «Про и Премиум» не рвались */
   .sec .tariffs,.sec .tariffs.tf-few{grid-template-columns:minmax(6.5rem,.9fr) repeat(var(--n),minmax(0,1fr))}
   .tariffs > .tf-h:not(.c0) .h4{font-size:var(--fs-s);line-height:var(--lh-s)}
-  .tariffs > .tf-h:not(.c0),.tariffs > .tf-f,.tariffs > .tf-c:not(.c0){padding-left:0.5rem;padding-right:0.5rem}
+  .tariffs > .tf-h:not(.c0),.tariffs > .tf-c:not(.c0){padding-left:0.5rem;padding-right:0.5rem}
   .tariffs > .tf-c.c0{padding-right:0.5rem}
 }
 @container wrap (max-width:59rem){
@@ -309,14 +308,6 @@ body:has(.subnav){--tf-sub:var(--subnav-h)}
 /* «Карточки с фото» (сетка): в ряду до трёх; одна или две карточки — колонки по половине ширины (одна занимает половину) */
 @container wrap (min-width:57rem){.grid.g3:has(> .svc:only-child),.grid.g3:has(> .svc:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* «Почему МСГ»: стили секции в 07-sections-later.css (подключается позже), поэтому с main */
-@container wrap (max-width:56.9375rem){
-  main :is(.wy-head,.wy-top){grid-template-columns:1fr}
-  main .wy-head{gap:0}
-  main .wy-img{min-height:0;height:auto;aspect-ratio:16/9}
-  main .wy-advs{grid-template-columns:1fr 1fr}
-}
-@container wrap (max-width:35.5rem){main .wy-advs{grid-template-columns:1fr}}
 
 /* ---------- «Цифры»: четыре значения в ряд не помещаются («500 000+» упирается в соседнюю колонку) — две колонки ---------- */
 @container wrap (max-width:80.375rem){
@@ -349,18 +340,15 @@ body:has(.subnav){--tf-sub:var(--subnav-h)}
   .hd-text,.hd-photo:has(> .hero-video) .hd-text,.hero-d.no-bar .hd-text,.hd-photo:has(.hd-crumbs) .hd-text{max-width:none;padding:var(--sp-32) 0 0;color:var(--text-primary)}
   .hd-text .lead{color:var(--text-secondary)}
   .hd-text .check li,.hd-text .check li::before{color:var(--text-primary)}
-  /* базовые стили .hd-cap в 07-sections-later.css подключаются позже — селекторы с .hero-d */
-  .hero-d .hd-cap{color:var(--text-secondary)}
-  .hero-d .hd-cap a{color:var(--text-link)}
   .hd-bar{grid-template-columns:1fr;gap:var(--sp-20);margin-top:var(--sp-32)}
   .hd-terms{padding-left:0;border-left:0}
   /* кнопки полосы с ценой на всю ширину: в ряд поровну, если не помещаются — друг под другом */
-  .hd-bar .btns{display:flex;flex-wrap:wrap}
+  .hd-bar .btns{display:flex;flex-wrap:wrap;grid-column:auto}
   .hd-bar .btns > .btn{flex:1 1 12.5rem}
 }
 @container hero (max-width:47.9375rem){
   /* видео: текст на всю ширину, кнопка play внизу справа */
-  .hd-photo > .hero-video .ph-play{top:auto;bottom:1.5rem;left:auto;right:var(--pad);transform:none;width:3.5rem;height:3.5rem;font-size:1.25rem}
+  .hd-photo > .hero-video .ph-play{top:auto;bottom:1.5rem;left:auto;right:var(--pad);transform:none;height:3rem}
   .hd-photo:has(> .hero-video) .hd-text{max-width:none}
 }
 

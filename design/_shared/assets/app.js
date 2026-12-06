@@ -197,16 +197,9 @@
     opened = { tab: opts.tab || 'buy', title: opts.title, service: opts.service, who: opts.who };
     setMode(opened.tab);
 
-    // выбранный сервис, тариф и акция
+    // выбранный сервис, тариф и акция — в скрытые поля формы (на экране не показываются)
     var lines = { service: (opts.service || '') + (opts.tariff ? ', тариф «' + opts.tariff + '»' : ''), promo: opts.promo || '' };
-    modal.querySelectorAll('.form-svc').forEach(function (p) {
-      p.hidden = !lines.service && !lines.promo;
-      p.querySelectorAll('[data-line]').forEach(function (s) {
-        var text = lines[s.getAttribute('data-line')];
-        s.hidden = !text;
-        s.querySelector('b').textContent = text;
-      });
-    });
+    modal.querySelectorAll('input[type="hidden"][name="service"], input[type="hidden"][name="promo"]').forEach(function (x) { x.value = lines[x.name]; });
     // дополнительные поля, которые нужны этому сервису
     var need = (opts.fields || '').split(' ');
     modal.querySelectorAll('.extras').forEach(function (x) {
@@ -274,8 +267,8 @@
     var p = e.target.closest('.hero-video .ph-play');
     if (!p) return;
     var on = p.closest('.hero-video').classList.toggle('is-playing');
-    p.innerHTML = '<i class="ms ms-fill" data-i="' + (on ? 'pause' : 'play_arrow') + '" aria-hidden="true"></i>';
-    p.setAttribute('aria-label', on ? 'Пауза' : 'Смотреть видео');
+    p.querySelector('.ms').setAttribute('data-i', on ? 'pause' : 'play_arrow');
+    p.querySelector('.ph-play-t').textContent = on ? 'Пауза' : 'Смотреть видео';
   });
 })();
 
@@ -289,21 +282,68 @@
     if (!grp) return;
     grp.querySelectorAll(':scope > details').forEach(function (x) { if (x !== d) x.open = false; });
   }, true);
+  // кнопки внутри секции действуют на её список; кнопки в .faq-tools («Вопросы и ответы») — на все вопросы страницы, кроме скрытых поиском
+  function cards(b) {
+    var scope = b.closest('.faq-tools') ? document.querySelector('main') : b.closest('.acc-box');
+    return Array.prototype.filter.call(scope.querySelectorAll('.acc details'), function (d) { return !d.hidden && !d.closest('section[hidden]'); });
+  }
+  function state(b) {
+    var list = cards(b), on = list.filter(function (d) { return d.open; }).length;
+    b.disabled = on === (b.getAttribute('data-acc-all') === 'open' ? list.length : 0);
+  }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-acc-all]');
     if (!b) return;
-    var box = b.closest('.acc-box'), sec = b.closest('section'), open = b.getAttribute('data-acc-all') === 'open';
-    box.querySelectorAll('.acc details').forEach(function (d) { d.open = open; });
+    var sec = b.closest('section'), open = b.getAttribute('data-acc-all') === 'open';
+    cards(b).forEach(function (d) { d.open = open; });
     // после закрытия секция короче: возвращаем к её началу, если оно выше экрана
     if (!open && sec.getBoundingClientRect().top < 0) sec.scrollIntoView({ behavior: 'instant' });
   });
   // кнопка неактивна, если делать ей нечего: всё уже раскрыто или закрыто
+  function sync(box) { box.querySelectorAll('[data-acc-all]').forEach(state); }
   document.addEventListener('toggle', function (e) {
     var box = e.target.closest('.acc-box');
-    if (!box) return;
-    var all = box.querySelectorAll('.acc details').length, on = box.querySelectorAll('.acc details[open]').length;
-    box.querySelectorAll('[data-acc-all]').forEach(function (b) { b.disabled = on === (b.getAttribute('data-acc-all') === 'open' ? all : 0); });
+    if (box) sync(box);
+    document.querySelectorAll('.faq-tools').forEach(sync);
   }, true);
+  document.querySelectorAll('.faq-tools').forEach(sync);
+
+  /* «Вопросы и ответы»: поиск по словам. Вопрос виден, если в нём (заголовок и ответ) есть все слова запроса;
+     найденные вопросы раскрываются сами (от 2 букв в запросе); когда поле очищено, раскрыто то же, что до поиска;
+     группа без совпадений скрывается; ничего не нашлось — сообщение и кнопка «Задать вопрос».
+     Крестик в поле (иконка close) очищает поиск; свой крестик браузера у поля скрыт */
+  function faqFind(f) {
+    var words = f.value.toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean), any = false;
+    var auto = words.join('').length >= 2;
+    var x = f.parentNode.querySelector('[data-find-x]');
+    if (x) x.hidden = !f.value;
+    document.querySelectorAll('main .acc-side .acc details').forEach(function (d) {
+      var t = d.textContent.toLowerCase().replace(/ё/g, 'е');
+      d.hidden = !words.every(function (w) { return t.indexOf(w) >= 0; });
+      if (!('was' in d.dataset)) d.dataset.was = d.open ? '1' : '';
+      d.open = auto ? !d.hidden : !!d.dataset.was;
+      if (!words.length) delete d.dataset.was;
+    });
+    document.querySelectorAll('main section:has(.acc-cards)').forEach(function (s) {
+      var show = !!s.querySelector('.acc details:not([hidden])');
+      s.hidden = !show;
+      any = any || show;
+    });
+    document.getElementById('faq-empty').hidden = any;
+    document.querySelectorAll('.faq-tools').forEach(sync);
+  }
+  document.addEventListener('input', function (e) {
+    var f = e.target.closest('[data-faq-find]');
+    if (f) faqFind(f);
+  });
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('[data-find-x]');
+    if (!x) return;
+    var f = x.parentNode.querySelector('input');
+    f.value = '';
+    faqFind(f);
+    f.focus();
+  });
 })();
 
 /* ---------- Список городов (geography): длинные списки из файла данных, «Показать все города», поиск, выбранный город ---------- */
@@ -439,6 +479,11 @@
   }
   window.addEventListener('hashchange', openPageTab);
   setTimeout(openPageTab, 0);
+  // «Новости»: ссылка-рубрика из статьи (?topic=Советы) открывает список, отобранный по этой рубрике
+  var topic = new URLSearchParams(location.search).get('topic');
+  if (topic) document.querySelectorAll('.cards-filter [data-tab]').forEach(function (b) {
+    if (b.textContent.trim() === topic) b.click();
+  });
 })();
 
 /* ---------- Копирование: data-copy="текст" копирует текст; пустой data-copy — строки таблицы рядом с кнопкой
@@ -536,6 +581,12 @@
       closeAnnPops(pop);
       var open = pop.classList.toggle('is-open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      // окно открывается вверх от ярлыка: если его верх ушёл под шапку или за экран — прокручиваем страницу вверх
+      if (open) {
+        var hx = document.querySelector('.hx'), top = hx ? hx.offsetHeight : 0; // при прокрутке вверх шапка выезжает — место под неё оставляем всегда
+        var d = pop.getBoundingClientRect().top - top - 16;
+        if (d < 0) window.scrollBy(0, d);
+      }
     };
   }
   // условие проверяется по цепочке: настройка, от которой зависит эта, тоже должна быть видна
@@ -570,6 +621,34 @@
     row.appendChild(seg);
     return row;
   }
+  // поля секции: [название, обязательное, [поля группы]] (library/page.py, INFO)
+  function fieldList(items) {
+    var ul = document.createElement('ul');
+    ul.className = 'set-list';
+    items.forEach(function (f) {
+      var li = document.createElement('li');
+      li.appendChild(document.createTextNode(f[0]));
+      if (f[1]) {
+        var r = document.createElement('span');
+        r.className = 'set-req';
+        r.textContent = 'обязательное';
+        li.appendChild(r);
+      }
+      if (f[2] && f[2].length) li.appendChild(fieldList(f[2]));
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+  function infoBlock(title, body) {
+    var d = document.createElement('div');
+    d.className = 'set-info';
+    var h = document.createElement('p');
+    h.className = 'set-sub';
+    h.textContent = title;
+    d.appendChild(h);
+    d.appendChild(body);
+    return d;
+  }
   // окно «Настройки» у каждого сочетания одно и то же: перерисовываем все по общему состоянию группы
   function drawSettings(g) {
     g.els.forEach(function (el) {
@@ -585,11 +664,20 @@
         box.appendChild(segRow(s.label, s.options, g.state[s.key], function (v) { g.state[s.key] = v; applyCfg(g); }));
       });
       if (g.bg) box.appendChild(segRow('Фон', [['', 'белый'], ['alt', 'серый']], g.alt ? 'alt' : '', function (v) { g.alt = v === 'alt'; applyCfg(g); }));
-      if (box.children.length === 1) {
+      var fields = g.conf.fields || [], about = g.conf.about || [];
+      if (box.children.length === 1 && !fields.length && !about.length) {
         var none = document.createElement('p');
         none.className = 'set-none';
         none.textContent = 'Настроек нет';
         box.appendChild(none);
+      }
+      // под настройками: поля секции (обязательные помечены) и особое поведение — справка для команды
+      if (fields.length) box.appendChild(infoBlock('Поля', fieldList(fields)));
+      if (about.length) {
+        var ul = document.createElement('ul');
+        ul.className = 'set-list';
+        about.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+        box.appendChild(infoBlock('Поведение', ul));
       }
       el._set.pop.replaceChildren(box);
     });
@@ -918,30 +1006,37 @@
   onScroll();
 })();
 
-/* ---------- Шапка: пункты меню уходят в «Ещё» по одному, когда строке не хватает ширины;
-   до 959px (капсулы нет) так же скрывается «Оставить заявку» — она остаётся в меню ---------- */
+/* ---------- Шапка: пункты меню уходят в «Ещё» по одному, когда строке не хватает ширины; если не хватает и тогда,
+   у кнопки телефона номер сменяется иконкой (no-num). Порядок один и тот же при любой ширине, поэтому номер,
+   скрытый на какой-то ширине, скрыт и на всех более узких (без «то есть, то нет»).
+   До 959px (капсулы нет) номера нет всегда, так же скрывается «Оставить заявку» — она остаётся в меню ---------- */
 (function () {
   var ORDER = ['promo', 'company', 'partners', 'clients'];  // кто уходит первым
   function el(h, k) { return h.querySelector('.hx-pill [data-hx="' + k + '"], .hx-pill [data-k="' + k + '"]'); }
   function fitMore(h) {
     var bar = h.querySelector('.hx-bar'), pill = h.querySelector('.hx-pill');
     ORDER.forEach(function (k) { el(h, k).classList.remove('is-out'); });
-    h.classList.remove('has-more', 'no-lead');
+    h.classList.remove('has-more', 'no-lead', 'no-num');
     var out = [];
     var cs = getComputedStyle(bar), gap = parseFloat(cs.columnGap) || 0;
     var avail = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    var right = h.querySelector('.hx-right');
-    if (getComputedStyle(pill).display === 'none') {
-      if (h.querySelector('.hx-logo').offsetWidth + gap + right.scrollWidth > avail) h.classList.add('no-lead');
+    var right = h.querySelector('.hx-right'), mob = getComputedStyle(pill).display === 'none';
+    // логотип считаем в полном размере (48px, до 959px — 44px), даже если шапка сейчас прилипшая и он меньше:
+    // иначе при прокрутке к верху страницы номер или пункты не помещались бы
+    var img = h.querySelector('.hx-logo img'), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    var logoW = img && img.offsetHeight ? img.offsetWidth * (mob ? 2.75 : 3) * rem / img.offsetHeight : h.querySelector('.hx-logo').offsetWidth;
+    if (mob) {
+      if (logoW + gap + right.scrollWidth > avail) h.classList.add('no-lead');
     } else {
       var need = function () {
-        return h.querySelector('.hx-logo').offsetWidth + right.offsetWidth + pill.offsetWidth + 2 * gap;
+        return logoW + right.offsetWidth + pill.offsetWidth + 2 * gap;
       };
       for (var i = 0; i < ORDER.length && need() > avail; i++) {
         h.classList.add('has-more');
         el(h, ORDER[i]).classList.add('is-out');
         out.push(ORDER[i]);
       }
+      if (need() > avail) h.classList.add('no-num');
     }
     h.querySelectorAll('.hx-more-sec').forEach(function (s) { s.hidden = out.indexOf(s.getAttribute('data-sec')) < 0; });
   }

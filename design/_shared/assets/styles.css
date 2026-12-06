@@ -70,7 +70,7 @@ html{font-size:100%}
   --r-btn:0; --r-card:0;
   /* Слои (z-index) элементов поверх страницы, снизу вверх. Внутри компонентов (подложки тарифов, кнопка play, номер шага) —
      местные 0, 1, 2: они действуют только внутри своего блока */
-  --z-sticky:30;    /* закреплённые вкладки тарифов на телефоне */
+  --z-sticky:30;    /* закреплённые шапка таблицы тарифов и вкладки тарифов на телефоне */
   --z-subnav:40;    /* подменю страницы */
   --z-dim:55;       /* затемнение под открытым меню шапки */
   --z-header:60;    /* шапка */
@@ -99,6 +99,9 @@ body{margin:0;font-family:var(--font);font-size:var(--fs-m);line-height:var(--lh
 img{max-width:100%;display:block}
 a{color:var(--text-link);text-decoration:none}
 a:hover{color:var(--text-link-hover);text-decoration:underline}
+/* тихая ссылка: цветом окружающего текста, без подчёркивания; при наведении синяя с подчёркиванием (сервисы в карточках «Стать партнёром») */
+a.link-quiet{color:inherit}
+a.link-quiet:hover{color:var(--text-link);text-decoration:underline}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 h1,h2,h3,h4,p{margin:0}
 /* переносы строк: в заголовках строки примерно равной длины, одно слово не остаётся на последней строке;
@@ -145,7 +148,8 @@ ul.plain{list-style:none;margin:0;padding:0}
 /* ---------- Заглушки ---------- */
 .ph{position:relative;background:var(--ph);border:1.5px dashed var(--ph-line);border-radius:var(--r-card);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--text-secondary);font-size:var(--fs-s);line-height:var(--lh-s);padding:1rem;overflow:hidden}
 .ph span{max-width:21.25rem}
-.ph-play{width:4.5rem;height:4.5rem;border-radius:50%;background:var(--bg);border:1.5px solid var(--ph-line);display:flex;align-items:center;justify-content:center;padding:0;font:inherit;font-size:1.625rem;color:var(--text-primary);margin:0 auto 0.75rem;cursor:pointer}
+.ph-play{height:3.5rem;border-radius:999px;background:var(--bg);border:1.5px solid var(--ph-line);display:flex;align-items:center;justify-content:center;gap:0.5rem;padding:0 1.5rem 0 1.125rem;font:var(--fw-medium) var(--fs-m)/1 var(--font);color:var(--text-primary);margin:0 auto 0.75rem;cursor:pointer;white-space:nowrap}
+.ph-play .ms{font-size:1.5rem}
 .r-16x9{aspect-ratio:16/9}.r-4x3{aspect-ratio:4/3}.r-3x2{aspect-ratio:3/2}.r-1x1{aspect-ratio:1/1}.r-3x4{aspect-ratio:3/4}.r-21x9{aspect-ratio:21/9}
 
 
@@ -267,9 +271,17 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 /* логотип: 64px, на узком экране плавно до 48px (высота капсулы меню), не меньше */
 /* логотип 48px — высота капсулы меню */
 .hx-bar .hx-logo img{height:3rem}
-/* меню — сразу за логотипом с промежутком 64px, кнопки справа */
-.hx .hx-bar{grid-template-columns:max-content max-content 1fr;column-gap:4rem}
+/* меню — сразу за логотипом, кнопки справа; промежутки — токен --sp-64 */
+.hx .hx-bar{grid-template-columns:max-content max-content 1fr;column-gap:var(--sp-64)} /* промежутки логотип — меню — правая часть резиновые: 64px от 1680px, 36px на 768px (решение пользователя 2026-12-06) */
 .hx-burger,.hx-mnav{display:none}
+/* кнопка телефона (Д1): пока номер помещается — капсула с одним номером, без иконки, номер набран как пункты меню;
+   когда строке не хватает места, скрипт ставит no-num — номер скрывается, остаётся круг с иконкой того же размера, что у поиска */
+.hx .hx-phone{width:auto;padding:0 1rem;border-radius:999px;white-space:nowrap}
+.hx .hx-phone .ms{display:none}
+.hx-ph-num{color:inherit;font:var(--fw-medium) var(--fs-m)/1 var(--font)}
+.hx.no-num .hx-phone{width:3rem;padding:0}
+.hx.no-num .hx-phone .ms{display:inline-block}
+.hx.no-num .hx-ph-num{display:none}
 
 /* пункт «Ещё» */
 .hx-more-btn{display:none}
@@ -292,6 +304,10 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
   .hx.is-stuck .hx-m-top{height:var(--hdr-stuck)}
   .hx-bar .hx-logo img{height:2.75rem}
   .hx .hx-ico{width:2.75rem;height:2.75rem}
+  /* до 959px у кнопки телефона только иконка */
+  .hx .hx-phone{width:2.75rem;padding:0}
+  .hx .hx-phone .ms{display:inline-block}
+  .hx .hx-ph-num{display:none}
   .hx .hx-burger{display:flex}
   .hx-mnav{position:fixed;inset:0;z-index:var(--z-menu);background:var(--bg);flex-direction:column;overflow-y:auto;overscroll-behavior:contain;animation:hx-in .16s ease}
   .hx-mnav:not([hidden]){display:flex}
@@ -467,6 +483,8 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 .hd-text .lead,.hd-text .check li{color:var(--text-inverse-primary)}
 .hd-text .check li::before{color:var(--text-inverse-primary)}
 .hd-bar{position:relative;margin-top:-4rem;background:var(--bg);border-radius:var(--r-card);box-shadow:0 12px 40px rgba(0,0,0,.1);padding:var(--sp-28) var(--sp-32);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--sp-40);align-items:center}
+/* кнопки всегда в правой колонке: без текста посередине они не прилипают к цене (решение пользователя 06.12) */
+.hd-bar>.btns{grid-column:3}
 .hd-price{display:flex;flex-direction:column;gap:0.25rem}
 .hd-terms{display:flex;flex-direction:column;gap:0.25rem;padding-left:var(--sp-40);border-left:1px solid var(--line)}
 .hd-terms .hero-under{max-width:none}
@@ -502,7 +520,9 @@ a.svc:hover :is(h2,h3){color:var(--text-link)}
 .svc .ph{border-width:1.5px;border-radius:var(--r-card)}
 .svc-media{position:relative}
 .svc-tag{position:absolute;top:1rem;left:1rem;max-width:calc(100% - 2rem);background:var(--bg);color:var(--text-primary);border-radius:0;padding:0.25rem 0.625rem;
-  font-size:0.75rem;line-height:1rem;font-weight:var(--fw-medium);text-transform:uppercase;letter-spacing:.06em}
+  font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium)} /* дата словами, 14px, без прописных (Д6) */
+/* рубрика новости под заголовком и описанием карточки (Д21): мелкий серый текст, не ссылка */
+.svc-topic{margin:0;font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium);color:var(--text-secondary)}
 .svc-body{padding:var(--sp-20) var(--sp-24) 0 0;display:flex;flex-direction:column;gap:0.625rem;flex:1}
 .svc .svc-note{margin:0 0 0.375rem;font-size:var(--fs-s);line-height:inherit;letter-spacing:normal;font-weight:var(--fw-bold)}
 .svc-body ul{margin:0;padding-left:1.125rem;color:var(--text-secondary);font-size:var(--fs-s);line-height:var(--lh-s);display:grid;gap:0.25rem}
@@ -626,8 +646,9 @@ figure{margin:0}
 /* слева заголовок и средняя оценка, справа слайдер по две карточки; карточки на подложке (на белом фоне серая, на сером белая) */
 .rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--sp-64);align-items:start}
 .rv-side{display:flex;flex-direction:column;gap:var(--sp-16);padding-top:calc(2.75rem + var(--sp-24))} /* вровень с карточками: стрелки слайдера 44px + отступ под ними */
-.rv-score{display:flex;flex-direction:column;gap:0.75rem;margin-top:var(--sp-24)}
-.rv-score > b{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em}
+.rv-score{display:flex;flex-direction:column;gap:1.5rem;margin-top:var(--sp-24)}
+.rv-num{display:flex;align-items:last baseline;gap:var(--sp-16)} /* число отзывов справа от оценки, последняя строка по базовой линии цифры */
+.rv-num > b{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em}
 .rv-big{display:flex;gap:0.25rem}
 /* звезда в синем квадрате; --fill — сколько квадрата закрашено (последний — на дробную часть оценки), остаток контрастен фону */
 .rv-big span{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;color:var(--text-inverse-primary);font-size:1.625rem;
@@ -794,13 +815,21 @@ html.modal-lock{overflow:hidden;scrollbar-gutter:stable}
 .ann-tag:hover,.ann-tag[aria-expanded="true"]{border-color:var(--ann-ink)}
 /* у секций с сокращённым верхним отступом ярлык ближе к краю, чтобы не задевать заголовок */
 .sec.sec-join > .ann-btn{top:0.25rem}
-.sec.sec-join > .ann-pop{top:2.25rem}
-.ann-pop{display:none;top:3.25rem;z-index:calc(var(--z-sticky) + 1);width:min(47.5rem,calc(100% - 2 * var(--pad)))}
+/* окно открывается вверх от ярлыка (над секцией), чтобы не закрывать её саму (решение пользователя 2026-12-06) */
+.sec.sec-join > .ann-pop{bottom:calc(100% - 0.25rem + 0.5rem)}
+.ann-pop{display:none;bottom:calc(100% - 1rem + 0.5rem);z-index:calc(var(--z-sticky) + 1);width:min(47.5rem,calc(100% - 2 * var(--pad)))}
 .ann-pop.is-open{display:block}
 .ann-pop.set{width:auto;max-width:calc(100% - 2 * var(--pad))}
 .ann-set{display:grid;gap:0.75rem;background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:var(--r-card);padding:1.25rem 1.5rem;box-shadow:0 12px 32px rgba(0,0,0,.12)}
 .set-title{font:var(--fw-bold) var(--fs-m)/var(--lh) var(--font);color:var(--text-primary);margin-bottom:0.25rem}
 .set-none{font-size:var(--fs-s);color:var(--text-secondary)}
+/* под настройками: «Поля» и «Поведение» секции; окно не шире 40rem, чтобы описание читалось */
+.ann-pop.set{max-width:min(40rem,calc(100% - 2 * var(--pad)))}
+.set-info{border-top:1px solid var(--ann-line);padding-top:0.75rem;font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-primary)}
+.set-sub{font-weight:var(--fw-bold);margin-bottom:0.375rem}
+.set-list{margin:0;padding-left:1.125rem;display:grid;gap:0.125rem}
+.set-list .set-list{margin-top:0.125rem}
+.set-req{margin-left:0.5rem;color:var(--text-secondary)}
 .set-row{display:grid;grid-template-columns:12.5rem auto;gap:1rem;align-items:center}
 .set-row > span{font:var(--fw-bold) var(--fs-s)/var(--lh-s) var(--font);color:var(--text-primary)}
 .set-seg{display:inline-flex;flex-wrap:wrap;justify-self:start;gap:2px;padding:2px;background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:0}
@@ -1113,7 +1142,7 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
   .sec .tf-note,.sec .tf-note.tf-few{width:auto}
   /* названия тарифов мельче, поля колонок уже: при 4 колонках длинные слова («самозанятых») и «от 5 000 ₽ в год» не помещались; цена сама мельче в узкой колонке (07-sections-later.css) */
   .tariffs > .tf-h:not(.c0) .h4{font-size:var(--fs-m);line-height:var(--lh-s)}
-  .tariffs > .tf-h:not(.c0),.tariffs > .tf-f,.tariffs > .tf-c:not(.c0){padding-left:var(--sp-16);padding-right:var(--sp-16)}
+  .tariffs > .tf-h:not(.c0),.tariffs > .tf-c:not(.c0){padding-left:var(--sp-16);padding-right:var(--sp-16)}
   .tariffs > *{min-width:0}
 }
 @container wrap (max-width:63.75rem){
@@ -1121,7 +1150,7 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
   .sec:has(.tf-n4) .tf-head{display:block}
   .tf-head .sec-head{margin-bottom:var(--sp-24)}
   .tf-n4 .tariffs > .tf-h.c0 > *{display:none}
-  .tf-n4 .tariffs > .tf-h:not(.c0),.tf-n4 .tariffs > .tf-f,.tf-n4 .tariffs > .tf-c:not(.c0){padding-left:0.75rem;padding-right:0.75rem}
+  .tf-n4 .tariffs > .tf-h:not(.c0),.tf-n4 .tariffs > .tf-c:not(.c0){padding-left:0.75rem;padding-right:0.75rem}
 }
 @container wrap (max-width:61rem){
   .sec .tf-head{display:block} /* .sec: базовые стили в 07-sections-later.css подключаются позже */
@@ -1132,7 +1161,6 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
   .tariffs > .tf-h:not(.c0){padding:var(--sp-20) 0.75rem 0.75rem}
   .tariffs > .tf-h:not(.c0) .h4{font-size:var(--fs-m);line-height:var(--lh-s)}
   .tariffs > .tf-c{font-size:var(--fs-s);line-height:var(--lh-s)}
-  .tariffs > .tf-f{padding:0.75rem 0.75rem var(--sp-20)}
   .tf-f .btn{width:100%;padding:0 0.5rem}
   .tariffs > .tf-c{padding:0.625rem 0.75rem}
   .tariffs > .tf-c.c0{padding-left:0}
@@ -1142,7 +1170,7 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
   /* узко: отступы в ячейках 8px, чтобы «МультиЗащита», «Про и Премиум» не рвались */
   .sec .tariffs,.sec .tariffs.tf-few{grid-template-columns:minmax(6.5rem,.9fr) repeat(var(--n),minmax(0,1fr))}
   .tariffs > .tf-h:not(.c0) .h4{font-size:var(--fs-s);line-height:var(--lh-s)}
-  .tariffs > .tf-h:not(.c0),.tariffs > .tf-f,.tariffs > .tf-c:not(.c0){padding-left:0.5rem;padding-right:0.5rem}
+  .tariffs > .tf-h:not(.c0),.tariffs > .tf-c:not(.c0){padding-left:0.5rem;padding-right:0.5rem}
   .tariffs > .tf-c.c0{padding-right:0.5rem}
 }
 @container wrap (max-width:59rem){
@@ -1194,14 +1222,6 @@ body:has(.subnav){--tf-sub:var(--subnav-h)}
 /* «Карточки с фото» (сетка): в ряду до трёх; одна или две карточки — колонки по половине ширины (одна занимает половину) */
 @container wrap (min-width:57rem){.grid.g3:has(> .svc:only-child),.grid.g3:has(> .svc:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* «Почему МСГ»: стили секции в 07-sections-later.css (подключается позже), поэтому с main */
-@container wrap (max-width:56.9375rem){
-  main :is(.wy-head,.wy-top){grid-template-columns:1fr}
-  main .wy-head{gap:0}
-  main .wy-img{min-height:0;height:auto;aspect-ratio:16/9}
-  main .wy-advs{grid-template-columns:1fr 1fr}
-}
-@container wrap (max-width:35.5rem){main .wy-advs{grid-template-columns:1fr}}
 
 /* ---------- «Цифры»: четыре значения в ряд не помещаются («500 000+» упирается в соседнюю колонку) — две колонки ---------- */
 @container wrap (max-width:80.375rem){
@@ -1234,18 +1254,15 @@ body:has(.subnav){--tf-sub:var(--subnav-h)}
   .hd-text,.hd-photo:has(> .hero-video) .hd-text,.hero-d.no-bar .hd-text,.hd-photo:has(.hd-crumbs) .hd-text{max-width:none;padding:var(--sp-32) 0 0;color:var(--text-primary)}
   .hd-text .lead{color:var(--text-secondary)}
   .hd-text .check li,.hd-text .check li::before{color:var(--text-primary)}
-  /* базовые стили .hd-cap в 07-sections-later.css подключаются позже — селекторы с .hero-d */
-  .hero-d .hd-cap{color:var(--text-secondary)}
-  .hero-d .hd-cap a{color:var(--text-link)}
   .hd-bar{grid-template-columns:1fr;gap:var(--sp-20);margin-top:var(--sp-32)}
   .hd-terms{padding-left:0;border-left:0}
   /* кнопки полосы с ценой на всю ширину: в ряд поровну, если не помещаются — друг под другом */
-  .hd-bar .btns{display:flex;flex-wrap:wrap}
+  .hd-bar .btns{display:flex;flex-wrap:wrap;grid-column:auto}
   .hd-bar .btns > .btn{flex:1 1 12.5rem}
 }
 @container hero (max-width:47.9375rem){
   /* видео: текст на всю ширину, кнопка play внизу справа */
-  .hd-photo > .hero-video .ph-play{top:auto;bottom:1.5rem;left:auto;right:var(--pad);transform:none;width:3.5rem;height:3.5rem;font-size:1.25rem}
+  .hd-photo > .hero-video .ph-play{top:auto;bottom:1.5rem;left:auto;right:var(--pad);transform:none;height:3rem}
   .hd-photo:has(> .hero-video) .hd-text{max-width:none}
 }
 
@@ -1384,21 +1401,6 @@ a.inc:hover .h4,a.adv:hover .h4{color:var(--text-link)}
 .cn .step-n,.sec.alt .cn .step-n{background:var(--bg)}
 .cn-foot{margin-top:auto;padding-top:0.25rem;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-24)} /* низ карточки столбиком: телефон, под ним кнопка в левом нижнем углу */
 
-/* ---------- Почему МСГ: преимущества и цифры ---------- */
-/* «Почему МСГ»: заголовок и вводная, графика и факты о компании, преимущества колонками */
-.wy-head{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-24);align-items:start} /* все ряды секции — середина с зазором 24px: вводная, карточка фактов и третья колонка на одной вертикали */
-.wy-head .lead{margin-top:.25lh}
-.wy-top{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-24)}
-.wy-img{min-height:27.5rem;height:100%}
-.wy-co{display:flex;flex-direction:column;gap:var(--sp-24);padding:var(--sp-32);border-radius:var(--r-card);background:var(--bg-alt)}
-.sec.alt .wy-co{background:var(--bg)}
-.wy-co ul{display:flex;flex-direction:column;gap:var(--sp-20)}
-.wy-co .h4{margin-bottom:0.25rem}
-.wy-co p{color:var(--text-secondary)}
-.wy-co .link-more{margin-top:auto}
-.wy-advs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-24);margin-top:var(--sp-48)}
-.wy-adv{display:flex;flex-direction:column;gap:0.75rem}
-.wy-adv p{color:var(--text-secondary)}
 
 /* ---------- Расчёт ---------- */
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-64);align-items:start}
@@ -1421,17 +1423,26 @@ a.inc:hover .h4,a.adv:hover .h4{color:var(--text-link)}
 .tariffs > .tf-panel{z-index:0;background:var(--bg-alt);border-radius:var(--r-card)}
 .sec.alt .tariffs > .tf-panel{background:var(--bg)}
 .tf-h{padding:var(--sp-28) var(--sp-24) var(--sp-24);align-self:start}
+/* шапка колонок (название, цена, кнопка) закреплена сверху, пока видна таблица: под шапкой сайта и подменю (Д9).
+   Фон шапки — фон секции, чтобы строки уходили под неё; подложка тарифа в шапке — верх серой колонки */
+.tf-top{position:sticky;top:calc(var(--hdr-vis) + var(--tf-sub,0px) + env(safe-area-inset-top,0px));z-index:var(--z-sticky);transition:top .25s ease;background:var(--bg)}
+.sec.alt .tf-top{background:var(--bg-alt)}
+.tf-top > .tf-h:not(.c0){align-self:stretch;display:flex;flex-direction:column;background:var(--bg-alt);border-radius:var(--r-card) var(--r-card) 0 0}
+.sec.alt .tf-top > .tf-h:not(.c0){background:var(--bg)}
+.tf-body > .tf-panel{border-radius:0 0 var(--r-card) var(--r-card)}
+.tf-end{height:var(--sp-24)}
 .tf-h.c0{padding-left:0;align-self:end}
 .tf-h.c0 .lead{margin-top:.5lh}
-.tf-h a{color:var(--text-primary)}
-.tf-h a:hover{color:var(--text-link)}
+/* название тарифа-ссылка (сравнение сервисов) — цветом текста; только ссылка в заголовке, кнопка в шапке колонки свой цвет сохраняет */
+.tf-h h3 a{color:var(--text-primary)}
+.tf-h h3 a:hover{color:var(--text-link)}
 .tf-for{margin-top:0.25rem;font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
 .tf-g{padding:var(--sp-28) 0 0.5rem}
 .tf-c{padding:0.625rem var(--sp-24)}
 .tf-c.c0{padding-left:0;font-weight:var(--fw-medium)}
 /* линия строки сплошная, через промежутки между тарифами */
 .tf-line{grid-column:1/-1;align-self:end;height:0;border-bottom:1px solid var(--line);z-index:2}
-.tf-f{padding:var(--sp-24) var(--sp-24) var(--sp-28)}
+.tf-f{margin-top:auto;padding-top:var(--sp-20)} /* цена и кнопка — внизу шапки колонки, по одной линии у всех тарифов */
 .tf-price{margin-bottom:var(--sp-16)}
 .tf-head{display:none} /* заголовок над таблицей — только до 1024px, иначе он в левой верхней ячейке */
 .tf-mob{display:none} /* вкладки тарифов — только на телефоне */
@@ -1508,11 +1519,8 @@ button.link-more:hover{color:var(--text-link-hover)}
 
 /* ---------- Формы: сервис, дополнительные поля, вопрос ---------- */
 [hidden]{display:none!important} /* !important: скрытое атрибутом hidden не показывает никакой display у класса */
-.form-svc{padding:0.75rem var(--sp-16);border-radius:var(--r-btn);background:var(--accent-soft)}
-.form-svc b{font-weight:var(--fw-bold)}
 .extras{display:flex;flex-wrap:wrap;gap:0.875rem}
 .extras > div{flex:1 1 12.5rem;min-width:0}
-.form-svc span{display:block}
 .field-l{display:block;font-size:var(--fs-s);font-weight:var(--fw-medium);margin-bottom:0.375rem}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0.25rem;background:var(--bg-alt);padding:0.25rem;border-radius:0}
 .seg label{margin:0;position:relative;cursor:pointer}
@@ -1528,8 +1536,6 @@ button.link-more:hover{color:var(--text-link-hover)}
 
 /* ---------- Hero D без полосы покупки (главная) ---------- */
 .hero-d.no-bar .hd-text{padding-bottom:var(--sp-72)}
-.hd-cap{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-inverse-secondary)}
-.hd-cap a{color:var(--text-inverse-link)}
 
 /* ---------- Аккордеон: слева заголовок, ссылка, подзаголовок и кнопка; справа карточки, кнопки «Раскрыть все» и «Закрыть все» ---------- */
 .acc-side{display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-64);align-items:start}
@@ -1538,6 +1544,21 @@ button.link-more:hover{color:var(--text-link-hover)}
 .acc-side .lead{margin-top:.5lh}
 .acc-side-h{padding-top:2.75rem} /* вровень с первой карточкой: сдвиг на высоту строки «Раскрыть все» */
 .acc-side:has(.acc-cards > .acc-grp:first-child > .acc-grp-h) .acc-side-h{padding-top:4.75rem} /* и подписи группы, если список с неё начинается */
+.acc-side:not(:has(.acc-all)) .acc-side-h{padding-top:0} /* без «Раскрыть все» (страница «Вопросы и ответы») — заголовок вровень с первой карточкой */
+/* «Вопросы и ответы»: поиск и одна пара «Раскрыть все / Закрыть все» над всеми группами (faq_tools, Д13) */
+.faq-tools .geo-find{margin-bottom:0}
+/* крестик «Очистить поиск» — иконка Material вместо крестика браузера */
+.geo-find input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.faq-find input{padding-right:2.75rem}
+.find-x{position:absolute;right:0;top:50%;transform:translateY(-50%);width:2.75rem;height:2.75rem;display:grid;place-items:center;border:0;background:none;color:var(--text-secondary);cursor:pointer}
+.find-x[hidden]{display:none}
+.find-x:hover{color:var(--text-primary)}
+.geo-find .find-x .ms{position:static;transform:none;font-size:1.5rem;color:inherit}
+/* поиск — шапка списка вопросов: до первой группы отступ как от заголовка секции до содержимого, а не между секциями */
+.sec.faq-tools{padding-bottom:0}
+.sec.faq-tools ~ .sec:has(.acc-cards):not([hidden]):not(.sec.faq-tools ~ .sec:has(.acc-cards):not([hidden]) ~ .sec){padding-top:var(--sp-40)} /* первая видимая группа (поиск скрывает группы без совпадений) */
+.faq-empty{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-16);margin-top:var(--sp-24)}
+.faq-empty[hidden]{display:none}
 .acc-link{margin-top:0.75rem}
 .acc-cta{margin-top:var(--sp-32)}
 .acc.acc-cards{border-top:0}

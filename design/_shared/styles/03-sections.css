@@ -59,6 +59,8 @@
 .hd-text .lead,.hd-text .check li{color:var(--text-inverse-primary)}
 .hd-text .check li::before{color:var(--text-inverse-primary)}
 .hd-bar{position:relative;margin-top:-4rem;background:var(--bg);border-radius:var(--r-card);box-shadow:0 12px 40px rgba(0,0,0,.1);padding:var(--sp-28) var(--sp-32);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--sp-40);align-items:center}
+/* кнопки всегда в правой колонке: без текста посередине они не прилипают к цене (решение пользователя 06.12) */
+.hd-bar>.btns{grid-column:3}
 .hd-price{display:flex;flex-direction:column;gap:0.25rem}
 .hd-terms{display:flex;flex-direction:column;gap:0.25rem;padding-left:var(--sp-40);border-left:1px solid var(--line)}
 .hd-terms .hero-under{max-width:none}
@@ -94,7 +96,9 @@ a.svc:hover :is(h2,h3){color:var(--text-link)}
 .svc .ph{border-width:1.5px;border-radius:var(--r-card)}
 .svc-media{position:relative}
 .svc-tag{position:absolute;top:1rem;left:1rem;max-width:calc(100% - 2rem);background:var(--bg);color:var(--text-primary);border-radius:0;padding:0.25rem 0.625rem;
-  font-size:0.75rem;line-height:1rem;font-weight:var(--fw-medium);text-transform:uppercase;letter-spacing:.06em}
+  font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium)} /* дата словами, 14px, без прописных (Д6) */
+/* рубрика новости под заголовком и описанием карточки (Д21): мелкий серый текст, не ссылка */
+.svc-topic{margin:0;font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium);color:var(--text-secondary)}
 .svc-body{padding:var(--sp-20) var(--sp-24) 0 0;display:flex;flex-direction:column;gap:0.625rem;flex:1}
 .svc .svc-note{margin:0 0 0.375rem;font-size:var(--fs-s);line-height:inherit;letter-spacing:normal;font-weight:var(--fw-bold)}
 .svc-body ul{margin:0;padding-left:1.125rem;color:var(--text-secondary);font-size:var(--fs-s);line-height:var(--lh-s);display:grid;gap:0.25rem}
@@ -218,8 +222,9 @@ figure{margin:0}
 /* слева заголовок и средняя оценка, справа слайдер по две карточки; карточки на подложке (на белом фоне серая, на сером белая) */
 .rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--sp-64);align-items:start}
 .rv-side{display:flex;flex-direction:column;gap:var(--sp-16);padding-top:calc(2.75rem + var(--sp-24))} /* вровень с карточками: стрелки слайдера 44px + отступ под ними */
-.rv-score{display:flex;flex-direction:column;gap:0.75rem;margin-top:var(--sp-24)}
-.rv-score > b{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em}
+.rv-score{display:flex;flex-direction:column;gap:1.5rem;margin-top:var(--sp-24)}
+.rv-num{display:flex;align-items:last baseline;gap:var(--sp-16)} /* число отзывов справа от оценки, последняя строка по базовой линии цифры */
+.rv-num > b{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em}
 .rv-big{display:flex;gap:0.25rem}
 /* звезда в синем квадрате; --fill — сколько квадрата закрашено (последний — на дробную часть оценки), остаток контрастен фону */
 .rv-big span{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;color:var(--text-inverse-primary);font-size:1.625rem;

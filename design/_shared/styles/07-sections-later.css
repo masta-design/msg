@@ -133,21 +133,6 @@ a.inc:hover .h4,a.adv:hover .h4{color:var(--text-link)}
 .cn .step-n,.sec.alt .cn .step-n{background:var(--bg)}
 .cn-foot{margin-top:auto;padding-top:0.25rem;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-24)} /* низ карточки столбиком: телефон, под ним кнопка в левом нижнем углу */
 
-/* ---------- Почему МСГ: преимущества и цифры ---------- */
-/* «Почему МСГ»: заголовок и вводная, графика и факты о компании, преимущества колонками */
-.wy-head{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-24);align-items:start} /* все ряды секции — середина с зазором 24px: вводная, карточка фактов и третья колонка на одной вертикали */
-.wy-head .lead{margin-top:.25lh}
-.wy-top{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-24)}
-.wy-img{min-height:27.5rem;height:100%}
-.wy-co{display:flex;flex-direction:column;gap:var(--sp-24);padding:var(--sp-32);border-radius:var(--r-card);background:var(--bg-alt)}
-.sec.alt .wy-co{background:var(--bg)}
-.wy-co ul{display:flex;flex-direction:column;gap:var(--sp-20)}
-.wy-co .h4{margin-bottom:0.25rem}
-.wy-co p{color:var(--text-secondary)}
-.wy-co .link-more{margin-top:auto}
-.wy-advs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-24);margin-top:var(--sp-48)}
-.wy-adv{display:flex;flex-direction:column;gap:0.75rem}
-.wy-adv p{color:var(--text-secondary)}
 
 /* ---------- Расчёт ---------- */
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-64);align-items:start}
@@ -170,17 +155,26 @@ a.inc:hover .h4,a.adv:hover .h4{color:var(--text-link)}
 .tariffs > .tf-panel{z-index:0;background:var(--bg-alt);border-radius:var(--r-card)}
 .sec.alt .tariffs > .tf-panel{background:var(--bg)}
 .tf-h{padding:var(--sp-28) var(--sp-24) var(--sp-24);align-self:start}
+/* шапка колонок (название, цена, кнопка) закреплена сверху, пока видна таблица: под шапкой сайта и подменю (Д9).
+   Фон шапки — фон секции, чтобы строки уходили под неё; подложка тарифа в шапке — верх серой колонки */
+.tf-top{position:sticky;top:calc(var(--hdr-vis) + var(--tf-sub,0px) + env(safe-area-inset-top,0px));z-index:var(--z-sticky);transition:top .25s ease;background:var(--bg)}
+.sec.alt .tf-top{background:var(--bg-alt)}
+.tf-top > .tf-h:not(.c0){align-self:stretch;display:flex;flex-direction:column;background:var(--bg-alt);border-radius:var(--r-card) var(--r-card) 0 0}
+.sec.alt .tf-top > .tf-h:not(.c0){background:var(--bg)}
+.tf-body > .tf-panel{border-radius:0 0 var(--r-card) var(--r-card)}
+.tf-end{height:var(--sp-24)}
 .tf-h.c0{padding-left:0;align-self:end}
 .tf-h.c0 .lead{margin-top:.5lh}
-.tf-h a{color:var(--text-primary)}
-.tf-h a:hover{color:var(--text-link)}
+/* название тарифа-ссылка (сравнение сервисов) — цветом текста; только ссылка в заголовке, кнопка в шапке колонки свой цвет сохраняет */
+.tf-h h3 a{color:var(--text-primary)}
+.tf-h h3 a:hover{color:var(--text-link)}
 .tf-for{margin-top:0.25rem;font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
 .tf-g{padding:var(--sp-28) 0 0.5rem}
 .tf-c{padding:0.625rem var(--sp-24)}
 .tf-c.c0{padding-left:0;font-weight:var(--fw-medium)}
 /* линия строки сплошная, через промежутки между тарифами */
 .tf-line{grid-column:1/-1;align-self:end;height:0;border-bottom:1px solid var(--line);z-index:2}
-.tf-f{padding:var(--sp-24) var(--sp-24) var(--sp-28)}
+.tf-f{margin-top:auto;padding-top:var(--sp-20)} /* цена и кнопка — внизу шапки колонки, по одной линии у всех тарифов */
 .tf-price{margin-bottom:var(--sp-16)}
 .tf-head{display:none} /* заголовок над таблицей — только до 1024px, иначе он в левой верхней ячейке */
 .tf-mob{display:none} /* вкладки тарифов — только на телефоне */
@@ -257,11 +251,8 @@ button.link-more:hover{color:var(--text-link-hover)}
 
 /* ---------- Формы: сервис, дополнительные поля, вопрос ---------- */
 [hidden]{display:none!important} /* !important: скрытое атрибутом hidden не показывает никакой display у класса */
-.form-svc{padding:0.75rem var(--sp-16);border-radius:var(--r-btn);background:var(--accent-soft)}
-.form-svc b{font-weight:var(--fw-bold)}
 .extras{display:flex;flex-wrap:wrap;gap:0.875rem}
 .extras > div{flex:1 1 12.5rem;min-width:0}
-.form-svc span{display:block}
 .field-l{display:block;font-size:var(--fs-s);font-weight:var(--fw-medium);margin-bottom:0.375rem}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0.25rem;background:var(--bg-alt);padding:0.25rem;border-radius:0}
 .seg label{margin:0;position:relative;cursor:pointer}
@@ -277,8 +268,6 @@ button.link-more:hover{color:var(--text-link-hover)}
 
 /* ---------- Hero D без полосы покупки (главная) ---------- */
 .hero-d.no-bar .hd-text{padding-bottom:var(--sp-72)}
-.hd-cap{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-inverse-secondary)}
-.hd-cap a{color:var(--text-inverse-link)}
 
 /* ---------- Аккордеон: слева заголовок, ссылка, подзаголовок и кнопка; справа карточки, кнопки «Раскрыть все» и «Закрыть все» ---------- */
 .acc-side{display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-64);align-items:start}
@@ -287,6 +276,21 @@ button.link-more:hover{color:var(--text-link-hover)}
 .acc-side .lead{margin-top:.5lh}
 .acc-side-h{padding-top:2.75rem} /* вровень с первой карточкой: сдвиг на высоту строки «Раскрыть все» */
 .acc-side:has(.acc-cards > .acc-grp:first-child > .acc-grp-h) .acc-side-h{padding-top:4.75rem} /* и подписи группы, если список с неё начинается */
+.acc-side:not(:has(.acc-all)) .acc-side-h{padding-top:0} /* без «Раскрыть все» (страница «Вопросы и ответы») — заголовок вровень с первой карточкой */
+/* «Вопросы и ответы»: поиск и одна пара «Раскрыть все / Закрыть все» над всеми группами (faq_tools, Д13) */
+.faq-tools .geo-find{margin-bottom:0}
+/* крестик «Очистить поиск» — иконка Material вместо крестика браузера */
+.geo-find input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.faq-find input{padding-right:2.75rem}
+.find-x{position:absolute;right:0;top:50%;transform:translateY(-50%);width:2.75rem;height:2.75rem;display:grid;place-items:center;border:0;background:none;color:var(--text-secondary);cursor:pointer}
+.find-x[hidden]{display:none}
+.find-x:hover{color:var(--text-primary)}
+.geo-find .find-x .ms{position:static;transform:none;font-size:1.5rem;color:inherit}
+/* поиск — шапка списка вопросов: до первой группы отступ как от заголовка секции до содержимого, а не между секциями */
+.sec.faq-tools{padding-bottom:0}
+.sec.faq-tools ~ .sec:has(.acc-cards):not([hidden]):not(.sec.faq-tools ~ .sec:has(.acc-cards):not([hidden]) ~ .sec){padding-top:var(--sp-40)} /* первая видимая группа (поиск скрывает группы без совпадений) */
+.faq-empty{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-16);margin-top:var(--sp-24)}
+.faq-empty[hidden]{display:none}
 .acc-link{margin-top:0.75rem}
 .acc-cta{margin-top:var(--sp-32)}
 .acc.acc-cards{border-top:0}

@@ -5,7 +5,7 @@ import itertools
 import json
 import re
 
-from blocks import I, M, ann, btn, accordion, img_cards, documents, head, why_block, stats, icon_cards, reviews, partners_slider, geography, gallery, cta
+from blocks import I, M, ann, btn, accordion, img_cards, documents, head, stats, icon_cards, reviews, partners_slider, geography, gallery, cta
 
 F = 'Заголовок секции до двух строк'
 FL = 'Короткое пояснение к секции: одно-два предложения о том, что здесь находится и зачем пользователю это знать.'
@@ -56,10 +56,24 @@ def CFG(settings, render):
     return ''.join(out)
 
 
-def cfg_block(anchor, title, settings, render, bg=True):
-    """Пометка с окном «Настройки» и секция во всех сочетаниях настроек (см. CFG)."""
+def _fields(items):
+    """Поля секции для окна «Настройки»: строка — поле ('Заголовок*' — обязательное), (название, [поля]) — группа полей
+    (поля карточки, тарифа). В JSON: [название, обязательное, [поля группы]]."""
+    out = []
+    for it in items or []:
+        if isinstance(it, tuple):
+            out.append([it[0], False, _fields(it[1])])
+        else:
+            out.append([it.rstrip('*'), it.endswith('*'), []])
+    return out
+
+
+def cfg_block(anchor, title, settings, render, bg=True, info=None):
+    """Пометка с окном «Настройки» и секция во всех сочетаниях настроек (см. CFG).
+    info = (поля, поведение): поля — список для _fields, поведение — список фраз; окно показывает их под настройками."""
     settings = list(settings)
-    cfg = json.dumps(dict(settings=settings, bg=bg), ensure_ascii=False)
+    fields, about = info or ([], [])
+    cfg = json.dumps(dict(settings=settings, bg=bg, fields=_fields(fields), about=list(about)), ensure_ascii=False)
     return ann('', title, anchor, cfg) + CFG(settings, render)
 
 
@@ -81,12 +95,6 @@ DOCS_DEMO = [dict(type=t, title=n, size=z, date=d) for t, n, z, d in
               ('ZIP', 'Название архива', '12,8 МБ', '28.05.2026')]]
 
 
-def why_demo():
-    """«Почему МСГ»: (настройки, render). Настроек нет: преимуществ до 4, сколько заполнено, столько и выводится."""
-    facts = [('Факт о компании', FT)] * 3
-    return ([], lambda: why_block([(I('star'), 'Преимущество', FT)] * 4, facts, F, FL, link=('Ссылка', '#'), id='s-why'))
-
-
 def stats_demo():
     """«Цифры»: (настройки, render). Настроек нет: заголовок, подзаголовок и сноска — поля, выводятся, если заполнены."""
     figs = [('000+', 'подпись к значению'), ('00/0', 'подпись к значению'), ('0,0', 'подпись к значению'), ('00 000', 'подпись к значению')]
@@ -103,10 +111,12 @@ def img_cards_demo():
     cards6 = [dict(img='изображение карточки, 3:2', title='Заголовок карточки', desc=FT, price='от 0 000 ₽ <small>/ на 1 год</small>', href='#'),
               dict(img='изображение карточки, 3:2', title='Заголовок карточки', text=FT, href='#', links=[('Ссылка', '#', '0 000 ₽')] * 3),
               dict(img='изображение карточки, 3:2', until='До 00 месяца', title='Заголовок карточки', text=FT, href='#'),
-              dict(img='изображение карточки, 3:2', date='00.00.0000', title='Заголовок карточки', text=FT, href='#'),
+              dict(img='изображение карточки, 3:2', date='0 месяца 0000', topic='Тема', title='Заголовок карточки', text=FT, href='#'),
               dict(img='изображение карточки, 3:2', title='Заголовок карточки', notes=[('Заголовок пункта', FL), ('Заголовок пункта', FT)], cost='0 000 ₽')]
-    return [], lambda: img_cards(cards6, note='Сноска под карточками.',
-                                                  h=head(F, FL, right='<a class="link-more" href="#">Ссылка справа <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>'))
+    return ([opt('Фильтр по темам', 'filter', [('no', 'нет'), ('yes', 'есть')])],
+            lambda filter: img_cards(cards6 if filter == 'no' else [dict(c, topic='Тема %d' % (i % 2 + 1)) for i, c in enumerate(cards6)],
+                                     note='Сноска под карточками.', filter=filter == 'yes',
+                                     h=head(F, FL, right='<a class="link-more" href="#">Ссылка справа <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>')))
 
 
 TEL = '+7 000 000-00-00'  # демо обезличено: свой телефон вместо номера МСГ

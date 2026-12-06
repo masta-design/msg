@@ -3,7 +3,7 @@ import blocks as B
 from blocks import (I, L, M, ph, head, sec, btn, check_list, hero, hero_banner, hero_banner_price, subnav, img_cards, img_text, tariff_table, data_table, vs_table, accordion, steps,
                     geography, gallery, reviews, documents, lead_form, cta, partner_block, partners_slider,
                     rich_text, note_block, ann, modal_html,
-                    PHONE, PHONE_TEL, connect, why_block, stats, savings, payout,
+                    PHONE, PHONE_TEL, connect, icon_cards, stats, savings, payout,
                     yes_no, icon_cards, page_tabs)
 
 # =================================================================== Глобальные элементы
@@ -168,8 +168,11 @@ def header(active='services', page=''):
             '<div class="hx-m-foot">%s<a class="hx-tel" href="tel:%s">%s</a><p class="caption">Круглосуточно, бесплатно по России</p></div></div>'
             % (hx_logo(), I('close'), body, lead_btn(active, page, 'primary'), PHONE_TEL, PHONE))
 
-    phone = ('<div class="hx-cont-wrap"><button type="button" class="hx-ico" data-hx-cont aria-expanded="false" aria-controls="hx-cont" '
-             'aria-label="Контакты">%s</button><div class="hx-cont-bg" data-hx-cont-close></div>%s</div>' % (I('call'), hx_contacts()))
+    # кнопка телефона: иконка и номер колл-центра (Д1, решение пользователя 2026-12-06); номер скрывает скрипт, когда строке шапки
+    # не хватает места (класс no-num), до 959px — всегда только иконка
+    phone = ('<div class="hx-cont-wrap"><button type="button" class="hx-ico hx-phone" data-hx-cont aria-expanded="false" aria-controls="hx-cont" '
+             'aria-label="Контакты, %s">%s<span class="hx-ph-num" aria-hidden="true">%s</span></button>'
+             '<div class="hx-cont-bg" data-hx-cont-close></div>%s</div>' % (PHONE, I('call'), PHONE, hx_contacts()))
     burger = ('<button type="button" class="hx-ico hx-burger" data-hx-menu aria-expanded="false" aria-controls="hx-mnav" '
               'aria-label="Открыть меню">%s</button>' % I('menu'))
     return ('<header class="hx"><div class="wrap hx-bar">%s<nav class="hx-pill" aria-label="Основное меню">%s</nav>'
@@ -203,7 +206,8 @@ def footer(active='', page=''):
                 '<li><a href="mailto:customer_support@finsbroker.ru">customer_support@<wbr>finsbroker.ru</a></li></ul>%s</div>' % (PHONE_TEL, PHONE, lead_btn(active, page, 'secondary')))
     legal = ''.join('<li><a href="%s">%s</a></li>' % x for x in [(L('privacy'), 'Политика обработки персональных данных'),
                                                                  (L('consent'), 'Согласие на обработку персональных данных'),
-                                                                 (L('blocks'), 'Библиотека секций (для команды)')]
+                                                                 (L('blocks'), 'Библиотека секций (для команды)'),
+                                                                 (L('components'), 'Библиотека компонентов (для команды)')]
                     + ([(L('lab'), 'Демо-страница вариантов (временно)')] if SHOW_LAB else []))
     return ('<footer class="ftr"><div class="ftr-card"><div class="ftr-cols">%s%s</div><div class="ftr-bottom">'
             '<div class="ftr-brand"><a class="ftr-logo" href="%s" aria-label="МультиСервисГарант, на главную"><img src="../_shared/assets/msg-logo.svg" alt=""></a>'
@@ -296,8 +300,8 @@ def life_cards():
 def related(keys, alt=False, group='realty'):
     """«Связанные сервисы»: только сервисы того же направления (group), без текущего."""
     page, text = RELATED_ALL[group]
-    # «Карточки с фото», как в каталогах; в карточках цена — сноска об ориентировочных ценах
-    return img_cards([CARDS[k] for k in keys], id='related', alt=alt, note=B.PRICE_NOTE,
+    # «Карточки с фото», как в каталогах; сноски о ценах под карточками нет (решение пользователя 2026-12-06)
+    return img_cards([CARDS[k] for k in keys], id='related', alt=alt,
                          h=head('Связанные сервисы', right='<a class="link-more" href="%s">%s <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % (L(page), text)))
 
 
@@ -316,18 +320,16 @@ def faq(items, ask=True, **kw):
     return accordion(items, ask=ask, **kw)
 
 
-# «Почему МСГ»: вводная и факты о компании одинаковые на всех страницах (решение пользователя 2026-12-05).
-# «В экосистеме САО «ВСК»» — формулировка из презентации, клиент её ещё не подтвердил.
+# «Почему МСГ»: вводная одинаковая на всех страницах (решение пользователя 2026-12-05).
+# Карточка фактов о компании («Отвечаем по договору», «Проверяем исполнителей», «В экосистеме САО «ВСК»»), место под графику
+# и ссылка «Подробнее о МСГ» убраны (Д8, решение пользователя 2026-12-06).
 WHY_LEAD = 'Вы заключаете договор с компанией, а не с частным мастером. Мы подбираем специалиста и отвечаем за результат.'
-WHY_FACTS = [('Отвечаем по договору', 'Вы заключаете договор с МСГ. Мы подбираем специалиста и отвечаем за результат.'),
-             ('Проверяем исполнителей', 'Опыт и допуски, сроки и качество работы по требованиям МСГ.'),
-             ('В экосистеме САО «ВСК»', 'Крупная страховая группа за плечами сервисной компании.')]
 
 
-def why(items, alt=False, **kw):
-    """«Почему МСГ» на страницах сервисов: преимущества сервиса, факты о компании, место под графику и ссылка «Подробнее о МСГ»."""
-    return why_block(items, WHY_FACTS, lead=WHY_LEAD, img='графика или фото: МСГ и клиент, специалист за работой',
-                     link=('Подробнее о МСГ', L('about')), alt=alt, **kw)
+def why(items, alt=False, title='Почему выбирают МСГ', id='why'):
+    """«Почему выбирают МСГ» на страницах сервисов и каталогах: секция «Карточки с иконкой», вводная и до 4 преимуществ сервиса.
+    Своя секция why_block удалена из библиотеки (решение пользователя 2026-12-06)."""
+    return icon_cards(items[:4], h=head(title, WHY_LEAD), id=id, alt=alt)
 
 
 def partner_card():

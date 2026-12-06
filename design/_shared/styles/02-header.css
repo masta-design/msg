@@ -109,9 +109,17 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 /* логотип: 64px, на узком экране плавно до 48px (высота капсулы меню), не меньше */
 /* логотип 48px — высота капсулы меню */
 .hx-bar .hx-logo img{height:3rem}
-/* меню — сразу за логотипом с промежутком 64px, кнопки справа */
-.hx .hx-bar{grid-template-columns:max-content max-content 1fr;column-gap:4rem}
+/* меню — сразу за логотипом, кнопки справа; промежутки — токен --sp-64 */
+.hx .hx-bar{grid-template-columns:max-content max-content 1fr;column-gap:var(--sp-64)} /* промежутки логотип — меню — правая часть резиновые: 64px от 1680px, 36px на 768px (решение пользователя 2026-12-06) */
 .hx-burger,.hx-mnav{display:none}
+/* кнопка телефона (Д1): пока номер помещается — капсула с одним номером, без иконки, номер набран как пункты меню;
+   когда строке не хватает места, скрипт ставит no-num — номер скрывается, остаётся круг с иконкой того же размера, что у поиска */
+.hx .hx-phone{width:auto;padding:0 1rem;border-radius:999px;white-space:nowrap}
+.hx .hx-phone .ms{display:none}
+.hx-ph-num{color:inherit;font:var(--fw-medium) var(--fs-m)/1 var(--font)}
+.hx.no-num .hx-phone{width:3rem;padding:0}
+.hx.no-num .hx-phone .ms{display:inline-block}
+.hx.no-num .hx-ph-num{display:none}
 
 /* пункт «Ещё» */
 .hx-more-btn{display:none}
@@ -134,6 +142,10 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
   .hx.is-stuck .hx-m-top{height:var(--hdr-stuck)}
   .hx-bar .hx-logo img{height:2.75rem}
   .hx .hx-ico{width:2.75rem;height:2.75rem}
+  /* до 959px у кнопки телефона только иконка */
+  .hx .hx-phone{width:2.75rem;padding:0}
+  .hx .hx-phone .ms{display:inline-block}
+  .hx .hx-ph-num{display:none}
   .hx .hx-burger{display:flex}
   .hx-mnav{position:fixed;inset:0;z-index:var(--z-menu);background:var(--bg);flex-direction:column;overflow-y:auto;overscroll-behavior:contain;animation:hx-in .16s ease}
   .hx-mnav:not([hidden]){display:flex}
