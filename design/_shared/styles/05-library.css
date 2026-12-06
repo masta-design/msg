@@ -100,3 +100,16 @@ main > [data-cfg][hidden]{display:none !important}
 .cmp-phs .r-21x9{width:20rem}
 .rich.cmp-rich{max-width:50rem;width:100%;margin:0} /* .rich по центру — здесь у левого края колонки, как в статье */
 .rich.cmp-rich > :is(.ph,.rich-fig){max-width:none} /* как в колонке статьи (.art) */
+/* справка для разработчика под описанием: классы, состояния, поведение */
+.cmp-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0.375rem 0.75rem;margin:0.5rem 0 0;font-size:var(--fs-s);line-height:var(--lh-s)}
+.cmp-dl dt{color:var(--text-secondary)}
+.cmp-dl dd{margin:0}
+/* HTML или CSS компонента — раскрывается под примером */
+.cmp-code{border-top:1px solid var(--line);padding-top:0.75rem}
+.cmp-code summary{cursor:pointer;font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium);color:var(--text-link);width:max-content}
+.cmp-code pre{margin:0.75rem 0 0;max-height:28rem;overflow:auto;background:var(--bg-alt);padding:1rem;font-size:var(--fs-s);line-height:var(--lh-s)}
+.cmp .cmp-code code{background:none;padding:0;overflow-wrap:normal;white-space:pre;font-size:1em}
+/* варианты, которые сами раскладка (поля, сетки карточек), — на всю ширину ячейки */
+.cmp-form > .cmp-v,.cmp-demo > .cmp-v,.cmp-ics-g > .cmp-v{align-items:stretch}
+.cmp-form-1{grid-template-columns:minmax(0,1fr);max-width:24.25rem}
+.cmp-ics-g{display:grid;gap:var(--sp-24)}

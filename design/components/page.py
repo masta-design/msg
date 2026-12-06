@@ -1,29 +1,176 @@
 # -*- coding: utf-8 -*-
-"""Библиотека компонентов — страница для команды: мелкие элементы, из которых собраны секции.
+"""Библиотека компонентов — страница для команды и программистов: мелкие элементы, из которых собраны секции.
 Только то, что уже есть в _shared (blocks.py, common.py, styles/, app.js); новых компонентов здесь не придумываем.
-Группы — GROUPS ниже: (название, якорь, [ряды]). Ряд — R(название, подпись, демо): подпись — функция или класс и варианты."""
+
+Группы — GROUPS ниже: (название, якорь, [ряды]). Ряд — R(название, описание, демо, якорь, cls=, states=, js=, code=):
+- описание — зачем компонент и где стоит на сайте, без функций генератора (программисту они не нужны);
+- cls — классы и атрибуты разметки, states — состояния, js — что делает app.js;
+- под демо раскрывается «HTML»: разметка демо, собранная автоматически (служебные обёртки .cmp* убраны,
+  иконки — в виде вёрстки: SVG-спрайт icons.svg); code= — свой текст вместо неё (токены — CSS-переменные), code=False — без кода.
+Функция генератора, которой компонент собран, указана в комментарии у ряда (# gen: ...)."""
+import html as _html
+import os
 import re
+from html.parser import HTMLParser
 
 from common import *  # noqa: F401,F403 — общие секции, шапка, данные
 from common import crumbs, search_box, BRAND_TG, BRAND_MAX
 from lib_settings import F, FL, FT
 
 TEL = '+7 000 000-00-00'  # демо обезличено, как в библиотеке секций
+STYLES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '_shared', 'styles')
 
 
 def code(*names):
     return ', '.join('<code>%s</code>' % n for n in names)
 
 
-def R(name, sub, demo, rid=None):
-    """Ряд: слева название и подпись (функция или класс, варианты), справа компонент в рабочем виде."""
-    rid = rid or 'c-' + re.sub(r'[^a-z0-9]+', '-', re.sub(r'<[^>]+>', '', sub).lower()).strip('-')[:40]
-    return (rid, name, '<div class="cmp" id="%s"><div class="cmp-h"><h4>%s</h4><p class="caption">%s</p></div><div class="cmp-demo">%s</div></div>'
-            % (rid, name, sub, demo))
+# ------------------------------------------------------------------ HTML демо → текст для программиста
+VOID = {'input', 'br', 'img', 'hr', 'meta', 'source', 'col', 'wbr'}
+INLINE = {'a', 'b', 'strong', 'i', 'em', 'small', 'code', 'span', 'svg', 'use', 'sup', 'sub', 'br'}
+
+
+class _Tree(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = ['#root', [], []]
+        self.stack = [self.root]
+
+    def handle_starttag(self, tag, attrs):
+        n = [tag, attrs, []]
+        self.stack[-1][2].append(n)
+        if tag not in VOID:
+            self.stack.append(n)
+
+    def handle_startendtag(self, tag, attrs):
+        self.stack[-1][2].append([tag, attrs, []])
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, 0, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                return
+
+    def handle_data(self, data):
+        self.stack[-1][2].append(data)
+
+
+def _cls(n):
+    return (dict(n[1]).get('class') or '').split()
+
+
+def _text(n):
+    return n if isinstance(n, str) else ''.join(_text(c) for c in n[2])
+
+
+def _clean(nodes):
+    """Убирает служебные обёртки страницы (.cmp*), подписи вариантов делает комментариями, иконки — как в вёрстке (SVG-спрайт)."""
+    out = []
+    for n in nodes:
+        if isinstance(n, str):
+            out.append(n)
+            continue
+        c = _cls(n)
+        if 'cmp-l' in c:
+            out.append(['#c', ' '.join(_text(n).split()), []])
+            continue
+        own = [x for x in c if not (x == 'cmp' or x.startswith('cmp-'))]
+        if c and not own and n[0] in ('div', 'span', 'section'):  # обёртка только этой страницы
+            out += _clean(n[2])
+            continue
+        if len(own) < len(c):  # компонент со служебным классом страницы: служебный убираем
+            n = [n[0], [(k, ' '.join(own) if k == 'class' else v) for k, v in n[1]], n[2]]
+        if n[0] == 'i' and 'ms' in c:
+            a = dict(n[1])
+            out.append(['svg', [('class', ' '.join(c)), ('aria-hidden', 'true')], [['use', [('href', '../_shared/icons.svg#' + a.get('data-i', ''))], []]]])
+            continue
+        out.append([n[0], n[1], _clean(n[2])])
+    return _fold(out)
+
+
+def _fold(nodes):
+    """Длинный ряд одинаковых элементов (варианты списка, слайды, города) — первые три и комментарий «ещё N»."""
+    els = [n for n in nodes if not (isinstance(n, str) and not n.strip())]
+    kf = lambda n: (n[0], dict(n[1]).get('class')) if isinstance(n, list) and n[0] != '#c' else None
+    out, i = [], 0
+    while i < len(els):
+        n, j = els[i], i
+        key = kf(n)
+        while key and j + 1 < len(els) and kf(els[j + 1]) == key:
+            j += 1
+        run = j - i + 1
+        if key and run > 4:
+            out += els[i:i + 3] + [['#c', '… ещё %d таких же' % (run - 3), []]]
+        else:
+            out += els[i:j + 1]
+        i = j + 1
+    return out
+
+
+def _attrs(a):
+    return ''.join(' %s' % k if v is None else ' %s="%s"' % (k, _html.escape(v, quote=True)) for k, v in a)
+
+
+def _inline(n):
+    if isinstance(n, str):
+        return _html.escape(re.sub(r'\s+', ' ', n), quote=False)
+    if n[0] == '#c':
+        return '<!-- %s -->' % n[1]
+    if n[0] in VOID:
+        return '<%s%s>' % (n[0], _attrs(n[1]))
+    return '<%s%s>%s</%s>' % (n[0], _attrs(n[1]), ''.join(_inline(c) for c in n[2]).strip(), n[0])
+
+
+def _pretty(n, depth=0):
+    pad = '  ' * depth
+    if isinstance(n, str):
+        t = ' '.join(n.split())
+        return [pad + _html.escape(t, quote=False)] if t else []
+    one = _inline(n)
+    # в одну строку: короткий элемент или текст со строчными тегами внутри (абзац со ссылкой)
+    if n[0] == '#c' or n[0] in VOID or len(one) + len(pad) <= 100 or not any(isinstance(c, list) and c[0] not in INLINE for c in n[2]):
+        return [pad + one]
+    lines = [pad + '<%s%s>' % (n[0], _attrs(n[1]))]
+    for c in n[2]:
+        lines += _pretty(c, depth + 1)
+    return lines + [pad + '</%s>' % n[0]]
+
+
+def html_code(demo):
+    t = _Tree()
+    t.feed(demo)
+    lines = []
+    for n in _clean(t.root[2]):
+        lines += _pretty(n)
+    return '\n'.join(lines)
+
+
+def css_vars(*names):
+    """Значения CSS-переменных из _shared/styles (00-tokens.css, 01-base.css) — для рядов с токенами."""
+    src = ''.join(open(os.path.join(STYLES, f), encoding='utf-8').read() for f in ('00-tokens.css', '01-base.css'))
+    src = re.sub(r'/\*.*?\*/', '', src, flags=re.S)
+    found = dict(re.findall(r'(--[\w-]+)\s*:\s*([^;]+);', src))
+    return '\n'.join('%s: %s;' % (n, found[n].strip()) for n in names if n in found)
+
+
+# ------------------------------------------------------------------ ряды
+def R(name, about, demo, rid, cls=None, states=None, js=None, code=None):
+    """Ряд: слева название, описание и справка для разработчика, справа компонент в рабочем виде, под ним — его HTML."""
+    spec = ''.join('<dt>%s</dt><dd>%s</dd>' % (k, v) for k, v in (('Классы', cls), ('Состояния', states), ('Поведение', js)) if v)
+    if code is None:
+        code_txt, label = html_code(demo), 'HTML'
+    elif code is False:
+        code_txt, label = '', ''
+    else:
+        code_txt, label = code, 'CSS'
+    src = ('<details class="cmp-code"><summary>%s</summary><pre><code>%s</code></pre></details>' % (label, code_txt if label == 'CSS' else _html.escape(code_txt, quote=False))
+           if code_txt else '')
+    return (rid, name, '<div class="cmp" id="%s"><div class="cmp-h"><h4>%s</h4><p class="caption">%s</p>%s</div><div class="cmp-demo">%s%s</div></div>'
+            % (rid, name, about, '<dl class="cmp-dl">%s</dl>' % spec if spec else '', demo, src))
 
 
 def V(label, html):
-    """Вариант внутри ряда: подпись сверху, под ней компонент."""
+    """Вариант внутри ряда: подпись сверху, под ней компонент. В HTML ряда подпись становится комментарием."""
     return '<div class="cmp-v"><p class="cmp-l">%s</p>%s</div>' % (label, html)
 
 
@@ -37,6 +184,9 @@ def g_base():
         var, var, '<small class="caption">%s</small>' % note if note else '')
     sw_text = lambda var, note: '<div class="cmp-sw"><span class="cmp-sw-t" style="color:var(%s)">Аа</span><code>%s</code><small class="caption">%s</small></div>' % (var, var, note)
     sw_inv = lambda var, note: '<div class="cmp-sw"><span class="cmp-sw-t cmp-dark" style="color:var(%s)">Аа</span><code>%s</code><small class="caption">%s</small></div>' % (var, var, note)
+    text_vars = ['--text-primary', '--text-secondary', '--text-link', '--text-link-hover', '--text-inverse-primary', '--text-inverse-secondary', '--text-inverse-link',
+                 '--text-error', '--text-success']
+    base_vars = ['--ink', '--ink-2', '--accent', '--accent-hover', '--accent-soft', '--bg', '--bg-alt', '--line', '--border-strong', '--ph', '--ph-line']
     colors = ('<div class="cmp-sws">%s</div>' % ''.join([
         sw_text('--text-primary', 'основной текст, #111'), sw_text('--text-secondary', 'второстепенный, #555'), sw_text('--text-link', 'ссылки, #2457F5'),
         sw_inv('--text-inverse-primary', 'на тёмном фоне'), sw_inv('--text-inverse-secondary', 'на тёмном, второстепенный'), sw_inv('--text-inverse-link', 'ссылка на тёмном'),
@@ -48,83 +198,112 @@ def g_base():
     sizes = ''.join('<div class="cmp-type"><code>%s</code><p style="font-size:var(%s);line-height:var(%s)">%s</p></div>' % (v, v, lh, t) for v, lh, t in [
         ('--fs-s', '--lh-s', '14px — подписи, сноски, мелкий текст'), ('--fs-m', '--lh', '16px — основной текст'),
         ('--fs-l', '--lh-l', '18px, на телефоне 16px — лид, подзаголовки, списки')])
-    weights = ''.join('<div class="cmp-type"><code>%s</code><p style="font-weight:var(%s)">%s</p></div>' % (v, v, t) for v, t in [
+    sizes += ''.join('<div class="cmp-type"><code>%s</code><p style="font-weight:var(%s)">%s</p></div>' % (v, v, t) for v, t in [
         ('--fw-regular', '400 — обычный текст'), ('--fw-medium', '500 — пункты меню, чипы'), ('--fw-bold', '700 — заголовки, кнопки, цена')])
     heads = ''.join('<div class="cmp-type"><code>%s, %s</code><%s>Заголовок %s</%s></div>' % (t, v, t, t, t) for t, v in [
         ('h1', '--h1-fluid 32→61'), ('h2', '--h2-fluid 24→35'), ('h3', '--h3-fluid 21→26'), ('h4', '--h4-fluid 18→20')])
-    nums = ''.join('<div class="cmp-type"><code>%s</code><span class="cmp-num" style="font-size:var(%s)">%s</span><small class="caption">%s</small></div>' % (v, v, n, d) for v, n, d in [
-        ('--num-step', '01', 'номер шага, 40→64'), ('--num-stat', '500 000+', 'цифры компании, 32→48'), ('--num-price', '0 000 ₽', 'цена в hero, телефон колл-центра, 28→40'),
-        ('--num-gain', '0 000 ₽', 'выгода, 26→36'), ('--num-csi', '4,9', 'оценка, 24→32'), ('--num-phone', TEL, 'телефон в карточках, цена тарифа, 22→28'),
-        ('--num-sum', '0 000 ₽', 'суммы в расчётах, 20→24')])
+    num_list = [('--num-step', '01', 'номер шага, 40→64'), ('--num-stat', '500 000+', 'цифры компании, 32→48'), ('--num-price', '0 000 ₽', 'цена в hero, телефон колл-центра, 28→40'),
+                ('--num-gain', '0 000 ₽', 'выгода, 26→36'), ('--num-csi', '4,9', 'оценка, 24→32'), ('--num-phone', TEL, 'телефон в карточках, цена тарифа, 22→28'),
+                ('--num-sum', '0 000 ₽', 'суммы в расчётах, 20→24')]
+    nums = ''.join('<div class="cmp-type"><code>%s</code><span class="cmp-num" style="font-size:var(%s)">%s</span><small class="caption">%s</small></div>' % (v, v, n, d)
+                   for v, n, d in num_list)
     classes = ''.join('<div class="cmp-type"><code>%s</code>%s</div>' % (c, h) for c, h in [
         ('.kicker', '<p class="kicker">Надзаголовок</p>'), ('.lead', '<p class="lead">%s</p>' % FL), ('.muted', '<p class="muted">%s</p>' % FT),
         ('.caption', '<p class="caption">Подпись под элементом</p>'), ('.small', '<p class="small">Мелкий текст основного цвета</p>'),
         ('.note-foot', '<p class="note-foot" style="margin-top:0">* Сноска под секцией.</p>')])
+    sp_n = (16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72, 80, 96, 120, 128)
     sp = ''.join('<div class="cmp-sp"><code>--sp-%d</code><span style="width:var(--sp-%d)"></span><small class="caption">%d px, на 768px и уже — %d px</small></div>'
-                 % (n, n, n, n // 2 + 4) for n in (16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72, 80, 96, 120, 128))
+                 % (n, n, n, n // 2 + 4) for n in sp_n)
     sp += ''.join('<div class="cmp-sp"><code>%s</code><span style="width:var(%s)"></span><small class="caption">%s</small></div>' % (v, v, d) for v, d in [
         ('--sec-py', 'отступ секции сверху и снизу, = --sp-96'), ('--same-gap', 'между секциями с одним фоном, = --sp-128'), ('--hero-gap', 'от hero до белой секции, = --sp-96')])
     return [
-        R('Цвета', 'Текст: 3 цвета и те же 3 на тёмном фоне, цвета валидации. Ниже — акцент, фоны, линии. Токены в ' + code('01-base.css'), colors, 'c-colors'),
-        R('Размеры текста', '3 размера, высота строки — формула «размер + добавка»: ' + code('--lh-s', '--lh', '--lh-l') + '. Настройки — ' + code('scale.py'), sizes, 'c-sizes'),
-        R('Толщина текста', '3 толщины', weights, 'c-weights'),
-        R('Заголовки', 'h1–h4 или классы ' + code('.h1', '.h2', '.h3', '.h4') + '; плавно от 360 до 1680px. В колонках сеток — ' + code('--h3-col', '--h4-col'), heads, 'c-heads'),
-        R('Крупные цифры', 'Только через токены ' + code('--num-*') + ', высота строки ' + code('--lh-h'), nums, 'c-nums'),
-        R('Классы текста', 'Надзаголовок, лид, второстепенный текст, подпись, мелкий текст, сноска', classes, 'c-text'),
-        R('Шапка секции', code('head(title, lead, kicker, right, tag)') + ': надзаголовок, заголовок, подзаголовок; справа ссылка или кнопка (' + code('right') + ')',
-          head(F, FL, kicker='Надзаголовок', right='<a class="link-more" href="#">Ссылка справа %s</a>' % I('chevron_right')), 'c-head'),
-        R('Отступы', 'Гибкие ' + code('--sp-N') + ': N px от 1680px, N/2 + 4 px на 768px и уже, между ними плавно. Внутри текста — в ' + code('lh'), sp, 'c-space'),
+        R('Цвета', 'Текст — 3 цвета и те же 3 на тёмном фоне, плюс цвета валидации. Ниже — акцент, фоны, линии. Синий только у кнопок, ссылок и активных состояний',
+          colors, 'c-colors', cls='Только переменные, цвета числом в стилях не писать', code=css_vars(*(text_vars + base_vars))),
+        R('Текст: размер и толщина', '3 размера и 3 толщины на весь сайт, новых не добавлять. На телефоне текст не крупнее 16px. Высота строки — «размер + добавка», плотность всей типографики меняется добавками',
+          sizes, 'c-sizes', cls=code('--fs-s', '--fs-m', '--fs-l', '--lh-s', '--lh', '--lh-l', '--fw-*'),
+          code=css_vars('--fs-s', '--fs-m', '--fs-l', '--leading', '--leading-s', '--leading-h', '--leading-narrow', '--lh', '--lh-s', '--lh-h', '--lh-l',
+                        '--fw-regular', '--fw-medium', '--fw-bold')),
+        R('Заголовки', 'Размер плавно меняется от 360 до 1680px, без ступенек. В колонках сеток (карточки, шаги) — от ширины колонки, но не крупнее обычного',
+          heads, 'c-heads', cls=code('h1–h4', '.h1–.h4') + ' (вид заголовка без смены уровня); в колонках ' + code('--h3-col', '--h4-col'),
+          code=css_vars('--h1-fluid', '--h2-fluid', '--h3-fluid', '--h4-fluid', '--h3-col', '--h4-col')),
+        R('Крупные цифры', 'Цены, телефоны, номера шагов, цифры компании. Размер только из этих переменных, высота строки ' + code('--lh-h'),
+          nums, 'c-nums', code=css_vars(*[v for v, _, _ in num_list])),
+        R('Классы текста', 'Надзаголовок, лид, второстепенный текст, подпись, мелкий текст, сноска под секцией', classes, 'c-text',
+          cls=code('.kicker', '.lead', '.muted', '.caption', '.small', '.note-foot'), code=False),
+        R('Шапка секции', 'Надзаголовок, заголовок и подзаголовок секции; справа может стоять ссылка или кнопка. На телефоне правая часть уходит под заголовок',
+          head(F, FL, kicker='Надзаголовок', right='<a class="link-more" href="#">Ссылка справа %s</a>' % I('chevron_right')), 'c-head',  # gen: head()
+          cls=code('.sec-head')),
+        R('Отступы', 'Гибкие: N px на экране от 1680px, N/2 + 4 px на 768px и уже, между ними плавно. Отступы меньше 16px, внутри кнопок и полей — фиксированные; внутри текста — в долях строки (' + code('.5lh') + ')',
+          sp, 'c-space', cls=code('--sp-N', '--sec-py', '--same-gap', '--hero-gap'),
+          code=css_vars(*(['--sp-%d' % n for n in sp_n] + ['--sec-py', '--same-gap', '--hero-gap']))),
     ]
 
 
 # ------------------------------------------------------------------ 2. Кнопки и ссылки
 def g_buttons():
-    acc_ctl = ('<div class="acc-all"><button type="button">Раскрыть все%s</button><button type="button" disabled>Закрыть все%s</button></div>'
-               % (I('expand_more'), I('expand_less')))
     return [
-        R('Кнопки', code("btn(text, href, kind, attrs, sm)") + ': ' + code('kind=\'primary\'', '\'secondary\'') + ', маленькая ' + code('sm=True') + ' (' + code('.btn-sm') + ')',
+        # gen: btn(text, href, kind, attrs, sm)
+        R('Кнопка', 'Главная и второстепенная, обычная и маленькая. На всю ширину — кнопка отправки формы; в мобильной версии кнопки секций растягиваются сами. Две кнопки рядом — в группе с промежутком 12px',
           row(V('primary', btn('Главное действие')), V('secondary', btn('Второе действие', '#', 'secondary')),
-              V('primary, sm', btn('Маленькая', sm=True)), V('secondary, sm', btn('Маленькая', '#', 'secondary', sm=True))), 'c-btn'),
-        R('Кнопка на всю ширину', code('.btn-block') + ' — кнопка отправки формы. В мобильной версии кнопки секций на всю ширину сами (' + code('06-responsive.css') + ')',
-          '<div class="cmp-narrow">%s</div>' % '<button class="btn btn-primary btn-block" type="button">Отправить заявку</button>', 'c-btn-block'),
-        R('Группа кнопок', code('.btns') + ' — кнопки в ряд с промежутком 12px',
-          '<div class="btns">%s%s</div>' % (btn('Главное действие'), btn('Второе действие', '#', 'secondary')), 'c-btns'),
-        R('Ссылка в тексте', 'Синяя, при наведении темнее и с подчёркиванием. В таблице — цветом текста с подчёркиванием (' + code('.dtable a') + ')',
-          '<p>Обычный текст и <a href="#">ссылка в тексте</a>, затем снова текст.</p>', 'c-link'),
-        R('Ссылка с шевроном', code('.link-more') + ' + ' + code("I('chevron_right')") + ': «Все новости», «Ссылка на раздел». Кнопка-ссылка — ' + code('button.link-more'),
-          row(V('a.link-more', '<a class="link-more" href="#">Ссылка на раздел %s</a>' % I('chevron_right')),
-              V('button.link-more', '<button type="button" class="link-more">Показать все города (24)</button>')), 'c-link-more'),
-        R('Заголовок-ссылка', code('title_link(title, href)') + ' — заголовок секции со стрелкой (группы сервисов в каталоге)',
-          '<h2>%s</h2>' % B.title_link('Заголовок-ссылка', '#'), 'c-title-link'),
-        R('Текстовые кнопки', code('.acc-all') + ' — «Раскрыть все» и «Закрыть все» над аккордеоном; неактивная, когда делать нечего', acc_ctl, 'c-acc-all'),
-        R('Кнопка «Скопировать»', code("_copy_btn(text, attr, short)") + ' — иконка и подпись, после нажатия «Скопировано»',
-          B._copy_btn('Скопировать', 'data-copy-text="Текст для копирования"'), 'c-copy'),
+              V('primary, маленькая', btn('Маленькая', sm=True)), V('secondary, маленькая', btn('Маленькая', '#', 'secondary', sm=True))) +
+          row(V('на всю ширину', '<div class="cmp-narrow"><button class="btn btn-primary btn-block" type="button">Отправить заявку</button></div>'),
+              V('группа', '<div class="btns">%s%s</div>' % (btn('Главное действие'), btn('Второе действие', '#', 'secondary')))), 'c-btn',
+          cls=code('.btn', '.btn-primary', '.btn-secondary', '.btn-sm', '.btn-block', '.btns'),
+          states='наведение (темнее), фокус с клавиатуры (обводка). Неактивной кнопки на сайте нет',
+          js='кнопка с ' + code('data-modal') + ' открывает окно заявки (см. «Модальное окно»)'),
+        # gen: <a>, .link-more + I('chevron_right'), title_link(title, href)
+        R('Ссылки', 'Ссылка в тексте; ссылка с шевроном («Все новости», «Ссылка на раздел»), бывает и кнопкой; заголовок-ссылка — заголовок группы со стрелкой (каталог сервисов). В таблице ссылка цветом текста с подчёркиванием',
+          row(V('в тексте', '<p>Обычный текст и <a href="#">ссылка в тексте</a>, затем снова текст.</p>'),
+              V('с шевроном', '<a class="link-more" href="#">Ссылка на раздел %s</a>' % I('chevron_right')),
+              V('кнопка-ссылка', '<button type="button" class="link-more">Показать все города (24)</button>')) +
+          V('заголовок-ссылка', '<h2>%s</h2>' % B.title_link('Заголовок-ссылка', '#')), 'c-link',
+          cls=code('a', '.link-more', 'button.link-more', 'h2 > a .arrow', '.dtable a'), states='наведение: темнее и с подчёркиванием'),
+        # gen: _copy_btn(text, attr, short)
+        R('Кнопка «Скопировать»', 'Копирует почту или реквизиты («Контакты», таблица реквизитов). Иконка и подпись; узкий вариант — только иконка',
+          B._copy_btn('Скопировать', 'data-copy-text="Текст для копирования"'), 'c-copy',
+          cls=code('.ct-copy', '.ct-copy-short', 'data-copy-text'), states='после нажатия подпись «Скопировано» на 2 секунды',
+          js='копирует текст из ' + code('data-copy-text') + ' в буфер обмена'),
     ]
 
 
 # ------------------------------------------------------------------ 3. Формы
 def g_forms():
     f = B.field
+    fields = ('<div class="cmp-form">%s</div>' % ''.join([
+        V('текст, обязательное', f('Имя', 'n1', True)), V('телефон', f('Телефон', 'n2', True, 'tel', '+7 ___ ___-__-__')),
+        V('число', f('Площадь, м²', 'n3', kind='number', hint='Например, 54')), V('дата', f('Дата передачи ключей', 'n4', kind='date')),
+        V('список', f('Тема', 'n6', kind=['Первый вариант', 'Второй вариант', 'Третий вариант'])),
+        V('с подсказкой под полем', f('Номер сертификата', 'n8', hint='Например, ДС-000123', tip='Номер указан в письме, которое пришло после покупки')),
+        V('ошибка: пустое обязательное', f('Имя', 'n9', True, cls='err')), V('ошибка в списке', f('Сервис', 'n10', True, 'service', cls='err'))]) +
+        '<div class="cmp-form cmp-form-1">%s</div>' % V('многострочное', f('Комментарий', 'n5', kind='area', hint='Опишите ситуацию или вопрос')))
+    form = '<div class="card form-card form-wrap cmp-narrow">%s</div>' % B.form_fields('Название сервиса', kind='ask')
     return [
-        R('Поле ввода', code("field(label, name, req, kind, hint, cls, tip)") + ': ' + code('kind') + ' — тип поля (text, tel, email, number, date); ' + code('req') + ' — звёздочка; ' + code('hint') + ' — подсказка в поле',
-          '<div class="cmp-form">%s%s%s%s</div>' % (f('Имя', 'n1', True), f('Телефон', 'n2', True, 'tel', '+7 ___ ___-__-__'),
-                                                   f('Площадь, м²', 'n3', kind='number', hint='Например, 54'), f('Дата передачи ключей', 'n4', kind='date')), 'c-field'),
-        R('Многострочное поле', code("field(..., kind='area')"), '<div class="cmp-form">%s</div>' % f('Комментарий', 'n5', kind='area', hint='Опишите ситуацию или вопрос'), 'c-area'),
-        R('Выпадающий список', code("field(..., kind=[варианты])") + '; список сервисов — ' + code("kind='service'"),
-          '<div class="cmp-form">%s%s</div>' % (f('Тема', 'n6', kind=['Первый вариант', 'Второй вариант', 'Третий вариант']), f('Сервис', 'n7', True, 'service')), 'c-select'),
-        R('Подсказка под полем', code("field(..., tip='…')") + ' → ' + code('.form-hint'), '<div class="cmp-form">%s</div>' % f('Номер сертификата', 'n8', hint='Например, ДС-000123', tip='Номер указан в письме, которое пришло после покупки'), 'c-tip'),
-        R('Ошибка поля', code('.field.err') + ' — красная рамка у пустого обязательного поля, ставит ' + code('app.js') + ' при отправке. Текста ошибки под полем нет',
-          '<div class="cmp-form">%s%s</div>' % (f('Имя', 'n9', True, cls='err'), f('Сервис', 'n10', True, 'service', cls='err')), 'c-err'),
-        R('Галочка согласия', code('.agree') + ' (' + code('_agree()') + ') — единственный чекбокс на сайте; без звёздочки', '<div class="cmp-narrow">%s</div>' % B._agree(), 'c-agree'),
-        R('Переключатель', code("seg(label, name, options, cls)") + ' — радиокнопки в виде сегментов; 3 варианта, на 2 — ' + code("cls='seg-2'"),
+        # gen: field(label, name, req, kind, hint, cls, tip); kind: тип input, 'area', 'service' или список вариантов
+        R('Поле ввода', 'Одно поле на все случаи: строка, телефон, число, дата, выпадающий список, многострочное. Подпись над полем, звёздочка — обязательное. '
+          'Подсказка внутри поля — пример заполнения, строка под полем — пояснение. Ошибка — красная рамка у пустого обязательного поля, текста ошибки нет',
+          fields, 'c-field',
+          cls=code('.field', '.field label', 'label i', 'input', 'select', 'textarea', '.form-hint', '.field.err'),
+          states='обычное, фокус (синяя рамка), ошибка ' + code('.err') + ', выключено ' + code('disabled') + ' (поле номера при «Не помню номер»)',
+          js='при отправке пустым обязательным полям ставит ' + code('.err') + ' и переводит фокус на первое; при вводе ошибка не снимается до следующей отправки'),
+        # gen: _agree()
+        R('Галочка согласия', 'Единственный чекбокс на сайте: согласие на обработку персональных данных, без звёздочки. Обе ссылки открываются в новой вкладке, чтобы не потерять заполненную форму',
+          '<div class="cmp-narrow">%s</div>' % B._agree(), 'c-agree', cls=code('.agree'), states='не отмечена — форма не отправляется, фокус переходит на галочку'),
+        # gen: seg(label, name, options, cls)
+        R('Переключатель', 'Выбор одного из 2–3 вариантов: способ ответа, «Продавать или выполнять услуги». Это радиокнопки в виде сегментов',
           '<div class="cmp-form">%s%s</div>' % (B.seg('Три варианта', 'sg1', [('a', 'Первый'), ('b', 'Второй'), ('c', 'Третий')]),
-                                               B.seg('Два варианта', 'sg2', [('a', 'Первый'), ('b', 'Второй')], 'seg-2')), 'c-seg'),
-        R('Строка выбранного сервиса', code('svc_line(service)') + ' → ' + code('.form-svc') + ': сервис и акция в форме, заполняет окно заявки', '<div class="cmp-narrow">%s</div>' % B.svc_line('Название сервиса'), 'c-svc-line'),
-        R('Форма целиком', code("form_fields(kind='ask')") + ' в ' + code('.form-wrap') + ': нажмите «Отправить» пустой — поля с ошибкой; заполненной — экран ' + code('.success'),
-          '<div class="card form-card form-wrap cmp-narrow">%s</div>' % B.form_fields(kind='ask'), 'c-form'),
-        R('Телефон с подписью', code('phone_box(number, caption)') + ' → ' + code('.phone-box', '.phone-big'), B.phone_box(TEL, 'Подпись к телефону'), 'c-phone'),
-        R('Поиск', code('search_box()') + ' в ' + code('common.py') + ' — поле поиска с выпадающим окном (популярные запросы, сервисы); сейчас в окне поиска шапки и на странице 404',
-          '<div class="cmp-search">%s</div>' % search_box(), 'c-search'),
+                                               B.seg('Два варианта', 'sg2', [('a', 'Первый'), ('b', 'Второй')], 'seg-2')), 'c-seg',
+          cls=code('.seg', '.seg-2', 'input[type=radio]'), states='выбран первый вариант',
+          js='в форме вопроса показывает поле для выбранного способа ответа (' + code('data-reply') + ')'),
+        # gen: form_fields(kind='ask'), svc_line(service)
+        R('Форма заявки', 'Форма целиком: строка выбранного сервиса (её заполняет окно заявки), поля, галочка согласия, кнопка; после отправки — экран «Вопрос отправлен». '
+          'Все виды форм собраны из тех же полей',
+          form, 'c-form', cls=code('.form-wrap', 'form.form', '.form-svc', '.success', '.is-done'),
+          states='заполнение, ошибки, отправлено (' + code('.form-wrap.is-done') + ' показывает ' + code('.success') + ')',
+          js='проверка обязательных полей, экран успеха, «Отправить ещё одну» возвращает форму. Отправки на сервер в дизайне нет'),
+        # gen: search_box() в common.py
+        R('Поиск', 'Поле поиска с выпадающим окном: популярные запросы и сервисы. Стоит в окне поиска шапки и на странице 404',
+          '<div class="cmp-search">%s</div>' % search_box(), 'c-search', cls=code('.search', '.search-drop', '.search-chips', '.search-res'),
+          states='окно видно, пока поле в фокусе'),
     ]
 
 
@@ -135,21 +314,27 @@ def g_icons():
             ('content_copy', 'скопировать'), ('search', 'поиск'), ('info', 'примечание'), ('warning', 'предупреждение')]
     used_b = [('check', 'галочка «входит», успех'), ('add', 'аккордеон'), ('remove', 'аккордеон'), ('close', 'закрыть окно')]
     cell = lambda n, d, m='': '<div class="cmp-ic">%s<code>%s</code><small class="caption">%s</small></div>' % (I(n, m), n, d)
-    files = ''.join('<div class="cmp-ic">%s<code>%s</code><small class="caption">%s</small></div>' % (I(i), i, t) for t, i in B.FILE_ICONS.items() if t != 'DOC')
-    files += '<div class="cmp-ic">%s<code>draft</code><small class="caption">другой тип</small></div>' % I('draft')
+    files = ''.join(cell(i, t) for t, i in B.FILE_ICONS.items() if t != 'DOC') + cell('draft', 'другой тип')
     return [
-        R('Иконка', code("I('имя', mod)") + ' — Material Symbols Sharp, имена на fonts.google.com/icons. Размер 1.2em от текста, цвет — цвет текста рядом',
+        # gen: I('имя', mod)
+        R('Иконка', 'Google Material Symbols, стиль Sharp. Размер 1.2em от текста рядом, цвет — цвет этого текста. К жирному тексту — толще, звёзды и play — залитые',
           row(V('тонкая, по умолчанию', '<span class="cmp-big">%s %s %s</span>' % (I('home'), I('star'), I('check'))),
-              V("толще, 'b' — к жирному тексту", '<span class="cmp-big">%s %s %s</span>' % (I('home', 'b'), I('star', 'b'), I('check', 'b'))),
-              V("залитая, 'fill' — звёзды, play", '<span class="cmp-big">%s %s</span>' % (I('star', 'fill'), I('play_arrow', 'fill')))), 'c-icon'),
-        R('Иконка рядом с текстом', 'Размер следует за текстом; синяя ссылка — синяя иконка',
-          row(V('14px', '<p class="small">%s Мелкий текст</p>' % I('info')), V('16px', '<p>%s Основной текст</p>' % I('info')),
-              V('18px', '<p class="lead">%s Крупный текст</p>' % I('info')), V('ссылка', '<a href="#">%s Ссылка с иконкой</a>' % I('download'))), 'c-icon-text'),
-        R('Иконки на сайте', 'Тонкие', '<div class="cmp-ics">%s</div>' % ''.join(cell(n, d) for n, d in used), 'c-icons-used'),
-        R('Иконки толще', code("'b'") + ' — к жирному тексту и элементам управления', '<div class="cmp-ics">%s</div>' % ''.join(cell(n, d, 'b') for n, d in used_b), 'c-icons-b'),
-        R('Значки типов файлов', code('FILE_ICONS') + ' в ' + code('blocks.py') + ': PDF, DOCX и DOC, XLSX, PPTX, ZIP; остальные — ' + code('draft'), '<div class="cmp-ics">%s</div>' % files, 'c-files-ic'),
-        R('Логотипы мессенджеров', code('BRAND_TG', 'BRAND_MAX') + ' в ' + code('common.py') + ' — одноцветные SVG, единственное исключение из Material Symbols',
-          '<div class="btns"><a class="ct-pill" href="#">%sTelegram</a><a class="ct-pill" href="#">%sMAX</a></div>' % (BRAND_TG, BRAND_MAX), 'c-brand'),
+              V('толще — к жирному тексту', '<span class="cmp-big">%s %s %s</span>' % (I('home', 'b'), I('star', 'b'), I('check', 'b'))),
+              V('залитая — звёзды, play', '<span class="cmp-big">%s %s</span>' % (I('star', 'fill'), I('play_arrow', 'fill')))) +
+          row(V('у текста 14px', '<p class="small">%s Мелкий текст</p>' % I('info')), V('16px', '<p>%s Основной текст</p>' % I('info')),
+              V('18px', '<p class="lead">%s Крупный текст</p>' % I('info')), V('в ссылке', '<a href="#">%s Ссылка с иконкой</a>' % I('download'))), 'c-icon',
+          cls=code('.ms', '.ms-b', '.ms-fill'),
+          states='в дизайне иконка — шрифт Material Symbols (' + code('&lt;i class="ms" data-i="имя"&gt;') + '); в вёрстке — SVG-спрайт ' + code('_shared/icons.svg')
+          + ' только с нужными иконками, как в HTML ниже'),
+        R('Иконки сайта', 'Все иконки, которые есть в дизайне. Новую иконку добавлять сюда и в спрайт вёрстки',
+          '<div class="cmp-ics-g">%s%s%s</div>' % (V('тонкие', '<div class="cmp-ics">%s</div>' % ''.join(cell(n, d) for n, d in used)),
+                                                  V('толще — к жирному тексту и элементам управления', '<div class="cmp-ics">%s</div>' % ''.join(cell(n, d, 'b') for n, d in used_b)),
+                                                  V('типы файлов в «Документах»: PDF, DOCX и DOC, XLSX, PPTX, ZIP, остальные', '<div class="cmp-ics">%s</div>' % files)),
+          'c-icons-used', code=False),
+        # gen: BRAND_TG, BRAND_MAX в common.py
+        R('Логотипы мессенджеров', 'Telegram и MAX — одноцветные SVG цвета ссылки, единственное исключение из Material Symbols',
+          '<div class="btns"><a class="ct-pill" href="#">%sTelegram</a><a class="ct-pill" href="#">%sMAX</a></div>' % (BRAND_TG, BRAND_MAX), 'c-brand',
+          cls=code('.ct-pill', '.brand')),
     ]
 
 
@@ -161,17 +346,26 @@ def g_nav():
                     % (' is-active' if i == 0 else '', 'true' if i == 0 else 'false', i, t, c) for i, (t, c) in enumerate([('Первая вкладка', 24), ('Вторая', 60), ('Третья', 8)]))
     panels = ''.join('<div role="tabpanel" data-panel="%d"%s><p class="muted">Содержимое вкладки %d.</p></div>' % (i, '' if i == 0 else ' hidden', i + 1) for i in range(3))
     tabs = '<div data-tabs><div class="tab-chips" role="tablist">%s</div>%s</div>' % (chips, panels)
-    mt = '<div class="mtabs cmp-narrow"><button class="is-active" type="button">Первая вкладка</button><button type="button">Вторая</button><button type="button">Третья</button></div>'
     slides = ''.join('<div>%s</div>' % ph('слайд %d, 3:2' % i, '3x2') for i in range(1, 7))
     slider = '<div class="slider"><div class="slider-track">%s</div>%s</div>' % (slides, B.slider_nav())
     return [
-        R('Хлебные крошки', code('crumbs(items)') + ' в ' + code('common.py') + ' (на страницах — ' + code('C(...)') + '); текущей страницы нет, на телефоне только предыдущий раздел', cr, 'c-crumbs'),
-        R('Подменю', code('subnav(items)') + ' — разделы страницы, активный подсвечивается при прокрутке. На страницах прилипает под шапкой', '<div class="cmp-subnav">%s</div>' % sn, 'c-subnav'),
-        R('Вкладки', code('.tab-chips') + ' из ' + code('.chip') + ' в ' + code('[data-tabs]') + ': ' + code('data-tab') + ' ↔ ' + code('data-panel') + '; ' + code('.count') + ' — число. Так устроены ' + code('page_tabs()') + ', вкладки «Списка городов» и «Таблицы тарифов» на телефоне', tabs, 'c-tabs'),
-        R('Вкладки окна заявки', code('.mtabs') + ' — только в окне заявки (' + code('modal_html()') + '), там они и работают', mt, 'c-mtabs'),
-        R('Пагинация', code('pager(cur, total)') + ' по гайду Контура: номера, многоточия, «Дальше» (на последней серая), Ctrl + ← / →. В секции — ' + code('img_cards(..., pages=(cur, total))'),
-          row(V('3 страницы, первая', B.pager(1, 3)), V('12 страниц, пятая', B.pager(5, 12)), V('12 страниц, последняя', B.pager(12, 12))), 'c-pager'),
-        R('Слайдер', code('.slider', '.slider-track') + ' + ' + code('slider_nav()') + ': точки слева (' + code('.dot', '.dot.is-active') + ', ставит ' + code('app.js') + '), стрелки справа (' + code('.slider-btn') + ', у края неактивна)', slider, 'c-slider'),
+        # gen: crumbs(items) в common.py, на страницах C(...)
+        R('Хлебные крошки', 'Путь до страницы, без самой страницы. На телефоне — только предыдущий раздел со стрелкой назад', cr, 'c-crumbs', cls=code('.crumbs')),
+        # gen: subnav(items)
+        R('Подменю', 'Разделы длинной страницы. На страницах прилипает под шапкой; на узком экране — лента с прокруткой, для мыши со стрелками по краям', '<div class="cmp-subnav">%s</div>' % sn, 'c-subnav',
+          cls=code('.subnav', 'a.sn', '.sn-arr'), states='активный пункт ' + code('.is-active'),
+          js='подсвечивает раздел, который сейчас на экране, и прокручивает ленту к нему; плавный переход по якорю с учётом шапки'),
+        R('Вкладки', 'Переключение содержимого без перехода: вкладки на странице «Акции», вкладки «Списка городов», «Таблица тарифов» на телефоне. Число справа — сколько элементов внутри',
+          tabs, 'c-tabs', cls=code('[data-tabs]', '.tab-chips', '.chip', '.count', 'data-tab', 'data-panel'), states='выбранная ' + code('.is-active', 'aria-selected="true"'),
+          js='показывает панель с тем же номером ' + code('data-panel') + ', остальные прячет (' + code('hidden') + ')'),
+        # gen: pager(cur, total)
+        R('Пагинация', 'По гайду Контура: номера, многоточия, «Дальше» (на последней странице серая). Под выбранной — подсказка Ctrl + ← / →',
+          row(V('3 страницы, первая', B.pager(1, 3)), V('12 страниц, пятая', B.pager(5, 12)), V('12 страниц, последняя', B.pager(12, 12))), 'c-pager',
+          cls=code('.pager', '.pg-num', '.pg-cur', '.pg-gap', '.pg-next', '.is-off'), states='выбранная страница ' + code('aria-current="page"'),
+          js='Ctrl + ← / → листает; в дизайне номера пересчитываются без загрузки страницы'),
+        R('Слайдер', 'Ряд карточек со стрелками: отзывы, галерея, логотипы партнёров. Точки слева, стрелки справа; на сенсорном экране — лента с прокруткой пальцем',
+          slider, 'c-slider', cls=code('.slider', '.slider-track', '.slider-nav', '.dot', '.slider-btn'), states='точка текущей страницы ' + code('.is-active') + '; стрелка у края неактивна',
+          js='строит точки по числу страниц, листает по стрелкам и точкам'),
     ]
 
 
@@ -182,15 +376,26 @@ def g_cards():
            dict(ico=I('key'), title='Карточка-ссылка', text=FT, href='#')]
     files = [('Название документа в одну-две строки', 'PDF, 320 КБ, от 01.09.2026'), ('Таблица', 'XLSX, 48 КБ, от 01.09.2026'), ('Архив', 'ZIP, 2,1 МБ, от 01.09.2026')]
     return [
-        R('Карточка', code('.card') + ' — белая с рамкой: форма заявки, «Две карточки»', '<div class="card cmp-narrow"><h4>Заголовок карточки</h4><p class="muted">%s</p></div>' % FT, 'c-card'),
-        R('Карточка с фото', code('img_card(c)') + ' → ' + code('.svc') + ': всегда вертикальная, фото 3:2. Плашка на фото только с датой (' + code('date', 'until') + '), цена с периодом через слэш (' + code('price') + '), описание, ссылки-капсулы (' + code('links') + '), кнопка; с ' + code('href') + ' — карточка целиком ссылка',
+        R('Карточка', 'Белая с рамкой: форма заявки, «Две карточки»', '<div class="card cmp-narrow"><h4>Заголовок карточки</h4><p class="muted">%s</p></div>' % FT, 'c-card',
+          cls=code('.card')),
+        # gen: img_card(c)
+        R('Карточка с фото', 'Сервисы, акции, новости. Всегда вертикальная, фото 3:2. Плашка на фото — только дата; цена с периодом через слэш; описание, ссылки-капсулы или кнопка. Без ссылок-капсул карточка целиком — ссылка',
           '<div class="grid g3">%s%s%s</div>' % (sv(date='1 декабря 2026', desc=FT, href='#'), sv(price='0 000 ₽ / на 1 год', desc=FT, button=btn('Действие', sm=True)),
-                                                sv(desc=FT, href='#', links=[('Первая ссылка', '#'), ('Вторая', '#', '0 000 ₽')])), 'c-svc'),
-        R('Карточка со значком', code('icon_card(it)') + ' в ' + code('.ic-grid') + ' (секция «Карточки с иконкой»): значок, заголовок, текст или список; с ' + code('href') + ' — стрелка ' + code('.ic-go'),
-          '<div class="grid g3 ic-grid">%s</div>' % ''.join(B.icon_card(it, go=True) for it in ics), 'c-inc'),
-        R('Карточка документа', code('.file') + ' (секция «Документы»): значок типа файла, название, размер и дата, значок скачивания; карточка целиком ссылка',
-          '<div class="grid g3">%s</div>' % re.sub(r'^<div class="files">|</div>$', '', B.documents(files, id='bare')), 'c-file'),
-        R('Номер шага', code('.step-n') + ' в ' + code('_steps_v(items)') + ' (шаги столбиком в «Двух карточках»)', '<div class="cmp-narrow">%s</div>' % B._steps_v([('Шаг процесса', FT), ('Второй шаг', FT), 'Шаг без описания']), 'c-step-n'),
+                                                sv(desc=FT, href='#', links=[('Первая ссылка', '#'), ('Вторая', '#', '0 000 ₽')])), 'c-svc',
+          cls=code('.svc', '.svc-media', '.svc-tag', '.svc-body', '.price', '.svc-links', '.svc-foot'), states='наведение у карточки-ссылки'),
+        # gen: icon_card(it, go=True)
+        R('Карточка со значком', 'Секция «Карточки с иконкой»: значок, заголовок, текст или список. Карточка-ссылка — со стрелкой в углу',
+          '<div class="grid g3 ic-grid">%s</div>' % ''.join(B.icon_card(it, go=True) for it in ics), 'c-inc', cls=code('.card.inc', '.ico', '.ic-go'),
+          states='наведение у карточки-ссылки'),
+        # gen: documents(items) и documents(items, id='bare')
+        R('Карточка документа', 'Значок типа файла, название, размер и дата, значок скачивания; карточка целиком — ссылка. В секции «Документы» — до трёх в ряд, в тексте статьи — столбиком',
+          V('в секции', '<div class="grid g3">%s</div>' % re.sub(r'^<div class="files">|</div>$', '', B.documents(files, id='bare'))) +
+          V('в тексте статьи', '<div class="rich cmp-rich">%s</div>' % B.documents(files[:2], id='bare')), 'c-file',
+          cls=code('.file', '.file-type', '.file-title', '.file-meta', '.file-dl', '.files'), states='наведение'),
+        # gen: _steps_v(items)
+        R('Шаги столбиком', 'Номер слева, справа название и описание: колонки «Как подключить и как пользоваться»',
+          '<div class="cmp-narrow">%s</div>' % B._steps_v([('Шаг процесса', FT), ('Второй шаг', FT), 'Шаг без описания']), 'c-step-n',
+          cls=code('.cert-steps', '.step-n')),
     ]
 
 
@@ -202,16 +407,28 @@ def g_content():
     r = ['Позиция', 'Значение', 'Условие с <a href="#">ссылкой</a>']
     tbl = B.data_table(['Столбец 1', 'Столбец 2'], ['Группа строк', r, r, 'Группа строк', r], first='Позиция', id='bare', note='Сноска к таблице.', copy='Скопировать')
     return [
-        R('Аккордеон', code("accordion(items, title, ...)") + '; без секции — ' + code("id='bare'") + ' (для текста статьи). Пункт — ' + code('details.acc-card') + ', резюме второй строкой, подписи групп; при загрузке открыт первый',
-          '<section class="cmp-sec"><div class="acc-box">%s%s</div></section>' % (ctl, acc), 'c-acc'),
-        R('Примечание', code("note_block(text, variant, link)") + ': ' + code("'info'") + ' на подложке, ' + code("'warn'") + ' в рамке; ' + code('link=(ссылка, текст)'),
+        # gen: accordion(items, title, ...); без секции — id='bare'
+        R('Аккордеон', 'Вопросы и ответы, состав и условия сервиса. Пункты бывают с резюме второй строкой и с подписями групп. Над списком — «Раскрыть все» и «Закрыть все». '
+          'Секция целиком — в Библиотеке секций; сам список ставится и в текст статьи',
+          '<section class="cmp-sec"><div class="acc-box">%s%s</div></section>' % (ctl, acc), 'c-acc',
+          cls=code('.acc-box', '.acc-all', '.acc', '.acc-grp-h', 'details.acc-card', '.acc-sum', '.acc-body'),
+          states='при загрузке открыт первый пункт; «Раскрыть все» или «Закрыть все» неактивна, когда делать нечего',
+          js='кнопки раскрывают и закрывают все пункты; после «Закрыть все» страница возвращается к началу секции'),
+        # gen: note_block(text, variant, link)
+        R('Примечание', 'Важная оговорка в тексте: обычное на подложке, предупреждение в рамке; в конце может быть ссылка',
           '<div class="cmp-col">%s%s%s</div>' % (B.note_block('Примечание к тексту.'), B.note_block('Предупреждение, которое важно не пропустить.', 'warn'),
-                                                B.note_block('Примечание со ссылкой.', link=('#', 'Подробнее'))), 'c-note'),
-        R('Таблица', code("data_table(cols, rows, first, note, copy)") + '; без секции — ' + code("id='bare'") + '. Строки-полосы, группы, ссылки в ячейках цветом текста, кнопка «Скопировать» (' + code('.dt-copy') + ')',
-          '<section class="cmp-sec">%s</section>' % tbl, 'c-dtable'),
-        R('Списки', code('check_list(items)') + ' → ' + code('.check') + ' (галочки, «входит»); ' + code("check_list(items, 'check dash')") + ' — прочерки («не входит»)',
-          row(V('.check', B.check_list(['Пункт списка', 'Второй пункт', 'Третий пункт'])), V('.check.dash', B.check_list(['Пункт списка', 'Второй пункт'], 'check dash'))), 'c-lists'),
-        R('Цена', code('.price') + ' с периодом в ' + code('small') + '; период через слэш', '<span class="price">0 000 ₽ <small>/ на 1 год</small></span>', 'c-price'),
+                                                B.note_block('Примечание со ссылкой.', link=('#', 'Подробнее'))), 'c-note', cls=code('.note', '.note.warn')),
+        # gen: data_table(cols, rows, first, note, copy); без секции — id='bare'
+        R('Таблица', 'Лимиты, условия, реквизиты. Строки-полосы, подписи групп, ссылки в ячейках цветом текста, кнопка «Скопировать» для реквизитов, сноска. Ставится и в текст статьи',
+          '<section class="cmp-sec">%s</section>' % tbl, 'c-dtable', cls=code('.dtable', '.dt-copy'), js='«Скопировать» копирует таблицу текстом'),
+        # gen: check_list(items, cls)
+        R('Списки «входит» и «не входит»', 'Галочки — что входит, прочерки — что не входит',
+          row(V('входит', B.check_list(['Пункт списка', 'Второй пункт', 'Третий пункт'])), V('не входит', B.check_list(['Пункт списка', 'Второй пункт'], 'check dash'))), 'c-lists',
+          cls=code('ul.check', 'ul.check.dash')),
+        R('Цена', 'Цена с периодом через слэш, период мельче', '<span class="price">0 000 ₽ <small>/ на 1 год</small></span>', 'c-price', cls=code('.price', '.price small')),
+        # gen: phone_box(number, caption)
+        R('Телефон с подписью', 'Крупный номер-ссылка и подпись под ним: «Призыв к действию», «Контакты»', B.phone_box(TEL, 'Подпись к телефону'), 'c-phone',
+          cls=code('.phone-box', '.phone-big')),
     ]
 
 
@@ -219,13 +436,23 @@ def g_content():
 def g_media():
     phs = row(*[V(r.replace('x', ':'), ph('заглушка %s' % r, r)) for r in ('16x9', '4x3', '3x2', '1x1', '3x4', '21x9')])
     video = '<div class="cmp-narrow">%s</div>' % B.hero_media('ролик об услуге', '16x9', 'click')
+    mt = '<div class="mtabs cmp-narrow"><button class="is-active" type="button">Хочу подключить сервис</button><button type="button">Уже есть сертификат</button><button type="button">Партнёрство</button></div>'
     return [
-        R('Заглушка изображения', code("ph('что изображено', ratio)") + ': только фон, описание в ' + code('aria-label') + '; пропорции ' + code('.r-16x9', '.r-4x3', '.r-3x2', '.r-1x1', '.r-3x4', '.r-21x9'), '<div class="cmp-phs">%s</div>' % phs, 'c-ph'),
-        R('Заглушка видео', code('.ph-play') + ' — кнопка play по центру; ' + code("hero_media(label, ratio, video='click')") + ' в hero, ' + code('art_video()') + ' в статье. Нажатие запускает «воспроизведение»', video, 'c-video'),
-        R('Модальное окно', 'Одно окно заявки на все страницы (' + code('modal_html()') + '); открывает любая кнопка с ' + code("M(tab, service, ...)") + ', заголовок окна — текст кнопки',
-          row(V("M('buy')", btn('Оставить заявку', '#', 'primary', M('buy'))), V("M('buy', service)", btn('Оформить сервис', '#', 'secondary', M('buy', 'Название сервиса'))),
-              V("M('cert')", btn('Получить помощь', '#', 'secondary', M('cert'))), V("M('ask')", btn('Задать вопрос', '#', 'secondary', M('ask'))),
-              V("M('partner', who='sales')", btn('Стать партнёром', '#', 'secondary', M('partner', who='sales')))), 'c-modal'),
+        # gen: ph('что изображено', ratio)
+        R('Заглушка изображения', 'Серый фон на месте фото; что изображено — в ' + code('aria-label') + '. В вёрстке заменяется на ' + code('img') + ' с той же пропорцией',
+          '<div class="cmp-phs">%s</div>' % phs, 'c-ph', cls=code('.ph', '.r-16x9', '.r-4x3', '.r-3x2', '.r-1x1', '.r-3x4', '.r-21x9')),
+        # gen: hero_media(label, ratio, video='click')
+        R('Видео', 'Видео в hero и в статье: кнопка play по центру. В hero бывает автовоспроизведение без звука, тогда кнопки нет',
+          video, 'c-video', cls=code('.hero-video', '.ph-play', 'data-video="click"', 'data-video="auto"'), states='воспроизведение ' + code('.is-playing') + ' (кнопка становится паузой)',
+          js='в дизайне нажатие только меняет кнопку'),
+        # gen: modal_html(), M(tab, service, ...)
+        R('Модальное окно', 'Одно окно заявки на весь сайт, три вкладки. Открывает любая кнопка с ' + code('data-modal') + '; заголовок окна — текст этой кнопки, а сервис, тариф, акция и нужные поля приходят из её атрибутов',
+          row(V("открыть: заявка", btn('Оставить заявку', '#', 'primary', M('buy'))), V("заявка на сервис", btn('Оформить сервис', '#', 'secondary', M('buy', 'Название сервиса'))),
+              V("есть сертификат", btn('Получить помощь', '#', 'secondary', M('cert'))), V("вопрос", btn('Задать вопрос', '#', 'secondary', M('ask'))),
+              V("партнёрство", btn('Стать партнёром', '#', 'secondary', M('partner', who='sales')))) + V('вкладки окна', mt), 'c-modal',
+          cls=code('#modal', '.modal', '.modal-box', '.mtabs', 'data-modal', 'data-modal-tab', 'data-modal-service', 'data-modal-tariff', 'data-modal-promo', 'data-modal-fields', 'data-modal-who'),
+          states='открыто ' + code('.modal.is-open') + '; вкладки ' + code('buy', 'cert', 'partner', 'ask'),
+          js='открывает окно на нужной вкладке, подставляет сервис и поля, ставит фокус в первое поле; закрывается крестиком, по фону и Esc'),
     ]
 
 
@@ -236,13 +463,17 @@ def g_article():
             '<ol><li>Нумерованный пункт</li><li>Нумерованный пункт</li></ol><blockquote>Цитата или важная мысль, выделенная в тексте.</blockquote></div>'
             % (B.art_lead('Лид — вступление крупнее обычного текста, первым в статье. ' + FT), FL, FT))
     return [
-        R('Текст', code('.rich') + ' (' + code('rich_text()') + ', ' + code('article()') + '): лид ' + code('art_lead()') + ', h2–h4, абзацы не шире 65 знаков, ссылки, списки, ' + code('blockquote'), rich, 'c-rich'),
-        R('Цитата с подписью', code('art_quote(text, who, role)'), '<div class="rich cmp-rich">%s</div>' % B.art_quote('Текст цитаты в одно-два предложения.', 'Имя Фамилия', 'Должность'), 'c-quote'),
-        R('Фото с подписью', code("art_figure(label, caption, ratio)") + ': на ширину колонки; вертикальное (3x4, 2x3, 9x16) — не выше 60% экрана',
-          '<div class="rich cmp-rich">%s%s</div>' % (B.art_figure('фото к статье, 16:9', 'Подпись к фото'), B.art_figure('вертикальное фото, 3:4', 'Вертикальное фото', '3x4')), 'c-figure'),
-        R('Видео с подписью', code('art_video(label, caption)') + ' — 16:9, play по центру', '<div class="rich cmp-rich">%s</div>' % B.art_video('ролик к статье', 'Подпись к видео'), 'c-art-video'),
-        R('Документы в тексте', code("documents(items, id='bare')") + ' → ' + code('.files') + ' — карточки столбиком; так же в текст ставятся ' + code("data_table(..., id='bare')") + ' и ' + code("accordion(..., id='bare')"),
-          '<div class="rich cmp-rich">%s</div>' % B.documents([('Название документа', 'PDF, 320 КБ, от 01.09.2026'), ('Второй документ', 'DOCX, 54 КБ, от 01.09.2026')], id='bare'), 'c-art-docs'),
+        # gen: rich_text(), article(), art_lead()
+        R('Текст', 'Текст статьи, новости, акции, правовых страниц: лид, заголовки h2–h4, абзацы не шире 65 знаков, ссылки, списки, цитата. В текст ставятся и аккордеон, таблица, примечание, документы — без своей секции',
+          rich, 'c-rich', cls=code('.rich', '.rich-lead', 'blockquote')),
+        # gen: art_quote(text, who, role)
+        R('Цитата с подписью', 'Слова человека: текст, имя и должность', '<div class="rich cmp-rich">%s</div>' % B.art_quote('Текст цитаты в одно-два предложения.', 'Имя Фамилия', 'Должность'), 'c-quote',
+          cls=code('figure.rich-quote', 'figcaption')),
+        # gen: art_figure(label, caption, ratio), art_video(label, caption)
+        R('Фото и видео с подписью', 'На ширину колонки статьи, подпись под ними. Вертикальное фото (3:4, 2:3, 9:16) — не выше 60% экрана',
+          '<div class="rich cmp-rich">%s%s%s</div>' % (B.art_figure('фото к статье, 16:9', 'Подпись к фото'), B.art_figure('вертикальное фото, 3:4', 'Вертикальное фото', '3x4'),
+                                                     B.art_video('ролик к статье', 'Подпись к видео')), 'c-figure',
+          cls=code('figure.rich-fig', '.rich-fig.is-v', '.rich-video')),
     ]
 
 
@@ -256,6 +487,7 @@ def p_components():
     toc = ''.join('<div><h4><a href="#%s">%s</a></h4><ul class="plain">%s</ul></div>' % (a, t, ''.join('<li><a href="#%s">%s</a></li>' % (rid, n) for rid, n, _ in rows))
                   for t, a, rows in groups)
     o = hero('C', 'Библиотека компонентов', lead='Кнопки, поля, иконки, карточки и другие элементы, из которых собраны секции. '
+             'У каждого — где он стоит, классы, состояния и что делает скрипт; под примером раскрывается его HTML. '
              'Секции целиком — в <a href="%s">Библиотеке секций</a>' % L('blocks'))
     o += sec('<div class="toc cmp-toc">%s</div>' % toc)
     for t, a, rows in groups:
