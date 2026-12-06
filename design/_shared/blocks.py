@@ -425,17 +425,15 @@ def data_table(cols, rows, first='Услуга', h=None, note=None, id=None, alt
     return t if id == 'bare' else sec(t, id=id, alt=alt, h=h)  # id='bare' — без секции, для вставки в текст статьи
 
 
-def vs_table(cols, pairs, h=None, id=None, alt=False, more=None):
+def vs_table(cols, pairs, h=None, id=None, alt=False):
     """Сравнение двух вариантов: две карточки рядом по центру, первая обычная, вторая выделена синей рамкой и синей шапкой
     (исключение из правила «синий только для кнопок и ссылок», решение пользователя 2026-12-06). В шапке карточки — название варианта.
     Пункты одной темы стоят друг напротив друга: строки карточек — subgrid общей сетки. Заголовок секции по центру.
-    cols = [первый, второй]; pairs = [((заголовок, пояснение), (заголовок, пояснение)), ...] — пункт первого и второго варианта;
-    more — ссылка или кнопка под карточками, по центру (HTML)."""
+    cols = [первый, второй]; pairs = [((заголовок, пояснение), (заголовок, пояснение)), ...] — пункт первого и второго варианта."""
     def card(k, cls):
         items = ''.join('<li><p class="vs-t">%d. %s</p><p>%s</p></li>' % (i + 1, p[k][0], p[k][1]) for i, p in enumerate(pairs))
         return '<div class="vs-card %s"><div class="vs-top"><h3 class="h4">%s</h3></div><ol class="vs-list">%s</ol></div>' % (cls, cols[k], items)
-    m = '<div class="vs-more">%s</div>' % more if more else ''
-    return sec('<div class="vs" style="--n:%d">%s%s</div>%s' % (len(pairs), card(0, 'vs-a'), card(1, 'vs-m'), m), id=id, alt=alt, h=h)
+    return sec('<div class="vs" style="--n:%d">%s%s</div>' % (len(pairs), card(0, 'vs-a'), card(1, 'vs-m')), id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Аккордеон

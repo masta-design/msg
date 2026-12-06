@@ -219,7 +219,6 @@ a.inc:hover .h4,a.adv:hover .h4{color:var(--text-link)}
 /* выделенная карточка: синяя рамка 2px и синяя шапка (решение пользователя 2026-12-06) */
 .vs-m{border:2px solid var(--accent)}
 .vs-m .vs-top{background:var(--accent);color:var(--text-inverse-primary)}
-.vs-more{display:flex;justify-content:center;margin-top:var(--sp-32)}
 /* узкий экран: строки таблиц складываются в столбик */
 @container wrap (max-width:43.75rem){
   .dt-head{display:none}
