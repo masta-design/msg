@@ -1414,7 +1414,7 @@ a.inc:hover .h4,a.adv:hover .h4{color:var(--text-link)}
 .sec.alt .partner-card{background:var(--bg)}
 /* ---------- Группы в детальном описании ---------- */
 
-/* ---------- Таблицы: тарифы, условия, сравнение с агрегатором ---------- */
+/* ---------- Таблицы: тарифы и условия; сравнение двух вариантов ---------- */
 .t-y{font-weight:var(--fw-bold)}
 .t-n{color:var(--text-secondary)}
 /* Таблица тарифов: столбцы тарифов фиксированной ширины (--cw), чтобы таблица на 2, 3 и 4 тарифа выглядела одинаково */
@@ -1471,26 +1471,30 @@ a.inc:hover .h4,a.adv:hover .h4{color:var(--text-link)}
 .dtable a{color:var(--text-primary);text-decoration:underline;text-decoration-color:rgba(17,17,17,.3);text-underline-offset:3px}
 .dtable a:hover{color:var(--text-primary);text-decoration-color:currentColor}
 .dt-copy{margin-top:var(--sp-24)}
-/* Сравнение с агрегатором: вопрос и две панели одной ширины */
-.vs-table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.vs-table > div{padding:var(--sp-18) var(--sp-24);border-top:1px solid var(--line)}
-.vs-table .vs-top{border-top:0;padding-top:var(--sp-28);padding-bottom:var(--sp-16)}
-.vs-q{font-weight:var(--fw-medium)}
-.vs-table > .vs-q{padding-left:0}
-.vs-a{background:var(--bg-alt)} /* столбец агрегатора контрастен фону секции: на белой — серый, на серой — белый */
-.sec.alt .vs-a{background:var(--bg)}
-.vs-m{background:var(--ink);color:var(--text-inverse-primary)}
-.vs-table > .vs-m{border-top-color:rgba(255,255,255,.14)}
-.vs-a.vs-top{border-radius:var(--r-card) 0 0 0}
-.vs-m.vs-top{border-radius:0 var(--r-card) 0 0}
-.vs-table .vs-end{padding-bottom:var(--sp-28)}
-.vs-a.vs-end{border-radius:0 0 0 var(--r-card)}
-.vs-m.vs-end{border-radius:0 0 var(--r-card) 0}
+/* Сравнение: две карточки по центру, вторая выделена; пункты одной темы на одной высоте (строки карточек — subgrid общей сетки) */
+.sec:has(> .wrap > .vs) .sec-head{justify-content:center;text-align:center}
+.sec:has(> .wrap > .vs) .sec-head .lead{margin-inline:auto}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--sp-24);max-width:72rem;margin-inline:auto}
+.vs-card{grid-row:span calc(var(--n) + 1);display:grid;grid-template-rows:subgrid;background:var(--bg);border:1px solid var(--line)}
+.sec:not(.alt) .vs-a{background:var(--bg-alt);border-color:transparent} /* на белой секции первая карточка серая */
+.vs-top{padding:var(--sp-18) var(--sp-28);background:var(--bg-alt)}
+.sec:not(.alt) .vs-a .vs-top{border-bottom:1px solid var(--line)}
+.vs-list{grid-row:2 / span var(--n);display:grid;grid-template-rows:subgrid;list-style:none;margin:0;padding:0 var(--sp-28)}
+.vs-list li{padding:var(--sp-20) 0;border-top:1px solid var(--line)}
+.vs-list li:first-child{border-top:0}
+.vs-list li p{color:var(--text-secondary)}
+.vs-list .vs-t{color:var(--text-primary);font-weight:var(--fw-bold);margin-bottom:0.25rem}
+/* выделенная карточка: синяя рамка 2px и синяя шапка (решение пользователя 2026-12-06) */
+.vs-m{border:2px solid var(--accent)}
+.vs-m .vs-top{background:var(--accent);color:var(--text-inverse-primary)}
+.vs-more{display:flex;justify-content:center;margin-top:var(--sp-32)}
 /* узкий экран: строки таблиц складываются в столбик */
 @container wrap (max-width:43.75rem){
   .dt-head{display:none}
   .dt-row{display:block}
   .dt-row > div{padding:2px 0}
+  .vs{grid-template-columns:1fr}
+  .vs-m{margin-top:var(--sp-24)}
 }
 
 /* ---------- Поле «Найти город»: без заливки и рамки, линия снизу, крупный текст; карточка города слева под кнопкой ---------- */
@@ -1547,6 +1551,7 @@ button.link-more:hover{color:var(--text-link-hover)}
 .acc-side:not(:has(.acc-all)) .acc-side-h{padding-top:0} /* без «Раскрыть все» (страница «Вопросы и ответы») — заголовок вровень с первой карточкой */
 /* «Вопросы и ответы»: поиск и одна пара «Раскрыть все / Закрыть все» над всеми группами (faq_tools, Д13) */
 .faq-tools .geo-find{margin-bottom:0}
+.faq-ask{display:flex;align-items:center;min-height:4rem} /* кнопка «Задать свой вопрос» вровень с полем поиска (высота поля 4rem) */
 /* крестик «Очистить поиск» — иконка Material вместо крестика браузера */
 .geo-find input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
 .faq-find input{padding-right:2.75rem}

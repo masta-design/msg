@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Главная страница."""
-from blocks import I, L, M, btn, head, hero_banner, icon_cards, img_cards, img_text, lead_form, reviews, steps
-from common import CARDS, faq, partners_std, stats_std
+from blocks import I, L, M, btn, head, hero_banner, icon_cards, img_cards, lead_form, reviews, steps, vs_table
+from common import AGG_COLS, AGG_HEAD, AGG_PAIRS, CARDS, faq, partners_std, stats_std
 from demo import NEWS, OFFERS_CLIENTS, REVIEWS_HOME
 
 
@@ -26,14 +26,9 @@ def p_main():
     st = steps([('Выбираете сервис', 'Позвоните или оставьте заявку, и мы подскажем подходящий.'), ('Получаете сертификат', 'Он приходит на e-mail после оплаты.'),
                 ('Обращаетесь за помощью', 'Колл-центр принимает заявки круглосуточно.'), ('Специалист решает вопрос', 'Он звонит вам, согласует время и организует помощь.')],
                alt=True, h=head('Как это работает', right='<a class="link-more" href="%s">Подробный порядок <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('howto')))
-    # «Медиа и текст» вместо «Карточек с иконкой»: не два ряда по 4 колонки подряд с «Шагами» (решение пользователя 2026-12-06, на пробу)
-    df = img_text('Чем МСГ отличается от агрегатора', ['Агрегатор помогает найти исполнителя, а МСГ отвечает за результат'],
-                  'специалист МСГ у клиента дома, 4:3', bullets=[
-        '<h3>Достаточно позвонить</h3><p>На агрегаторе вы сами ищете мастера, сравниваете цены и читаете отзывы. Здесь специалиста подбирает МСГ.</p>',
-        '<h3>Договор с компанией</h3><p>Вы договариваетесь не с частным мастером, а с МСГ. Мы входим в экосистему САО «ВСК».</p>',
-        '<h3>Работу контролирует МСГ</h3><p>Исполнители работают с нами по договору. Сроки и требования к качеству указаны в SLA.</p>',
-        '<h3>Гарантия и компенсация</h3><p>На работы по Домовому сервису гарантия 1 год. Если исполнитель повредил имущество, предусмотрена компенсация.</p>'],
-        button='<a class="link-more" href="%s">О компании <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('about'))
+    # «Сравнение» (две карточки, как на «О компании») вместо «Медиа и текст» (решение пользователя 2026-12-06); ссылка «О компании» под карточками
+    df = vs_table(AGG_COLS, AGG_PAIRS, h=head(*AGG_HEAD),
+                  more='<a class="link-more" href="%s">О компании <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('about'))
     rv = reviews(REVIEWS_HOME, title='Отзывы клиентов', alt=True)  # заголовок секции (Д12, решение пользователя 2026-12-06)
     pe = icon_cards([
         dict(ico=I('how_to_reg'), title='Продавать сервисы', text='Для банков, застройщиков, риелторов, автодилеров, страховых и других компаний.',

@@ -425,15 +425,17 @@ def data_table(cols, rows, first='Услуга', h=None, note=None, id=None, alt
     return t if id == 'bare' else sec(t, id=id, alt=alt, h=h)  # id='bare' — без секции, для вставки в текст статьи
 
 
-def vs_table(cols, rows, h=None, id=None, alt=False):
-    """Сравнение двух вариантов: параметр слева без фона, справа две панели одной ширины —
-    первый вариант на сером (на серой секции — на белом), второй, выделенный, на тёмном. rows = [[параметр, значение 1, значение 2]]."""
-    a, m = cols
-    o = '<div class="vs-q vs-top"></div><div class="vs-a vs-top"><h3 class="h4">%s</h3></div><div class="vs-m vs-top"><h3 class="h4">%s</h3></div>' % (a, m)
-    for i, r in enumerate(rows):
-        e = ' vs-end' if i == len(rows) - 1 else ''
-        o += '<div class="vs-q%s">%s</div><div class="vs-a%s">%s</div><div class="vs-m%s">%s</div>' % (e, r[0], e, r[1], e, r[2])
-    return sec('<div class="vs-table">%s</div>' % o, id=id, alt=alt, h=h)
+def vs_table(cols, pairs, h=None, id=None, alt=False, more=None):
+    """Сравнение двух вариантов: две карточки рядом по центру, первая обычная, вторая выделена синей рамкой и синей шапкой
+    (исключение из правила «синий только для кнопок и ссылок», решение пользователя 2026-12-06). В шапке карточки — название варианта.
+    Пункты одной темы стоят друг напротив друга: строки карточек — subgrid общей сетки. Заголовок секции по центру.
+    cols = [первый, второй]; pairs = [((заголовок, пояснение), (заголовок, пояснение)), ...] — пункт первого и второго варианта;
+    more — ссылка или кнопка под карточками, по центру (HTML)."""
+    def card(k, cls):
+        items = ''.join('<li><p class="vs-t">%d. %s</p><p>%s</p></li>' % (i + 1, p[k][0], p[k][1]) for i, p in enumerate(pairs))
+        return '<div class="vs-card %s"><div class="vs-top"><h3 class="h4">%s</h3></div><ol class="vs-list">%s</ol></div>' % (cls, cols[k], items)
+    m = '<div class="vs-more">%s</div>' % more if more else ''
+    return sec('<div class="vs" style="--n:%d">%s%s</div>%s' % (len(pairs), card(0, 'vs-a'), card(1, 'vs-m'), m), id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Аккордеон
@@ -453,14 +455,16 @@ ACC_ALL = ('<div class="acc-all"><button type="button" data-acc-all="open">Ра�
 def faq_tools():
     """Над всеми группами вопросов: поле «Найти вопрос» (фильтрует вопросы по словам, группы без совпадений скрываются)
     и одна пара «Раскрыть все / Закрыть все» на всю страницу; если ничего не нашлось — сообщение и кнопка «Задать вопрос».
-    Стоит в правой колонке, над списками вопросов; поле — то же, что «Найти город» в «Списке городов»."""
+    Стоит в правой колонке, над списками вопросов; поле — то же, что «Найти город» в «Списке городов».
+    В левой колонке, вровень с полем поиска и над заголовками групп, — кнопка «Задать свой вопрос» (решение пользователя 2026-12-06)."""
     find = ('<div class="field geo-find faq-find"><input type="search" autocomplete="off" aria-label="Найти вопрос" placeholder="Найти вопрос" '
             'aria-controls="faq-empty" data-faq-find>%s<button type="button" class="find-x" aria-label="Очистить поиск" data-find-x hidden>%s</button></div>'
             % (I('search'), I('close', 'b')))
     empty = ('<div class="faq-empty" id="faq-empty" aria-live="polite" hidden><p class="lead">По вашему запросу ничего не нашлось</p>%s</div>'
              % btn('Задать вопрос', '#', 'primary', M('ask')))
-    return ('<section class="sec faq-tools"><div class="wrap"><div class="acc-side"><div></div><div class="acc-box">%s%s%s</div></div></div></section>'
-            % (find, ACC_ALL, empty))
+    ask = '<div class="faq-ask">%s</div>' % btn('Задать свой вопрос', '#', 'primary', M('ask'))
+    return ('<section class="sec faq-tools"><div class="wrap"><div class="acc-side">%s<div class="acc-box">%s%s%s</div></div></div></section>'
+            % (ask, find, ACC_ALL, empty))
 
 
 def accordion(items, title, lead=None, link=None, ask=None, service=None, note=None, id=None, alt=False, all_btns=True):
