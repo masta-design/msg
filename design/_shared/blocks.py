@@ -113,6 +113,11 @@ def slider_nav():
             '<button class="slider-btn slider-next" aria-label="Вперёд">%s</button></div></div>') % (I('chevron_left'), I('chevron_right'))
 
 
+def play_btn():
+    """Кнопка play на заглушке видео: <button>, подпись для диктора меняет app.js («Смотреть видео» / «Пауза»)."""
+    return '<button type="button" class="ph-play" aria-label="Смотреть видео">%s</button>' % I('play_arrow', 'fill')
+
+
 # ------------------------------------------------------------------ Hero
 def hero_media(label, ratio, video=None):
     """Медиа hero: изображение-заглушка или видео. video = 'click' (запуск по кнопке play) или 'auto' (автовоспроизведение без звука)."""
@@ -120,9 +125,11 @@ def hero_media(label, ratio, video=None):
         return ph(label, ratio)
     r = (' r-' + ratio) if ratio else ''
     # подписи нет, как у фото; что в ролике — в aria-label
-    inner = '' if video == 'auto' else '<div class="ph-play" role="button" tabindex="0" aria-label="Смотреть видео"><i class="ms ms-fill" data-i="play_arrow" aria-hidden="true"></i></div>'
-    return ('<div class="ph%s hero-video" data-video="%s" role="img" aria-label="Видео: %s">%s</div>'
-            % (r, video, label.replace('"', '&quot;'), inner))
+    # автовоспроизведение — картинка для диктора; с кнопкой — группа «Видео: …», внутри настоящая кнопка (Enter и пробел работают сами)
+    if video == 'auto':
+        return '<div class="ph%s hero-video" data-video="auto" role="img" aria-label="Видео: %s"></div>' % (r, label.replace('"', '&quot;'))
+    return ('<div class="ph%s hero-video" data-video="%s" role="group" aria-label="Видео: %s">%s</div>'
+            % (r, video, label.replace('"', '&quot;'), play_btn()))
 
 
 def hero(variant='A', h1='', lead=None, bullets=None, buttons=None, img=None, price=None, video=None, under=None, offer=None, caption=None,
@@ -180,24 +187,26 @@ def subnav(items, service=None):
 
 
 # ------------------------------------------------------------------ Карточки с изображением
-def img_card(c, demo=False):
+def img_card(c, demo=False, hl=3):
     """Карточка с фото. c — dict; обязательны img и title, остальное по желанию:
     подпись на плашке поверх фото — только until (срок акции) или date (дата новости);
     cost — стоимость работ, price — цена с периодом через слэш («5 000 ₽ / на 1 год», «15 000 ₽ / единоразово»), обе над заголовком; desc или text — описание;
     notes = [(заголовок, абзац), ...] — пункты «заголовок и абзац» (рекомендация и риски кейса); button — кнопка внизу;
     href — карточка целиком ссылка; links = [(название, ссылка[, цена]), ...] — ссылки-капсулы под описанием (направление):
-    тогда ссылка href только у заголовка, с шевроном. Изображение всегда 3:2, без рамки и заливки у карточки."""
+    тогда ссылка href только у заголовка, с шевроном. Изображение всегда 3:2, без рамки и заливки у карточки.
+    hl — уровень заголовка карточки: 3 под заголовком секции, 2 — если у секции заголовка нет (размер всегда как у h3, класс .h3)."""
+    ht = 'h3' if hl == 3 else 'h%d class="h3"' % hl
     links = c.get('links')
     cap = c.get('until') or c.get('date') or ''
     o = '<p class="case-cost"><b>%s</b><span>Стоимость работ</span></p>' % c['cost'] if c.get('cost') else ''
     o += '<span class="price">%s</span>' % c['price'] if c.get('price') else ''
-    o += ('<h3><a href="%s">%s<span class="arrow"> <i class="ms" data-i="chevron_right" aria-hidden="true"></i></span></a></h3>' % (c['href'], c['title'])
-          if links and c.get('href') else '<h3>%s</h3>' % c['title'])
+    o += ('<%s><a href="%s">%s<span class="arrow"> <i class="ms" data-i="chevron_right" aria-hidden="true"></i></span></a></h%d>' % (ht, c['href'], c['title'], hl)
+          if links and c.get('href') else '<%s>%s</h%d>' % (ht, c['title'], hl))
     t = c.get('desc') or c.get('text')
     o += '<p class="muted">%s</p>' % t if t else ''
     o += '<p class="svc-links">%s</p>' % ', '.join(
         '<a href="%s">%s%s</a>' % (x[1], x[0], ' <span class="count">%s</span>' % x[2] if len(x) > 2 else '') for x in links) if links else ''
-    o += ''.join('<div><h5>%s</h5><p>%s</p></div>' % x for x in c.get('notes', []))
+    o += ''.join('<div><h%d class="svc-note">%s</h%d><p>%s</p></div>' % (hl + 1, t, hl + 1, d) for t, d in c.get('notes', []))
     o += '<div class="svc-foot">%s</div>' % c['button'] if c.get('button') else ''
     media = '<div class="svc-media">%s%s</div>' % (ph(c['img'], '3x2'), '<span class="svc-tag">%s</span>' % cap if cap else '')
     tag, attr = ('a', ' href="%s"' % c['href']) if c.get('href') and not links else ('article', '')
@@ -208,13 +217,14 @@ def img_cards(items, h=None, id=None, alt=False, note=None, demo=False, pages=No
     """Секция «Карточки с фото»: сервисы, направления, акции, новости, кейсы. Состав и вид карточки — в img_card.
     Карточка всегда вертикальная, в ряду до трёх, остальные переносятся; одна-две делят ряд пополам. Слайдера нет (убран 2026-12-04).
     demo=True — пометка «демо» в подписи, пока материал вымышленный. pages=(текущая, всего) — пагинация под карточками."""
-    cards = ''.join(img_card(c, demo) for c in items)
+    cards = ''.join(img_card(c, demo, 3 if h else 2) for c in items)
     n = '<p class="note-foot">%s</p>' % note if note else ''
     return sec('<div class="grid g3">%s</div>%s%s' % (cards, pager(*pages) if pages else '', n), id=id, alt=alt, h=h)
 
 
 # ------------------------------------------------------------------ Пагинация (по гайду Контура: guides.kontur.ru/components/navigation/paging)
-# Вариант на страницах «Новости» и «Акции»; в библиотеку — после утверждения. Тот же расчёт номеров — в app.js (pagerItems).
+# Вариант на страницах «Новости» и «Акции»; в библиотеку — после утверждения.
+# Расчёт номеров — только здесь: pager() кладёт в data-items раскладку для каждой страницы, app.js её лишь перерисовывает.
 def pager_items(cur, total):
     """Номера страниц и многоточия (None). До 7 страниц — все. На первых трёх — 1–5, …, последняя (ссылка «Дальше» не сдвигается).
     Дальше — выбранная и по две соседние, первая и последняя; многоточие может скрыть одну страницу только у 5-й с начала и с конца,
@@ -242,7 +252,10 @@ def pager(cur, total):
                  '<li><a class="pg-num" href="#" data-page="%d">%d</a></li>' % (p, p) for p in pager_items(cur, total))
     nx = ('<a class="pg-next" href="#" data-page="%d">Дальше%s</a>' % (cur + 1, I('chevron_right')) if cur < total
           else '<span class="pg-next is-off">Дальше%s</span>' % I('chevron_right'))
-    return '<nav class="pager" aria-label="Страницы" data-cur="%d" data-total="%d"><ul>%s</ul>%s</nav>' % (cur, total, li, nx)
+    # раскладки номеров для всех страниц (для перелистывания в дизайне): «|» между страницами, «-» — многоточие
+    lay = '|'.join(' '.join('-' if p is None else str(p) for p in pager_items(c, total)) for c in range(1, total + 1))
+    return ('<nav class="pager" aria-label="Страницы" data-cur="%d" data-total="%d" data-items="%s"><ul>%s</ul>%s</nav>'
+            % (cur, total, lay, li, nx))
 
 
 def title_link(title, href):
@@ -261,7 +274,7 @@ def img_text(title, paras, img, bullets=None, kicker=None, button=None, id=None,
     p = ''.join('<p>%s</p>' % x for x in paras)
     h3 = '<h3>%s</h3>' % sub if sub else ''
     bl = check_list(bullets) if bullets else ''
-    pic = ('<div class="video"><div class="ph r-4x3" role="img" aria-label="Видео: %s"><div class="ph-play"><i class="ms ms-fill" data-i="play_arrow" aria-hidden="true"></i></div></div></div>' % img
+    pic = ('<div class="video"><div class="ph r-4x3" role="group" aria-label="Видео: %s">%s</div></div>' % (img.replace('"', '&quot;'), play_btn())
            if video else ph(img, '4x3'))
     media = '<div class="it-media">%s</div>' % pic
     body = '<div class="it-body">%s<h2>%s</h2>%s%s%s%s</div>' % (k, title, p, h3, bl, button or '')
@@ -281,7 +294,7 @@ def icon_card(it, k=1, frame=True, id=None, go=False):
     body += '<div class="inc-foot">%s</div>' % it['button'] if it.get('button') else ''
     tag, attr = ('a', ' href="%s"' % it['href']) if it.get('href') else ('div', '')
     arrow = '<span class="ic-go">%s</span>' % I('arrow_outward') if go and it.get('href') else ''
-    return '<%s class="%s"%s><span class="ico">%s</span>%s<h4>%s</h4>%s</%s>' % (tag, 'card inc' if frame else 'adv', attr, it['ico'], arrow, it['title'], body, tag)
+    return '<%s class="%s"%s><span class="ico">%s</span>%s<h3 class="h4">%s</h3>%s</%s>' % (tag, 'card inc' if frame else 'adv', attr, it['ico'], arrow, it['title'], body, tag)
 
 
 def ic_cols(n):
@@ -335,11 +348,11 @@ def tariff_table(title, cols, groups, lead=None, note=None, id=None, alt=False, 
              % (c['price'], c['per'], ''.join('<span>%s</span>' % x for x in c.get('extra', []))) for c in cols]
     fr = ['<p class="tf-for">%s</p>' % c['for_'] if c.get('for_') else '' for c in cols]
     items = ['<div class="c0 tf-h" style="grid-row:1;grid-column:1">%s</div>' % hd]
-    items += ['<div class="tf-h" style="grid-row:1;grid-column:%d"><h4>%s</h4>%s</div>' % (i + 2, c['name'], fr[i]) for i, c in enumerate(cols)]
+    items += ['<div class="tf-h" style="grid-row:1;grid-column:%d"><h3 class="h4">%s</h3>%s</div>' % (i + 2, c['name'], fr[i]) for i, c in enumerate(cols)]
     r = 1
     for g, rows in groups:
         r += 1
-        items.append('<h4 class="tf-g" style="grid-row:%d;grid-column:1">%s</h4>' % (r, g))
+        items.append('<h3 class="h4 tf-g" style="grid-row:%d;grid-column:1">%s</h3>' % (r, g))
         for label, vals in rows:
             r += 1
             items.append('<div class="tf-line" style="grid-row:%d"></div>' % r)
@@ -359,7 +372,7 @@ def tariff_table(title, cols, groups, lead=None, note=None, id=None, alt=False, 
     tabs = ''.join('<button type="button" class="chip%s" role="tab" aria-selected="%s" data-tab="%d">%s</button>'
                    % (' is-active' if i == 0 else '', 'true' if i == 0 else 'false', i, re.sub('<[^>]+>', '', c['name'])) for i, c in enumerate(cols))
     top = '<div class="tf-mtop">%s</div>' % vals(lambda i: fr[i] + price[i] + btns[i])
-    body = ''.join('<h5 class="tf-mg">%s</h5>' % g + ''.join('<div class="tf-mrow"><div class="tf-ml">%s</div>%s</div>' % (l, vals(lambda i: _cell(vs[i])))
+    body = ''.join('<h3 class="tf-mg">%s</h3>' % g + ''.join('<div class="tf-mrow"><div class="tf-ml">%s</div>%s</div>' % (l, vals(lambda i: _cell(vs[i])))
                                                             for l, vs in rows) for g, rows in groups)
     n4 = ' tf-n4' if len(cols) >= 4 else ''  # 4 тарифа и больше: вкладки уже до 1000px
     mob = '<div class="tf-mob%s" data-tabs><div class="tab-chips tf-tabs" role="tablist">%s</div>%s%s</div>' % (n4, tabs, top, body)
@@ -376,7 +389,7 @@ def data_table(cols, rows, first='Услуга', h=None, note=None, id=None, alt
     hd = '<div class="dt-row dt-head"><div>%s</div>%s</div>' % (first, ''.join('<div>%s</div>' % c for c in cols)) if cols else ''
     # data-l — подпись столбца у каждого значения: на телефоне строка складывается в столбик и подписи видны над значениями
     lab = [''] + [' data-l="%s"' % re.sub('<[^>]+>', '', c).replace('"', '&quot;') for c in cols] if cols else []
-    body = ''.join('<h4 class="dt-grp">%s</h4>' % r if isinstance(r, str) else
+    body = ''.join('<h3 class="h4 dt-grp">%s</h3>' % r if isinstance(r, str) else
                    '<div class="dt-row dt-line">%s</div>' % ''.join('<div%s>%s</div>' % (lab[i] if i < len(lab) else '', _cell(c)) for i, c in enumerate(r)) for r in rows)
     nt = '<p class="note-foot">%s</p>' % note if note else ''
     cp = '<button type="button" class="btn btn-secondary dt-copy" data-copy>%s</button>' % copy if copy else ''
@@ -388,7 +401,7 @@ def vs_table(cols, rows, h=None, id=None, alt=False):
     """Сравнение двух вариантов: параметр слева без фона, справа две панели одной ширины —
     первый вариант на сером (на серой секции — на белом), второй, выделенный, на тёмном. rows = [[параметр, значение 1, значение 2]]."""
     a, m = cols
-    o = '<div class="vs-q vs-top"></div><div class="vs-a vs-top"><h4>%s</h4></div><div class="vs-m vs-top"><h4>%s</h4></div>' % (a, m)
+    o = '<div class="vs-q vs-top"></div><div class="vs-a vs-top"><h3 class="h4">%s</h3></div><div class="vs-m vs-top"><h3 class="h4">%s</h3></div>' % (a, m)
     for i, r in enumerate(rows):
         e = ' vs-end' if i == len(rows) - 1 else ''
         o += '<div class="vs-q%s">%s</div><div class="vs-a%s">%s</div><div class="vs-m%s">%s</div>' % (e, r[0], e, r[1], e, r[2])
@@ -455,7 +468,7 @@ def accordion(items, title, lead=None, link=None, ask=None, service=None, note=N
 
 
 # ------------------------------------------------------------------ Шаги
-def _steps_v(items):
+def steps_v(items):
     """Шаги столбиком в колонках «Как подключить и как пользоваться»: номер слева, справа название и описание."""
     return '<div class="cert-steps">%s</div>' % ''.join(
         '<div><span class="step-n">%d</span><div><h4>%s</h4>%s</div></div>' % (i, t, '<p class="muted small">%s</p>' % d if d else '')
@@ -469,7 +482,7 @@ def steps(items, h=None, id=None, alt=False):
     out = ''
     for i, it in enumerate(items, 1):
         t, d = (it, None) if isinstance(it, str) else it
-        out += '<div class="step"><span class="step-num">%02d</span><div class="step-t"><h4>%s</h4>%s</div></div>' % (i, t, '<p>%s</p>' % d if d else '')
+        out += '<div class="step"><span class="step-num">%02d</span><div class="step-t"><h3 class="h4">%s</h3>%s</div></div>' % (i, t, '<p>%s</p>' % d if d else '')
     return sec('<div class="steps" style="--n:%d">%s</div>' % (min(len(items), 5), out), id=id, alt=alt, h=h)
 
 
@@ -480,9 +493,9 @@ def why_block(items, facts, title='Почему выбирают МСГ', lead=N
     Правый край графики, вводная, карточка фактов и третья колонка преимуществ начинаются с одной вертикали (середина ряда).
     items = [(значок, заголовок, описание)] или [], facts = [(заголовок, описание)],
     img — что на графике (для aria-label заглушки), link = (текст, адрес) — ссылка внизу карточки фактов."""
-    f = ''.join('<li><h4>%s</h4><p>%s</p></li>' % x for x in facts)
+    f = ''.join('<li><h3 class="h4">%s</h3><p>%s</p></li>' % x for x in facts)
     a = '<a class="link-more" href="%s">%s <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % (link[1], link[0]) if link else ''
-    adv = ''.join('<div class="wy-adv">%s<h4>%s</h4><p>%s</p></div>' % (ico.replace('class="ms', 'class="ico ms', 1), t, d) for ico, t, d in (items or [])[:4])
+    adv = ''.join('<div class="wy-adv">%s<h3 class="h4">%s</h3><p>%s</p></div>' % (ico.replace('class="ms', 'class="ico ms', 1), t, d) for ico, t, d in (items or [])[:4])
     h = '<div class="sec-head wy-head"><h2>%s</h2>%s</div>' % (title, '<p class="lead">%s</p>' % lead if lead else '')
     adv = '<div class="wy-advs">%s</div>' % adv if adv else ''
     return sec('<div class="wy-top">%s<div class="wy-co"><ul class="plain">%s</ul>%s</div></div>%s'
@@ -504,7 +517,7 @@ def savings(title, paras, rows, compare, gain, note=None, id=None, alt=False):
     """Расчёт выгоды: цена до и после скидки. rows = [(услуга, скидка, обычная цена, цена со скидкой)],
     compare = [(название, [(слагаемое, сумма), ...], сумма)] — два блока рядом, второй (выгодный) выделен тёмным; gain = (название, сумма)."""
     r = ''.join('<li><span>%s<small>%s</small></span><span class="sv-price"><s>%s</s><b>%s</b></span></li>' % x for x in rows)
-    c = ''.join('<div><h4>%s</h4>%s<b>%s</b></div>' % (t, ''.join('<p><span>%s</span><span>%s</span></p>' % p for p in parts), v) for t, parts, v in compare)
+    c = ''.join('<div><h3 class="h4">%s</h3>%s<b>%s</b></div>' % (t, ''.join('<p><span>%s</span><span>%s</span></p>' % p for p in parts), v) for t, parts, v in compare)
     nt = '<p class="note-foot">%s</p>' % note if note else ''
     return sec('<div class="calc"><div class="it-body"><h2>%s</h2>%s</div><div><div class="card sv-card"><ul class="sv-rows">%s</ul>'
                '<div class="sv-sum">%s</div><p class="sv-gain"><span>%s</span><b>%s</b></p></div>%s</div></div>'
@@ -533,14 +546,14 @@ def payout(title, lead, when, steps_, then, how, tariffs, debt, rng, pct=10, wha
 
 # ------------------------------------------------------------------ Входит и не входит
 def two_cards(cards, h=None, note=None, id=None, alt=False):
-    """Две карточки рядом (S12). Поля карточки — dict: title (h3), sub (подзаголовок), body (произвольный html: абзацы, h4, кнопки),
+    """Две карточки рядом. Поля карточки — dict: title (h3), sub (подзаголовок), body (произвольный html: абзацы, h4, кнопки),
     list (пункты с галочкой), dash (пункты с прочерком), steps (нумерованные шаги столбиком: [(название, описание)]),
     foot (низ карточки, прижат книзу: телефон phone_box(), кнопки). Незаполненные поля не выводятся, порядок полей постоянный."""
     def card(c):
         top = ('<div><h3>%s</h3>%s</div>' % (c['title'], '<p class="muted">%s</p>' % c['sub'] if c.get('sub') else '')) if c.get('title') else ''
         return '<div class="card cn">%s%s%s%s%s%s</div>' % (
             top, c.get('body') or '', check_list(c['list']) if c.get('list') else '', check_list(c['dash'], 'check dash') if c.get('dash') else '',
-            _steps_v(c['steps']) if c.get('steps') else '', '<div class="cn-foot">%s</div>' % c['foot'] if c.get('foot') else '')
+            steps_v(c['steps']) if c.get('steps') else '', '<div class="cn-foot">%s</div>' % c['foot'] if c.get('foot') else '')
     n = '<p class="note-foot">%s</p>' % note if note else ''
     return sec('<div class="grid g2">%s</div>%s' % (''.join(card(c) for c in cards), n), id=id, alt=alt, h=h)
 
@@ -551,7 +564,11 @@ def yes_no(yes, no, titles=('Входит', 'Не входит'), h=None, note=N
 
 
 # ------------------------------------------------------------------ География
-def geography(groups, title, lead=None, note=None, id=None, alt=False, button=None, search=False, pick=None):
+# Списки городов, вынесенные из страниц (geography(..., data=...)): ключ → список. Сборка пишет их в _shared/assets/cities.js.
+CITY_DATA = {}
+
+
+def geography(groups, title, lead=None, note=None, id=None, alt=False, button=None, search=False, pick=None, data=None):
     """Где доступна услуга. Слева заголовок, подзаголовок, сноска, кнопка и карточка выбранного города; справа поле поиска,
     вкладки услуг (если групп несколько) и города в три узкие колонки.
     groups — список городов или [(название, [города]), ...]: тогда вкладки-чипы с числом городов.
@@ -559,13 +576,20 @@ def geography(groups, title, lead=None, note=None, id=None, alt=False, button=No
     search=True (для длинных списков) — поле «Найти город» без подписи над списком; ответ — карточка города слева, под кнопкой.
     button — кнопка слева под подзаголовком; если города нет, поиск показывает её и в ответе.
     pick (нужен search=True) — кнопка заявки для карточки города: города в списке кликабельные, клик открывает ту же карточку, что и поиск;
-    выбранный город синий с крестиком, второй клик снимает выбор и закрывает карточку."""
+    выбранный город синий с крестиком, второй клик снимает выбор и закрывает карточку.
+    data — ключ для длинных списков (сотни городов): города не пишутся в страницу, а лежат в _shared/assets/cities.js
+    (window.MSG_CITIES['<ключ>-<номер вкладки>']), список заполняет app.js. Файл подключается обычным <script>, поэтому работает и без сервера."""
     li = '<li><button type="button" data-city aria-pressed="false">%s</button></li>' if pick else '<li>%s</li>'
 
-    def cities(items):
+    def cities(items, k=0):
         many = len(items) > 24
         more = ('<button type="button" class="link-more geo-more" data-more>Показать все города (%d)</button>' % len(items) if many else '')
-        return '<div class="geo-scroll"><ul class="plain cities geo-cities%s">%s</ul></div>%s' % (' more' if many else '', ''.join(li % c for c in items), more)
+        if data:
+            CITY_DATA['%s-%d' % (data, k)] = list(items)
+            ul = '<ul class="plain cities geo-cities%s" data-cities="%s-%d"%s></ul>' % (' more' if many else '', data, k, ' data-pick' if pick else '')
+        else:
+            ul = '<ul class="plain cities geo-cities%s">%s</ul>' % (' more' if many else '', ''.join(li % c for c in items))
+        return '<div class="geo-scroll">%s</div>%s' % (ul, more)
     find = ('<div class="field geo-find"><input type="search" autocomplete="off" aria-label="Найти город" placeholder="Найти город" data-geo-find>'
             '%s</div>' % I('search')) if search else ''
     res = '<div class="geo-res" aria-live="polite"></div>' if search else ''
@@ -578,7 +602,7 @@ def geography(groups, title, lead=None, note=None, id=None, alt=False, button=No
     else:
         tabs = ''.join('<button type="button" class="chip%s" role="tab" aria-selected="%s" data-tab="%d">%s <span class="count">%d</span></button>'
                        % (' is-active' if i == 0 else '', 'true' if i == 0 else 'false', i, nm, len(it)) for i, (nm, it) in enumerate(groups))
-        panels = ''.join('<div class="geo-wrap" role="tabpanel" data-panel="%d"%s>%s</div>' % (i, '' if i == 0 else ' hidden', cities(it))
+        panels = ''.join('<div class="geo-wrap" role="tabpanel" data-panel="%d"%s>%s</div>' % (i, '' if i == 0 else ' hidden', cities(it, i))
                          for i, (nm, it) in enumerate(groups))
         lst = '<div data-tabs><div class="tab-chips" role="tablist">%s</div>%s</div>' % (tabs, panels)
     return sec('<div class="geo">%s<div class="geo-list">%s%s</div></div>' % (side, find, lst), id=id, alt=alt)
@@ -590,7 +614,7 @@ YMAPS = 'https://yandex.ru/maps/?text='
 YMAPS_WIDGET = 'https://yandex.ru/map-widget/v1/?z=16&text='
 
 
-def _copy_btn(text, attr, short=False):
+def copy_btn(text, attr, short=False):
     """Квадратная кнопка копирования: иконка и подпись. short — на узких темах подпись прячется, остаётся иконка."""
     return ('<button type="button" class="ct-copy%s" %s>%s<span>%s</span></button>'
             % (' ct-copy-short' if short else '', attr, I('content_copy'), text))
@@ -601,7 +625,7 @@ def _ct_contact(it):
     if it.get('mail'):
         a = it['mail']
         return ('<div class="ct-mail"><a href="mailto:%s">%s</a>%s</div>'
-                % (a, a.replace('@', '<wbr>@'), _copy_btn('Скопировать', 'data-copy-text="%s" aria-label="Скопировать адрес"' % a, True)))
+                % (a, a.replace('@', '<wbr>@'), copy_btn('Скопировать', 'data-copy="%s" aria-label="Скопировать адрес"' % a, True)))
     t, u = it['link']
     return '<a class="ct-pill" href="%s">%s</a>' % (u, t)
 
@@ -638,7 +662,7 @@ def contact_rows(call, topics, messengers, offices, reqs, topics_title='Напи
               % (YMAPS_WIDGET, q, full.replace('"', '&quot;')))
         out += _ct_row('Офисы' if k == 0 else '', place, mp, 'ct-office', 'offices' if k == 0 else None)
     req = ''.join('<div class="ct-req"><dt>%s</dt><dd>%s</dd></div>' % r for r in reqs)
-    out += _ct_row('Реквизиты', _copy_btn(copy, 'data-copy-req'), '<dl class="ct-reqs">%s</dl>' % req, id='requisites')
+    out += _ct_row('Реквизиты', copy_btn(copy, 'data-copy'), '<dl class="ct-reqs">%s</dl>' % req, id='requisites')
     return sec(out, id=id, alt=alt)
 
 
@@ -718,33 +742,57 @@ def documents(items, h=None, id=None, alt=False):
     return sec('<div class="grid g3">%s</div>' % cards, id=id, alt=alt, h=h)
 
 
-# ------------------------------------------------------------------ Форма (G04)
+# ------------------------------------------------------------------ Форма
 SERVICE_NAMES = ['Домовой сервис', 'Чекап недвижимости', 'Приёмка от застройщика', 'Оценка недвижимости', 'Техпомощь на дороге', 'Рули с выгодой',
                  'Гарантия на шины и диски', 'Шиномонтаж', 'Финансовый защитник', 'МультиЗащита', 'Личный эксперт для самозанятых', 'Юридическая помощь']
 
 
-def field(label, name, req=False, kind='text', hint='', cls='', tip=None):
-    """kind: тип поля ввода, 'area', 'service' (список сервисов) или список вариантов; hint — подсказка внутри поля, tip — строка под ним."""
+def field(label, name, req=False, kind='text', hint='', cls='', tip=None, extra=''):
+    """kind: тип поля ввода, 'area', 'service' (список сервисов) или список вариантов; hint — подсказка внутри поля, tip — строка под ним.
+    Подпись связана с полем: <label for="f-имя"> и id="f-имя"; строка под полем — aria-describedby. Если на странице
+    несколько полей с одним именем (окно заявки и форма в секции), сборка добавляет к id номер (unique_ids). extra — ещё атрибуты поля
+    (autocomplete и т. п.)."""
     r = ' <i>*</i>' if req else ''
-    q = ' required' if req else ''
+    fid = 'f-' + name
+    bad = 'err' in cls.split()  # демо ошибки (библиотека компонентов): как после проверки формы в app.js
+    desc = ' '.join(x for x in ('%s-err' % fid if bad else '', '%s-tip' % fid if tip else '') if x)
+    q = ' id="%s"' % fid + (' required' if req else '') + (' aria-invalid="true"' if bad else '') + (' aria-describedby="%s"' % desc if desc else '') + extra
+    ph_ = ' placeholder="%s"' % hint if hint else ''
     if kind == 'service':
         kind, hint = SERVICE_NAMES, hint or 'Выберите сервис'
     if isinstance(kind, (list, tuple)):
         inp = '<select name="%s"%s><option value="">%s</option>%s</select>' % (name, q, hint or 'Выберите', ''.join('<option value="%s">%s</option>' % (x, x) for x in kind))
     elif kind == 'area':
-        inp = '<textarea name="%s" placeholder="%s"%s></textarea>' % (name, hint, q)
+        inp = '<textarea name="%s"%s%s></textarea>' % (name, ph_, q)
     else:
-        inp = '<input name="%s" type="%s" placeholder="%s"%s>' % (name, kind, hint, q)
-    t = '<p class="form-hint">%s</p>' % tip if tip else ''
-    return '<div class="field%s"><label>%s%s</label>%s%s</div>' % ((' ' + cls) if cls else '', label, r, inp, t)
+        inp = '<input name="%s" type="%s"%s%s>' % (name, kind, ph_, q)
+    t = ('<p class="err-msg" id="%s-err">Заполните поле</p>' % fid if bad else '') + ('<p class="form-hint" id="%s-tip">%s</p>' % (fid, tip) if tip else '')
+    return '<div class="field%s"><label for="%s">%s%s</label>%s%s</div>' % ((' ' + cls) if cls else '', fid, label, r, inp, t)
 
 
 def seg(label, name, options, cls=''):
-    """Переключатель: options = [(значение, подпись), ...], выбран первый."""
+    """Переключатель: options = [(значение, подпись), ...], выбран первый. Название группы — подпись над ней (aria-labelledby)."""
     o = ''.join('<label><input type="radio" name="%s" value="%s"%s><span>%s</span></label>' % (name, v, ' checked' if i == 0 else '', t)
                 for i, (v, t) in enumerate(options))
-    return ('<div class="field"><span class="field-l">%s</span><div class="seg%s" role="radiogroup" aria-label="%s">%s</div></div>'
-            % (label, (' ' + cls) if cls else '', label, o))
+    return ('<div class="field"><span class="field-l" id="f-%s-l">%s</span><div class="seg%s" role="radiogroup" aria-labelledby="f-%s-l">%s</div></div>'
+            % (name, label, (' ' + cls) if cls else '', name, o))
+
+
+_UID_RE = re.compile(r'\b(for|id|aria-describedby|aria-labelledby)="f-([\w-]+?)(-tip|-err|-l)?"')
+
+
+def unique_ids(html):
+    """Поля с одинаковым именем на одной странице (окно заявки, форма в секции) получают разные id: f-name, f-name-2, …
+    Поле открывает <label for="f-…"> или подпись переключателя id="f-…-l"; id поля, строка под ним и ссылки на них идут следом."""
+    seen, cur = {}, {}
+
+    def fix(m):
+        attr, base, suf = m.group(1), m.group(2), m.group(3) or ''
+        if (attr == 'for' and not suf) or (attr == 'id' and suf == '-l'):
+            seen[base] = seen.get(base, 0) + 1
+            cur[base] = base if seen[base] == 1 else '%s-%d' % (base, seen[base])
+        return '%s="f-%s%s"' % (attr, cur.get(base, base), suf)
+    return _UID_RE.sub(fix, html)
 
 
 _PHONE_F = lambda: field('Телефон', 'phone', True, 'tel', '+7 ___ ___-__-__')
@@ -776,7 +824,7 @@ def ask_fields(extra=''):
             + seg('Как ответить', 'reply', [('call', 'Звонок'), ('chat', 'Мессенджер'), ('mail', 'E-mail')])
             + '<div data-reply="call">%s</div>' % _PHONE_F()
             + '<div data-reply="chat" hidden>%s</div>' % _ROW(
-                '<div class="field"><label>Мессенджер</label><select name="messenger"><option>Telegram</option><option>MAX</option></select></div>',
+                '<div class="field"><label for="f-messenger">Мессенджер</label><select name="messenger" id="f-messenger"><option>Telegram</option><option>MAX</option></select></div>',
                 field('Телефон в мессенджере', 'chat', True, 'tel', '+7 ___ ___-__-__'))
             + '<div data-reply="mail" hidden>%s</div>' % _MAIL_F(True))
 
@@ -817,7 +865,7 @@ FORM_KINDS = {
 OK_TITLES = {'refund': 'Заявление принято', 'ask': 'Вопрос отправлен'}
 
 
-def _agree():
+def agree():
     # согласие и политика — разные документы; открываются в новой вкладке, чтобы не терять заполненную форму
     doc = lambda text, page: '<a href="%s" target="_blank" rel="noopener">%s</a>' % (L(page), text)
     return ('<label class="agree"><input type="checkbox" required> <span>Даю %s в соответствии с %s</span></label>'
@@ -834,22 +882,19 @@ def form_fields(service=None, modal=False, kind=None, fields=None, extra=''):
         return ('<form class="form" novalidate>%s%s<button class="btn btn-primary btn-block" type="submit">%s</button></form>'
                 '<div class="success"><span class="ok"><i class="ms ms-b" data-i="check" aria-hidden="true"></i></span><h3>%s</h3><p class="muted">%s</p>'
                 '<button class="btn btn-secondary" type="button" data-reset>Отправить ещё одну</button></div>'
-                % (body, _agree(), send, OK_TITLES.get(kind, 'Заявка принята'), ok))
-    cert = ('<div class="field only-cert"><label>Номер сертификата</label><input name="cert" placeholder="Например, ДС-000123"></div>'
-            if modal else '')
+                % (body, agree(), send, OK_TITLES.get(kind, 'Заявка принята'), ok))
+    cert = field('Номер сертификата', 'cert', hint='Например, ДС-000123', cls='only-cert') if modal else ''
     hours = 'Свяжемся с вами в течение 30 минут в рабочее время: %s.' % WORK_HOURS
     # владельцу сертификата рабочие часы не показываем: колл-центр принимает обращения круглосуточно
     ok = ('<p class="muted not-cert">%s</p><p class="muted only-cert">Оператор свяжется с вами. Если помощь нужна срочно, позвоните: '
           '<a href="tel:%s">%s</a>, круглосуточно.</p>' % (hours, PHONE_TEL, PHONE) if modal else '<p class="muted">%s</p>' % hours)
     return ('<form class="form" novalidate>%s'
-            '<div class="row2"><div class="field"><label>Имя <i>*</i></label><input name="name" required autocomplete="name"></div>'
-            '<div class="field"><label>Телефон <i>*</i></label><input name="phone" type="tel" placeholder="+7 ___ ___-__-__" required></div></div>'
-            '<div class="field"><label>E-mail</label><input name="email" type="email"></div>%s%s'
-            '<div class="field"><label>Комментарий</label><textarea name="comment" placeholder="Опишите ситуацию или вопрос"></textarea></div>'
+            '%s%s%s%s%s'
             '%s<button class="btn btn-primary btn-block" type="submit">Отправить заявку</button>%s</form>'
             '<div class="success"><span class="ok"><i class="ms ms-b" data-i="check" aria-hidden="true"></i></span><h3>Заявка принята</h3>%s'
             '<button class="btn btn-secondary" type="button" %s>%s</button></div>'
-            % (svc_line(service), ex + extra, cert, _agree(),
+            % (svc_line(service), _ROW(field('Имя', 'name', True, extra=' autocomplete="name"'), _PHONE_F()), _MAIL_F(), ex + extra, cert,
+               field('Комментарий', 'comment', kind='area', hint='Опишите ситуацию или вопрос'), agree(),
                ('<p class="form-hint"><span class="not-cert">Перезваниваем %s. </span>Срочная помощь по сертификату: <a href="tel:%s">%s</a>, круглосуточно</p>'
                 % (WORK_HOURS, PHONE_TEL, PHONE)) if modal else '', ok,
                'data-close' if modal else 'data-reset', 'Закрыть' if modal else 'Отправить ещё одну'))
@@ -858,13 +903,15 @@ def form_fields(service=None, modal=False, kind=None, fields=None, extra=''):
 def modal_html():
     return ('<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-t"><div class="modal-box">'
             '<button class="modal-x" aria-label="Закрыть"><i class="ms ms-b" data-i="close" aria-hidden="true"></i></button><h3 id="modal-t">Оставить заявку</h3>'
-            '<p class="muted" id="modal-s" style="margin-top:.375rem">Перезвоним, ответим на вопросы и поможем подобрать сервис</p>'
-            '<div class="mtabs" role="tablist"><button data-mtab="buy" class="is-active">Хочу подключить сервис</button>'
-            '<button data-mtab="cert">Уже есть сертификат</button><button data-mtab="partner">Партнёрство</button></div>'
-            '<div class="form-wrap fw-main" style="margin-top:1.25rem">%s</div><div class="form-wrap fw-ask" style="margin-top:1.25rem">%s</div>'
-            '<div class="fw-partner" style="margin-top:1.25rem">%s<div class="form-wrap" data-who="sales">%s</div>'
+            '<p class="muted modal-sub" id="modal-s">Перезвоним, ответим на вопросы и поможем подобрать сервис</p>'
+            '<div class="mtabs" role="tablist" aria-label="Вид заявки">%s</div>'
+            '<div class="form-wrap fw-main">%s</div><div class="form-wrap fw-ask">%s</div>'
+            '<div class="fw-partner">%s<div class="form-wrap" data-who="sales">%s</div>'
             '<div class="form-wrap" data-who="contractor" hidden>%s</div></div></div></div>'
-            % (form_fields(modal=True), form_fields(modal=True, kind='ask'),
+            % (''.join('<button type="button" role="tab" data-mtab="%s"%s aria-selected="%s"%s>%s</button>'
+                       % (k, ' class="is-active"' if i == 0 else '', 'true' if i == 0 else 'false', '' if i == 0 else ' tabindex="-1"', t)
+                       for i, (k, t) in enumerate([('buy', 'Хочу подключить сервис'), ('cert', 'Уже есть сертификат'), ('partner', 'Партнёрство')])),
+               form_fields(modal=True), form_fields(modal=True, kind='ask'),
                # вкладка «Партнёрство»: те же формы, что на партнёрских страницах
                seg('Что вы хотите', 'who', [('sales', 'Продавать сервисы'), ('contractor', 'Выполнять услуги')], 'seg-2'),
                form_fields(kind='sales'), form_fields(kind='contractor')))
@@ -928,7 +975,7 @@ def phone_box(number=None, caption='Круглосуточно, бесплатн
 def partner_block(title, lead, points, id=None, alt=False, kicker='Для бизнеса', button=None, card=False):
     """Кнопка ведёт на «Стать партнёром по продажам»: там условия и форма. button — другая кнопка.
     card=True — блок в серой карточке, для белой секции. kicker=None — без надзаголовка."""
-    pts = ''.join('<div class="pt"><span class="ico">%s</span><div><h4>%s</h4><p>%s</p></div></div>' % p for p in points)
+    pts = ''.join('<div class="pt"><span class="ico">%s</span><div><h3 class="h4">%s</h3><p>%s</p></div></div>' % p for p in points)
     inner = ('<div class="partner%s"><div class="it-body">%s<h2>%s</h2>%s'
              '<div class="btns">%s</div></div><div class="grid">%s</div></div>'
              % (' partner-card' if card else '', '<p class="kicker">%s</p>' % kicker if kicker else '', title, '<p class="lead">%s</p>' % lead if lead else '', button or btn('Стать партнёром', L('sales')), pts))
@@ -995,8 +1042,7 @@ def art_figure(label, caption=None, ratio='16x9'):
 
 def art_video(label, caption=None):
     """Видео 16:9 на всю ширину колонки статьи: заглушка с кнопкой play по центру, подпись под ним."""
-    v = ('<div class="ph r-16x9 rich-video" role="img" aria-label="Видео: %s"><span class="ph-play" role="button" tabindex="0" aria-label="Смотреть видео">%s</span></div>'
-         % (label.replace('"', '&quot;'), I('play_arrow', 'fill')))
+    v = '<div class="ph r-16x9 rich-video" role="group" aria-label="Видео: %s">%s</div>' % (label.replace('"', '&quot;'), play_btn())
     return '<figure class="rich-fig">%s%s</figure>' % (v, '<figcaption>%s</figcaption>' % caption if caption else '')
 
 

@@ -1,139 +1,199 @@
-/* МСГ — прототип, интерактив. Без зависимостей. */
+/* МСГ — дизайн, интерактив. Без зависимостей.
+   Файл разбит на независимые блоки по компонентам: каждый в своей функции (function () { … })(),
+   блок можно убрать, если компонента на сайте нет. Порядок: якоря и подменю, окно заявки и формы, видео, аккордеоны,
+   список городов, вкладки, копирование, слайдеры, библиотека секций (только для команды), калькулятор выплаты,
+   шапка, пагинация, содержание статьи. */
+
+/* ---------- Якоря внутри страницы и подсветка подменю ---------- */
 (function () {
   'use strict';
-  var pages = document.querySelectorAll('.page[data-page]');
-  var SPA = pages.length > 1;
-
-  function activeRoot() {
-    if (!SPA) return document;
-    return document.querySelector('.page[data-page]:not([hidden])') || document;
-  }
-
-  /* ---------- Роутер (только в одностраничной сборке) ---------- */
-  function route() {
-    if (!SPA) return;
-    var h = location.hash.replace(/^#\/?/, '');
-    var name = h.split('/')[0] || 'services';
-    var target = document.querySelector('.page[data-page="' + name + '"]') || document.querySelector('.page[data-page="services"]');
-    pages.forEach(function (p) { p.hidden = (p !== target); });
-    document.title = target.getAttribute('data-title') || document.title;
-    window.scrollTo(0, 0);
-    closeMenus();
-    initSubnav();
-  }
-  if (SPA) { window.addEventListener('hashchange', route); }
-
-  /* ---------- Якоря внутри страницы ---------- */
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]');
     if (!a) return;
     var href = a.getAttribute('href');
-    if (href === '#' ) { e.preventDefault(); return; }
-    if (href.indexOf('#/') === 0) return; // переход между страницами
-    var el = activeRoot().querySelector(href);
-    if (el) {
-      e.preventDefault();
-      var root = activeRoot();
-      var hdr = root.querySelector('.hx'), sn = root.querySelector('.subnav'), top = el.getBoundingClientRect().top;
-      // шапка прячется при прокрутке вниз и появляется при прокрутке вверх: место под неё нужно только по пути вверх
-      var y = top + window.pageYOffset - (hdr && top < 0 ? hdr.offsetHeight : 0) - (sn ? sn.offsetHeight : 0) - 8;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
+    if (href === '#') { e.preventDefault(); return; }
+    var el = document.getElementById(href.slice(1));
+    if (!el) return;
+    e.preventDefault();
+    var hdr = document.querySelector('.hx'), sn = document.querySelector('.subnav'), top = el.getBoundingClientRect().top;
+    // шапка прячется при прокрутке вниз и появляется при прокрутке вверх: место под неё нужно только по пути вверх
+    var y = top + window.pageYOffset - (hdr && top < 0 ? hdr.offsetHeight : 0) - (sn ? sn.offsetHeight : 0) - 8;
+    window.scrollTo({ top: y, behavior: 'smooth' });
   });
 
-  /* ---------- Подсветка якорного подменю ---------- */
-  var io;
-  function initSubnav() {
-    if (io) io.disconnect();
-    var root = activeRoot();
-    var links = root.querySelectorAll('.subnav a.sn');
-    if (!links.length || !('IntersectionObserver' in window)) return;
-    var map = {};
-    links.forEach(function (l) { var t = root.querySelector(l.getAttribute('href')); if (t) map[t.id] = l; });
-    io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting && map[en.target.id]) {
-          links.forEach(function (l) { l.classList.remove('is-active'); });
-          map[en.target.id].classList.add('is-active');
-          revealSubnavLink(map[en.target.id]);
-        }
-      });
-    }, { rootMargin: '-200px 0px -60% 0px' });
-    Object.keys(map).forEach(function (id) { io.observe(root.querySelector('#' + CSS.escape(id))); });
-    initSubnavFade(root);
-  }
+  var links = document.querySelectorAll('.subnav a.sn');
   /* активный пункт всегда в зоне видимости ленты */
-  function revealSubnavLink(link) {
+  function reveal(link) {
     var strip = link.parentElement;
     if (strip.scrollWidth <= strip.clientWidth) return;
     var s = strip.getBoundingClientRect(), l = link.getBoundingClientRect();
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     strip.scrollBy({ left: l.left - s.left - (s.width - l.width) / 2, behavior: reduce ? 'auto' : 'smooth' });
   }
-  /* затухание по краям ленты показывает, что пункты есть за пределами экрана */
-  function initSubnavFade(root) {
-    root.querySelectorAll('.subnav').forEach(function (nav) {
-      var strip = nav.querySelector('.wrap');
-      function sync() {
-        nav.classList.toggle('more-l', strip.scrollLeft > 1);
-        nav.classList.toggle('more-r', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1);
-      }
-      if (!nav._fade) {
-        nav._fade = true;
-        strip.addEventListener('scroll', sync, { passive: true });
-        window.addEventListener('resize', sync);
-        /* стрелки для мыши: сдвигают ленту на две трети ширины; видны только при мыши (06-responsive.css) */
-        ['l', 'r'].forEach(function (side) {
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'sn-arr ' + side;
-          b.setAttribute('aria-label', side === 'l' ? 'Предыдущие разделы' : 'Следующие разделы');
-          b.innerHTML = '<i class="ms" data-i="' + (side === 'l' ? 'chevron_left' : 'chevron_right') + '" aria-hidden="true"></i>';
-          b.addEventListener('click', function () {
-            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            strip.scrollBy({ left: (side === 'l' ? -1 : 1) * strip.clientWidth * 2 / 3, behavior: reduce ? 'auto' : 'smooth' });
-          });
-          nav.appendChild(b);
-        });
-      }
-      sync();
+  if (links.length && 'IntersectionObserver' in window) {
+    var map = {};
+    links.forEach(function (l) { var t = document.getElementById(l.getAttribute('href').slice(1)); if (t) map[t.id] = l; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && map[en.target.id]) {
+          links.forEach(function (l) { l.classList.remove('is-active'); });
+          map[en.target.id].classList.add('is-active');
+          reveal(map[en.target.id]);
+        }
+      });
+    }, { rootMargin: '-200px 0px -60% 0px' });
+    Object.keys(map).forEach(function (id) { io.observe(document.getElementById(id)); });
+  }
+  /* затухание по краям ленты показывает, что пункты есть за пределами экрана; для мыши — стрелки по краям */
+  document.querySelectorAll('.subnav').forEach(function (nav) {
+    var strip = nav.querySelector('.wrap');
+    function sync() {
+      nav.classList.toggle('more-l', strip.scrollLeft > 1);
+      nav.classList.toggle('more-r', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1);
+    }
+    strip.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    /* стрелки сдвигают ленту на две трети ширины; видны только при мыши (06-responsive.css) */
+    ['l', 'r'].forEach(function (side) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sn-arr ' + side;
+      b.setAttribute('aria-label', side === 'l' ? 'Предыдущие разделы' : 'Следующие разделы');
+      b.innerHTML = '<i class="ms" data-i="' + (side === 'l' ? 'chevron_left' : 'chevron_right') + '" aria-hidden="true"></i>';
+      b.addEventListener('click', function () {
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        strip.scrollBy({ left: (side === 'l' ? -1 : 1) * strip.clientWidth * 2 / 3, behavior: reduce ? 'auto' : 'smooth' });
+      });
+      nav.appendChild(b);
     });
+    sync();
+  });
+})();
+
+/* ---------- Окно заявки и формы ---------- */
+(function () {
+  'use strict';
+  /* показать части формы, у которых в атрибуте attr есть value (способ ответа, вид партнёрской заявки) */
+  function showParts(root, attr, value) {
+    root.querySelectorAll('[' + attr + ']').forEach(function (x) { x.hidden = x.getAttribute(attr).split(' ').indexOf(value) < 0; });
   }
 
-  /* ---------- Модальное окно «Оставить заявку» ---------- */
+  /* Ошибка поля: красная рамка (.field.err), текст «Заполните поле» под полем (.err-msg), aria-invalid и aria-describedby.
+     Снимается, как только поле заполнено. У галочки согласия текста нет: фокус переходит на неё */
+  function describe(inp, id, on) {
+    var ids = (inp.getAttribute('aria-describedby') || '').split(' ').filter(function (x) { return x && x !== id; });
+    if (on) ids.push(id);
+    if (ids.length) inp.setAttribute('aria-describedby', ids.join(' ')); else inp.removeAttribute('aria-describedby');
+  }
+  function setErr(inp, bad) {
+    if (bad) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
+    var field = inp.closest('.field');
+    if (!field) return;
+    field.classList.toggle('err', bad);
+    var msg = field.querySelector('.err-msg'), id = (inp.id || inp.name) + '-err';
+    if (bad && !msg) {
+      msg = document.createElement('p');
+      msg.className = 'err-msg';
+      msg.id = id;
+      msg.textContent = 'Заполните поле';
+      inp.insertAdjacentElement('afterend', msg);
+    }
+    if (!bad && msg) msg.remove();
+    describe(inp, id, bad);
+  }
+  function isEmpty(inp) { return inp.type === 'checkbox' ? !inp.checked : !inp.value.trim(); }
+  function clearErrors(root) {
+    root.querySelectorAll('[aria-invalid="true"]').forEach(function (x) { setErr(x, false); });
+  }
+
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest('form.form');
+    if (!f) return;
+    e.preventDefault();
+    var first = null;
+    f.querySelectorAll('[required]').forEach(function (inp) {
+      if (!inp.offsetParent) return; // поле скрыто (другая вкладка окна, другой способ ответа)
+      var bad = isEmpty(inp);
+      setErr(inp, bad);
+      if (bad && !first) first = inp;
+    });
+    if (first) { first.focus(); return; }
+    // заявление на возврат: номер и дата, чтобы у клиента осталось подтверждение (в прототипе номер условный)
+    var ref = f.parentElement.querySelector('[data-ref]');
+    if (ref) ref.textContent = 'Заявление № ' + String(Date.now()).slice(-6) + ' от ' + new Date().toLocaleDateString('ru-RU') + '. ';
+    f.parentElement.classList.add('is-done');
+  });
+  function recheck(e) {
+    var inp = e.target;
+    if (inp.getAttribute && inp.getAttribute('aria-invalid') === 'true' && !isEmpty(inp)) setErr(inp, false);
+  }
+  document.addEventListener('input', recheck);
+  document.addEventListener('change', recheck);
+  document.addEventListener('click', function (e) {
+    var r = e.target.closest('[data-reset]');
+    if (r) { var w = r.closest('.form-wrap'); if (w) w.classList.remove('is-done'); }
+  });
+
+  /* части формы: способ ответа, вид партнёрской заявки; возврат: «Не помню номер» отключает поле номера */
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.name === 'reply') showParts(t.closest('form'), 'data-reply', t.value);
+    if (t.name === 'who') showParts(t.closest('.fw-partner'), 'data-who', t.value);
+    if (t.matches('[data-nocert]')) {
+      var inp = t.closest('form').querySelector('input[name="cert"]');
+      inp.disabled = t.checked;
+      inp.required = !t.checked;
+      if (t.checked) { inp.value = ''; setErr(inp, false); }
+    }
+  });
+
+  /* кнопка подставляет вариант в список формы на странице: data-pick="имя поля=вариант" */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pick]');
+    if (!b) return;
+    var p = b.getAttribute('data-pick').split('='), s = document.querySelector('main select[name="' + p[0] + '"]');
+    if (s) s.value = p[1];
+  });
+
+  /* ----- Окно «Оставить заявку»: открывает любая кнопка с data-modal ----- */
   var modal = document.getElementById('modal');
-  var opened = null; // чем открыли окно: вкладка, заголовок, сервис
+  if (!modal) return;
+  var box = modal.querySelector('.modal-box');
+  var tabs = [].slice.call(modal.querySelectorAll('.mtabs [role="tab"]'));
+  var opened = null;  // чем открыли окно: вкладка, заголовок, сервис
+  var back = null;    // кнопка, которая открыла окно: на неё возвращается фокус после закрытия
   var MODAL_TEXT = {
-    buy: ['Оставить заявку', 'Перезвоним, ответим на\u00a0вопросы и\u00a0поможем подобрать сервис'],
-    cert: ['Получить помощь', 'Укажите номер сертификата, и\u00a0мы организуем помощь'],
-    partner: ['Стать партнёром', 'Сервисный отдел МСГ свяжется с\u00a0вами и\u00a0обсудит условия'],
-    ask: ['Задать вопрос', 'Ответим удобным для\u00a0вас способом']
+    buy: ['Оставить заявку', 'Перезвоним, ответим на вопросы и поможем подобрать сервис'],
+    cert: ['Получить помощь', 'Укажите номер сертификата, и мы организуем помощь'],
+    partner: ['Стать партнёром', 'Сервисный отдел МСГ свяжется с вами и обсудит условия'],
+    ask: ['Задать вопрос', 'Ответим удобным для вас способом']
   };
   function setMode(mode) {
-    var box = modal.querySelector('.modal-box');
     box.classList.toggle('mode-cert', mode === 'cert');
     box.classList.toggle('mode-partner', mode === 'partner');
+    box.classList.toggle('mode-ask', mode === 'ask');
     // «Партнёрство»: вид заявки задаёт кнопка, которой открыли окно
     if (mode === 'partner' && opened && opened.who) {
       var r = modal.querySelector('input[name="who"][value="' + opened.who + '"]');
-      r.checked = true;
-      showParts(modal.querySelector('.fw-partner'), 'data-who', r.value);
+      if (r) { r.checked = true; showParts(modal.querySelector('.fw-partner'), 'data-who', r.value); }
     }
-    box.classList.toggle('mode-ask', mode === 'ask');
     // заголовок окна — текст нажатой кнопки; после переключения вкладки — название действия
     modal.querySelector('#modal-t').textContent = (opened && opened.tab === mode && opened.title) || MODAL_TEXT[mode][0];
     modal.querySelector('#modal-s').textContent = mode === 'buy' && opened && opened.service
       ? 'Перезвоним, ответим на вопросы и назовём точную цену' : MODAL_TEXT[mode][1];
-    modal.querySelectorAll('.mtabs button').forEach(function (b) {
+    // вкладки: выбранная в порядке Tab, остальные — стрелками (шаблон WAI для вкладок)
+    tabs.forEach(function (b) {
       var on = b.getAttribute('data-mtab') === mode;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
     });
   }
-  function openModal(opts) {
+  function openModal(opts, from) {
     opts = opts || {};
+    back = from || document.activeElement;
     modal.querySelectorAll('.form-wrap').forEach(function (w) { w.classList.remove('is-done'); });
-    modal.querySelectorAll('.field.err').forEach(function (f) { f.classList.remove('err'); });
+    clearErrors(modal);
     opened = { tab: opts.tab || 'buy', title: opts.title, service: opts.service, who: opts.who };
     setMode(opened.tab);
 
@@ -149,93 +209,79 @@
     });
     // дополнительные поля, которые нужны этому сервису
     var need = (opts.fields || '').split(' ');
-    modal.querySelectorAll('.extras').forEach(function (box) {
-      box.hidden = !opts.fields;
-      box.querySelectorAll('[data-extra]').forEach(function (x) { x.hidden = need.indexOf(x.getAttribute('data-extra')) < 0; });
+    modal.querySelectorAll('.extras').forEach(function (x) {
+      x.hidden = !opts.fields;
+      x.querySelectorAll('[data-extra]').forEach(function (y) { y.hidden = need.indexOf(y.getAttribute('data-extra')) < 0; });
     });
     if (opts.city) modal.querySelectorAll('input[name="city"]').forEach(function (x) { x.value = opts.city; });
     modal.classList.add('is-open');
-    document.body.style.overflow = 'hidden';
+    // страница под окном недоступна для фокуса и диктора; прокрутка заблокирована без сдвига (место под полосу прокрутки остаётся)
+    document.querySelectorAll('.page').forEach(function (p) { p.inert = true; });
+    document.documentElement.classList.add('modal-lock');
     setTimeout(function () {
       var f = modal.querySelector(opened.tab === 'ask' ? '.fw-ask input[name="name"]' : opened.tab === 'partner' ? 'input[name="who"]:checked' : '.fw-main input[name="name"]');
       if (f) f.focus();
     }, 30);
   }
-  function closeModal() { modal.classList.remove('is-open'); document.body.style.overflow = ''; }
+  function closeModal() {
+    if (!modal.classList.contains('is-open')) return;
+    modal.classList.remove('is-open');
+    document.querySelectorAll('.page').forEach(function (p) { p.inert = false; });
+    document.documentElement.classList.remove('modal-lock');
+    if (back && document.contains(back)) back.focus();
+    back = null;
+  }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-modal]');
     if (t) {
       e.preventDefault();
       openModal({ tab: t.getAttribute('data-modal-tab'), service: t.getAttribute('data-modal-service'), tariff: t.getAttribute('data-modal-tariff'),
         fields: t.getAttribute('data-modal-fields'), title: t.textContent.trim(), city: t.getAttribute('data-modal-city'),
-        promo: t.getAttribute('data-modal-promo'), who: t.getAttribute('data-modal-who') });
+        promo: t.getAttribute('data-modal-promo'), who: t.getAttribute('data-modal-who') }, t);
       return;
     }
-    if (e.target === modal || e.target.closest('.modal-x') || e.target.closest('[data-close]')) closeModal();
-    var mt = e.target.closest('.mtabs button');
+    if (e.target === modal || e.target.closest('.modal-x') || e.target.closest('#modal [data-close]')) { closeModal(); return; }
+    var mt = e.target.closest('.mtabs [role="tab"]');
     if (mt) setMode(mt.getAttribute('data-mtab'));
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
-
-  /* ---------- Формы: проверка и состояние успеха ---------- */
-  document.addEventListener('submit', function (e) {
-    var f = e.target.closest('form.form');
-    if (!f) return;
-    e.preventDefault();
-    var ok = true;
-    f.querySelectorAll('[required]').forEach(function (inp) {
-      if (!inp.offsetParent) return; // поле скрыто (другая вкладка окна)
-      var field = inp.closest('.field');
-      var bad = inp.type === 'checkbox' ? !inp.checked : !inp.value.trim();
-      if (field) field.classList.toggle('err', bad);
-      if (bad) ok = false;
-    });
-    if (!ok) { var first = f.querySelector('.err input, .err textarea, .err select, input[type=checkbox][required]:not(:checked)'); if (first) first.focus(); return; }
-    // заявление на возврат: номер и дата, чтобы у клиента осталось подтверждение (в прототипе номер условный)
-    var ref = f.parentElement.querySelector('[data-ref]');
-    if (ref) ref.textContent = 'Заявление №\u00a0' + String(Date.now()).slice(-6) + ' от\u00a0' + new Date().toLocaleDateString('ru-RU') + '. ';
-    f.parentElement.classList.add('is-done');
-  });
-  document.addEventListener('click', function (e) {
-    var r = e.target.closest('[data-reset]');
-    if (r) { var w = r.closest('.form-wrap'); if (w) w.classList.remove('is-done'); }
-  });
-
-  /* ---------- Форма вопроса: контактное поле зависит от способа ответа ---------- */
-  function showParts(root, attr, value) {
-    root.querySelectorAll('[' + attr + ']').forEach(function (x) { x.hidden = x.getAttribute(attr).split(' ').indexOf(value) < 0; });
-  }
-  document.addEventListener('change', function (e) {
-    var t = e.target;
-    if (t.name === 'reply') showParts(t.closest('form'), 'data-reply', t.value);
-    if (t.name === 'who') showParts(t.closest('.fw-partner'), 'data-who', t.value); // окно «Партнёрство»: продавать или выполнять
-    // возврат: «Не помню номер» отключает поле номера
-    if (t.matches('[data-nocert]')) {
-      var inp = t.closest('form').querySelector('input[name="cert"]');
-      inp.disabled = t.checked;
-      inp.required = !t.checked;
-      if (t.checked) { inp.value = ''; inp.closest('.field').classList.remove('err'); }
+  document.addEventListener('keydown', function (e) {
+    if (!modal.classList.contains('is-open')) return;
+    if (e.key === 'Escape') { closeModal(); return; }
+    // вкладки окна: стрелки, Home и End переключают и переводят фокус
+    var cur = tabs.indexOf(e.target), n = tabs.length;
+    if (cur >= 0 && /^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)) {
+      e.preventDefault();
+      var i = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (cur + (e.key === 'ArrowRight' ? 1 : -1) + n) % n;
+      setMode(tabs[i].getAttribute('data-mtab'));
+      tabs[i].focus();
+      return;
     }
+    // ловушка фокуса: Tab с последнего элемента окна — на первый, Shift+Tab с первого — на последний
+    if (e.key !== 'Tab') return;
+    var list = [].filter.call(box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'),
+      function (x) { return x.offsetParent && x.tabIndex >= 0 && !(x.type === 'radio' && !x.checked); });
+    if (!list.length) return;
+    var first = list[0], last = list[list.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !box.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !box.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
   });
+})();
 
-  /* ---------- Кнопка подставляет вариант в список формы: data-pick="имя поля=вариант" ---------- */
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-pick]');
-    if (!b) return;
-    var p = b.getAttribute('data-pick').split('=');
-    activeRoot().querySelector('main select[name="' + p[0] + '"]').value = p[1];
-  });
-
-  /* ---------- Hero с видео: запуск по клику (в прототипе — только смена состояния кнопки) ---------- */
+/* ---------- Видео: запуск по кнопке play (в дизайне — только смена состояния кнопки) ---------- */
+(function () {
+  'use strict';
   document.addEventListener('click', function (e) {
     var p = e.target.closest('.hero-video .ph-play');
     if (!p) return;
-    var box = p.closest('.hero-video');
-    var on = box.classList.toggle('is-playing');
-    p.innerHTML = on ? '<i class="ms ms-fill" data-i="pause" aria-hidden="true"></i>' : '<i class="ms ms-fill" data-i="play_arrow" aria-hidden="true"></i>';
+    var on = p.closest('.hero-video').classList.toggle('is-playing');
+    p.innerHTML = '<i class="ms ms-fill" data-i="' + (on ? 'pause' : 'play_arrow') + '" aria-hidden="true"></i>';
     p.setAttribute('aria-label', on ? 'Пауза' : 'Смотреть видео');
   });
-  /* ---------- Мобильное меню: открыт один раздел ---------- */
+})();
+
+/* ---------- Аккордеоны: в мобильном меню открыт один раздел; «Раскрыть все» и «Закрыть все» ---------- */
+(function () {
+  'use strict';
   document.addEventListener('toggle', function (e) {
     var d = e.target;
     if (d.tagName !== 'DETAILS' || !d.open) return;
@@ -243,8 +289,6 @@
     if (!grp) return;
     grp.querySelectorAll(':scope > details').forEach(function (x) { if (x !== d) x.open = false; });
   }, true);
-
-  /* ---------- Аккордеон: «Раскрыть все» и «Закрыть все» ---------- */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-acc-all]');
     if (!b) return;
@@ -260,20 +304,40 @@
     var all = box.querySelectorAll('.acc details').length, on = box.querySelectorAll('.acc details[open]').length;
     box.querySelectorAll('[data-acc-all]').forEach(function (b) { b.disabled = on === (b.getAttribute('data-acc-all') === 'open' ? all : 0); });
   }, true);
+})();
 
-  /* ---------- География: «Показать все города» ---------- */
+/* ---------- Список городов (geography): длинные списки из файла данных, «Показать все города», поиск, выбранный город ---------- */
+(function () {
+  'use strict';
+  /* длинные списки лежат в _shared/assets/cities.js (window.MSG_CITIES), в странице — пустой <ul data-cities="ключ"> */
+  var DATA = window.MSG_CITIES || {};
+  document.querySelectorAll('ul[data-cities]').forEach(function (ul) {
+    var pick = ul.hasAttribute('data-pick');
+    (DATA[ul.getAttribute('data-cities')] || []).forEach(function (city) {
+      var li = document.createElement('li');
+      if (pick) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('data-city', '');
+        b.setAttribute('aria-pressed', 'false');
+        b.textContent = city;
+        li.appendChild(b);
+      } else li.textContent = city;
+      ul.appendChild(li);
+    });
+  });
+
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-more]');
     if (!b) return;
-    var l = b.closest('.geo-wrap').querySelector('.cities');
-    l.classList.remove('more'); b.remove();
+    b.closest('.geo-wrap').querySelector('.cities').classList.remove('more');
+    b.remove();
   });
 
-  /* ---------- География: поле «Ваш город» показывает, какие услуги там есть ---------- */
-  // exact — клик по городу в списке: только этот город, без похожих
+  /* поле «Ваш город» показывает, какие услуги там есть; exact — клик по городу в списке: только этот город, без похожих */
   function geoShow(sec, value, exact) {
     var res = sec.querySelector('.geo-res'), pick = sec.querySelector('.geo-pick');
-    var norm = function (s) { return s.toLowerCase().replace(/ё/g, 'е').replace(/\u00a0/g, ' ').trim(); };
+    var norm = function (s) { return s.toLowerCase().replace(/ё/g, 'е').replace(/ /g, ' ').trim(); };
     var q = norm(value);
     res.textContent = '';
     if (q.length < 2) return;
@@ -308,36 +372,48 @@
     if (!list.length) {
       var none = document.createElement('div'), p = document.createElement('p'), act = sec.querySelector('.geo-btn .btn');
       none.className = 'geo-hit geo-none';
-      p.textContent = 'В\u00a0этом городе услуги нет';
+      p.textContent = 'В этом городе услуги нет';
       none.appendChild(p);
       if (act) none.appendChild(act.cloneNode(true));
       res.appendChild(none);
     }
   }
+  function clearPicked(sec) {
+    sec.querySelectorAll('[data-city].is-picked').forEach(function (b) { b.classList.remove('is-picked'); b.setAttribute('aria-pressed', 'false'); });
+  }
   document.addEventListener('input', function (e) {
-    if (e.target.matches('[data-geo-find]')) geoShow(e.target.closest('section'), e.target.value);
+    if (!e.target.matches('[data-geo-find]')) return;
+    var sec = e.target.closest('section');
+    clearPicked(sec);
+    geoShow(sec, e.target.value);
   });
+  /* клик по городу: карточка города; повторный клик по выбранному закрывает её */
   document.addEventListener('click', function (e) {
     var c = e.target.closest('[data-city]');
     if (!c) return;
-    var sec = c.closest('section'), name = c.textContent.replace(/ /g, ' ');
-    sec.querySelector('[data-geo-find]').value = name;
+    var sec = c.closest('section'), find = sec.querySelector('[data-geo-find]');
+    if (c.classList.contains('is-picked')) {
+      clearPicked(sec);
+      find.value = '';
+      sec.querySelector('.geo-res').textContent = '';
+      return;
+    }
+    clearPicked(sec);
+    c.classList.add('is-picked'); c.setAttribute('aria-pressed', 'true');
+    var name = c.textContent.replace(/ /g, ' ');
+    find.value = name;
     geoShow(sec, name, true);
-    sec.querySelector('.geo-res .btn').focus({ preventScroll: true });
+    var go = sec.querySelector('.geo-res .btn');
+    if (go) go.focus({ preventScroll: true });
     // карточка города выше списка: если она не видна, прокручиваем к заголовку секции
     var head = sec.querySelector('.sec-head');
     if (head.getBoundingClientRect().top < parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) head.scrollIntoView({ behavior: 'smooth' });
   });
+})();
 
-  /* ---------- Вкладки страницы: ссылка с якорем открывает нужную ---------- */
-  function openPageTab() {
-    var b = location.hash && document.querySelector('.page-tabs [data-tab-id="' + location.hash.slice(1) + '"]');
-    if (b) b.click();
-  }
-  window.addEventListener('hashchange', openPageTab);
-  setTimeout(openPageTab, 0);
-
-  /* ---------- Вкладки-чипы ---------- */
+/* ---------- Вкладки: чипы [data-tabs], ссылка с якорем открывает вкладку страницы, вкладки тарифов на телефоне ---------- */
+(function () {
+  'use strict';
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tabs] [data-tab]');
     if (!b) return;
@@ -351,33 +427,46 @@
       x.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     box.querySelectorAll('[data-panel]').forEach(function (p) { if (own(p)) p.hidden = p.getAttribute('data-panel') !== k; });
+    // вкладки тарифов на телефоне: выбранная прокручивается в середину ленты; страница остаётся на месте
+    if (b.closest('.tf-tabs')) {
+      var bar = b.parentNode;
+      bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+    }
   });
+  function openPageTab() {
+    var b = location.hash && document.querySelector('.page-tabs [data-tab-id="' + location.hash.slice(1) + '"]');
+    if (b) b.click();
+  }
+  window.addEventListener('hashchange', openPageTab);
+  setTimeout(openPageTab, 0);
+})();
 
-  /* ---------- Вкладки тарифов на телефоне: выбранная вкладка прокручивается в середину ленты вкладок.
-     Страница остаётся на месте: подписи строк не меняются, меняются только значения ---------- */
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('.tf-tabs [data-tab]');
-    if (!b) return;
-    var bar = b.parentNode;
-    bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
-  });
-
-  /* ---------- Реквизиты: копирование ---------- */
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-copy]');
-    if (!b || !navigator.clipboard) return;
-    var label = b.dataset.label || (b.dataset.label = b.textContent);
-    var text = Array.prototype.map.call(b.closest('section').querySelectorAll('.dt-line'), function (r) {
+/* ---------- Копирование: data-copy="текст" копирует текст; пустой data-copy — строки таблицы рядом с кнопкой
+   («Название: значение»): строки .dt-line секции («Таблица условий») или .ct-req блока («Контакты», реквизиты) ---------- */
+(function () {
+  'use strict';
+  function rows(b) {
+    var scope = b.closest('.ct-row') || b.closest('section') || document;
+    return Array.prototype.map.call(scope.querySelectorAll('.dt-line, .ct-req'), function (r) {
       var c = Array.prototype.map.call(r.children, function (x) { return x.textContent.trim(); });
       return c[0] + ': ' + c.slice(1).join(', ');
     }).join('\n');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]');
+    if (!b || !navigator.clipboard) return;
+    var text = b.getAttribute('data-copy') || rows(b);
+    var t = b.querySelector('span') || b, label = t.dataset.label || (t.dataset.label = t.textContent);
     navigator.clipboard.writeText(text).then(function () {
-      b.textContent = 'Скопировано';
-      setTimeout(function () { b.textContent = label; }, 2000);
+      t.textContent = 'Скопировано';
+      setTimeout(function () { t.textContent = label; }, 2000);
     });
   });
+})();
 
-  /* ---------- Слайдеры ---------- */
+/* ---------- Слайдеры ---------- */
+(function () {
+  'use strict';
   function initSlider(s) {
     var track = s.querySelector('.slider-track');
     var prev = s.querySelector('.slider-prev'), next = s.querySelector('.slider-next');
@@ -417,9 +506,12 @@
   var sliders = document.querySelectorAll('.slider');
   sliders.forEach(initSlider);
   window.addEventListener('resize', function () { sliders.forEach(function (s) { s._build && s._build(); }); });
-  if (SPA) { window.addEventListener('hashchange', function () { setTimeout(function () { sliders.forEach(function (s) { s._build && s._build(); }); }, 0); }); }
+})();
 
-  /* ---------- Библиотека секций: ярлыки-пометки вместо карточек в потоке ---------- */
+/* ---------- Библиотека секций (страница library, только для команды): ярлыки и окно «Настройки», схлопывание отступов ---------- */
+(function () {
+  'use strict';
+  if (!document.querySelector('main > .ann')) return;
   function closeAnnPops(except) {
     document.querySelectorAll('.ann-pop.is-open').forEach(function (p) {
       if (p === except) return;
@@ -584,52 +676,27 @@
     });
     joinSections(m);
   });
-
-  /* ---------- Старт ---------- */
-  if (SPA) route(); else initSubnav();
 })();
 
-/* Калькулятор выплаты: процент от суммы, но не больше лимита тарифа */
-document.querySelectorAll('[data-payout]').forEach(function (box) {
-  var pct = +box.dataset.payout, input = box.querySelector('input');
-  function rub(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0₽'; }
-  function draw() {
-    var base = Math.round(input.value * pct / 100);
-    var debt = (input.value === input.max ? 'от ' : '') + rub(+input.value); // правый край — эта сумма и больше
-    box.querySelector('output').textContent = debt;
-    input.setAttribute('aria-valuetext', debt);
-    box.querySelectorAll('[data-limit]').forEach(function (el) {
-      var lim = +el.dataset.limit;
-      el.querySelector('b').textContent = rub(Math.min(base, lim));
-      el.querySelector('small').textContent = base >= lim ? 'Максимум тарифа' : pct + '% ' + box.dataset.of;
-    });
-  }
-  input.addEventListener('input', draw);
-  draw();
-});
-
-/* ---------- Список городов: выбранный город в списке ---------- */
+/* ---------- Калькулятор выплаты («Финансовый защитник»): процент от суммы, но не больше лимита тарифа ---------- */
 (function () {
-  function clearPicked(sec) {
-    sec.querySelectorAll('[data-city].is-picked').forEach(function (b) { b.classList.remove('is-picked'); b.setAttribute('aria-pressed', 'false'); });
-  }
-  // фаза перехвата: срабатывает раньше общего обработчика [data-city]; повторный клик по выбранному городу закрывает карточку города
-  document.addEventListener('click', function (e) {
-    var c = e.target.closest('.geo [data-city]');
-    if (!c) return;
-    var sec = c.closest('section');
-    if (c.classList.contains('is-picked')) {
-      e.stopImmediatePropagation();
-      clearPicked(sec);
-      sec.querySelector('[data-geo-find]').value = '';
-      sec.querySelector('.geo-res').textContent = '';
-      return;
+  'use strict';
+  document.querySelectorAll('[data-payout]').forEach(function (box) {
+    var pct = +box.dataset.payout, input = box.querySelector('input');
+    function rub(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0₽'; }
+    function draw() {
+      var base = Math.round(input.value * pct / 100);
+      var debt = (input.value === input.max ? 'от ' : '') + rub(+input.value); // правый край — эта сумма и больше
+      box.querySelector('output').textContent = debt;
+      input.setAttribute('aria-valuetext', debt);
+      box.querySelectorAll('[data-limit]').forEach(function (el) {
+        var lim = +el.dataset.limit;
+        el.querySelector('b').textContent = rub(Math.min(base, lim));
+        el.querySelector('small').textContent = base >= lim ? 'Максимум тарифа' : pct + '% ' + box.dataset.of;
+      });
     }
-    clearPicked(sec);
-    c.classList.add('is-picked'); c.setAttribute('aria-pressed', 'true');
-  }, true);
-  document.addEventListener('input', function (e) {
-    if (e.target.matches('.geo [data-geo-find]')) clearPicked(e.target.closest('section'));
+    input.addEventListener('input', draw);
+    draw();
   });
 })();
 
@@ -885,40 +952,19 @@ document.querySelectorAll('[data-payout]').forEach(function (box) {
   all();
 })();
 
-/* ---------- «Контакты» (contact_rows): копирование почты и реквизитов ---------- */
-document.addEventListener('click', function (e) {
-  var b = e.target.closest('[data-copy-text],[data-copy-req]');
-  if (!b || !navigator.clipboard) return;
-  var text = b.dataset.copyText || Array.prototype.map.call(b.closest('.ct-row').querySelectorAll('.ct-req'), function (r) {
-    return r.querySelector('dt').textContent.trim() + ': ' + r.querySelector('dd').textContent.trim();
-  }).join('\n');
-  var t = b.querySelector('span') || b, label = t.dataset.label || (t.dataset.label = t.textContent);
-  navigator.clipboard.writeText(text).then(function () {
-    t.textContent = 'Скопировано';
-    setTimeout(function () { t.textContent = label; }, 2000);
-  });
-});
-
-/* ---------- Пагинация (по гайду Контура): номера, «Дальше», Ctrl + ← / → (на Mac ⌥), стрелки двигают фокус по номерам ---------- */
+/* ---------- Пагинация (по гайду Контура): номера, «Дальше», Ctrl + ← / → (на Mac ⌥), стрелки двигают фокус по номерам ----------
+   Какие номера показывать, считает только сборка (pager_items в blocks.py): в data-items раскладка для каждой выбранной страницы,
+   через «|», многоточие — «-». Скрипт своего расчёта не делает, только перерисовывает. На сайте номера рисует сервер. */
 (function () {
-  function items(cur, total) { /* тот же расчёт, что pager_items в blocks.py */
-    var r = [], i, lo, hi;
-    if (total <= 7 || (total === 8 && (cur === 4 || cur === 5))) { for (i = 1; i <= total; i++) r.push(i); return r; }
-    lo = Math.max(1, cur - 2); hi = Math.min(total, cur + 2);
-    if (cur <= 3) { lo = 1; hi = 5; } else if (cur >= total - 2) { lo = total - 4; hi = total; }
-    if (lo >= 3) r.push(1, null); else if (lo === 2) r.push(1);
-    for (i = lo; i <= hi; i++) r.push(i);
-    if (hi <= total - 2) r.push(null, total); else if (hi === total - 1) r.push(total);
-    return r;
-  }
+  'use strict';
   function ico(n) { return '<i class="ms" data-i="' + n + '" aria-hidden="true"></i>'; }
   function render(nav, cur) {
     var total = +nav.dataset.total;
     nav.dataset.cur = cur;
     var keys = '<span class="pg-keys" aria-hidden="true">' + (cur > 1 ? ico('arrow_back') : '') + 'Ctrl' + (cur < total ? ico('arrow_forward') : '') + '</span>';
-    nav.querySelector('ul').innerHTML = items(cur, total).map(function (p) {
-      if (p === null) return '<li class="pg-gap" aria-hidden="true">…</li>';
-      if (p === cur) return '<li><span class="pg-cur" aria-current="page">' + p + '</span>' + keys + '</li>';
+    nav.querySelector('ul').innerHTML = nav.dataset.items.split('|')[cur - 1].split(' ').map(function (p) {
+      if (p === '-') return '<li class="pg-gap" aria-hidden="true">…</li>';
+      if (+p === cur) return '<li><span class="pg-cur" aria-current="page">' + p + '</span>' + keys + '</li>';
       return '<li><a class="pg-num" href="#" data-page="' + p + '">' + p + '</a></li>';
     }).join('');
     var nx = nav.querySelector('.pg-next');
@@ -965,16 +1011,16 @@ document.addEventListener('click', function (e) {
 
 /* ---------- Статья: «Содержание» подсвечивает раздел, который сейчас читают ---------- */
 (function () {
+  'use strict';
   var toc = document.querySelector('.art-toc');
-  if (toc) {
-    var links = Array.prototype.slice.call(toc.querySelectorAll('a'));
-    var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
-    var mark = function () {
-      var line = window.innerHeight * 0.3, on = 0;
-      heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top <= line) on = i; });
-      links.forEach(function (a, i) { a.classList.toggle('is-on', i === on); });
-    };
-    window.addEventListener('scroll', mark, { passive: true });
-    mark();
+  if (!toc) return;
+  var links = Array.prototype.slice.call(toc.querySelectorAll('a'));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  function mark() {
+    var line = window.innerHeight * 0.3, on = 0;
+    heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top <= line) on = i; });
+    links.forEach(function (a, i) { a.classList.toggle('is-on', i === on); });
   }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
 })();

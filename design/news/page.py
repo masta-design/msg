@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Страница «Новости» (демо-контент: материалов от клиента нет)."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+from blocks import hero, img_cards
 from demo import NEWS
 
 

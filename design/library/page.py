@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Библиотека секций — страница для команды."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import (I, L, btn, data_table, head, hero, hero_banner, hero_banner_price, img_text, lead_form, note_block, partner_block, rich_text, sec,
+                    steps, tariff_table, vs_table)
 from lib_settings import (F, FL, FT, opt, N, cfg_block, accordion_demo, img_cards_demo, documents_demo, why_demo, stats_demo,
                           icon_cards_demo, reviews_demo, partners_demo, geography_demo, gallery_demo, cta_demo)
 

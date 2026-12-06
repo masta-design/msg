@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Страница «Стать партнёром по продажам»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+from blocks import I, btn, data_table, head, hero, icon_cards, img_text, lead_form, partner_block, steps, subnav
+from common import CARDS, faq, partners_std
 
 
 def p_sales():

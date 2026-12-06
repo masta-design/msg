@@ -33,8 +33,8 @@ main .wrap{container:wrap / inline-size}
   --lh-s:calc(1em + clamp(var(--leading-narrow),5cqi - .3125rem,var(--leading-s)))}
 :where(.stat,.grid > *,.steps > *) :where(p,span,li,figcaption,small):where(:not(.ms)){line-height:var(--lh)}
 /* заголовки карточек и шагов — от ширины колонки (--h3-col, --h4-col в 01-base.css); :where — правила с классами важнее */
-:where(.grid > *,.steps > *) h4{font-size:var(--h4-col)}
-:where(.grid > *,.steps > *) h3{font-size:var(--h3-col)}
+:where(.grid > *,.steps > *) :is(h3,.h3){font-size:var(--h3-col)}
+:where(.grid > *,.steps > *) :is(h4,.h4){font-size:var(--h4-col)} /* после h3: у <h3 class="h4"> размер h4 */
 
 /* ---------- Низкий экран (горизонтальный телефон, высота до 480px): шапка компактная, подменю не закрепляется ---------- */
 @media (max-height:30rem){
@@ -52,7 +52,6 @@ main .wrap{container:wrap / inline-size}
 
 @container wrap (max-width:70rem){
   .g4{grid-template-columns:repeat(2,1fr)}
-  .slider.four .slider-track{grid-auto-columns:calc((100% - var(--sp-24))/2)}
   .ann-box{grid-template-columns:1fr 1fr}
 }
 /* планшет: колонки друг под другом, карточки по две */
@@ -72,7 +71,7 @@ main .wrap{container:wrap / inline-size}
   .row2{grid-template-columns:1fr}
   /* узко: сетки карточек в две колонки; ещё уже (телефон) — см. ниже */
   .g2,.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .slider-track,.slider.four .slider-track{grid-auto-columns:88%}
+  .slider-track{grid-auto-columns:88%}
   .cities{columns:2}
   .sec-head{flex-direction:column;align-items:flex-start}
   /* ссылка справа от заголовка («Все новости»): помещается — справа от заголовка (по базовой линии), не помещается — сразу под заголовком
@@ -123,7 +122,7 @@ main .wrap{container:wrap / inline-size}
 @container gal (max-width:47.9375rem){
   .gal-sl .slider-track{grid-auto-columns:88%;gap:0.75rem}
 }
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}} /* !important: настройка пользователя важнее любых анимаций */
 .ha-top>*,.hd-bar>*,.it>*,.lead-sec>*,.partner>*,.grid>*{min-width:0}
 
 /* ---------- Футер ---------- */
@@ -142,14 +141,16 @@ main .wrap{container:wrap / inline-size}
 /* ---------- Крошки на телефоне: только предыдущий раздел со стрелкой назад ---------- */
 @media (max-width:47.9375rem){
   .crumbs{white-space:nowrap}
-  .crumbs > *{display:none}
-  .crumbs > a:last-child{display:block;line-height:2.75rem;height:2.75rem;min-width:0}
+  .crumbs li{display:none}
+  .crumbs li:last-child{display:block;min-width:0}
+  .crumbs li:last-child::before{content:none}
+  .crumbs li:last-child > a{display:block;line-height:2.75rem;height:2.75rem;min-width:0}
   /* шеврон назад — 24px (сам знак в глифе Material примерно с заглавную букву), по центру строки; прежний, со строчную букву, был слишком мелким.
      Сдвиг влево на пустое поле глифа — чтобы знак стоял по краю колонки */
-  .crumbs > a:last-child{display:flex;align-items:center;gap:0;margin-left:-0.4375rem}
-  .crumbs > a:last-child::before{content:"chevron_left";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;font-size:1.5rem;line-height:1;flex-shrink:0}
+  .crumbs li:last-child > a{display:flex;align-items:center;gap:0;margin-left:-0.4375rem}
+  .crumbs li:last-child > a::before{content:"chevron_left";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;font-size:1.5rem;line-height:1;flex-shrink:0}
   .hd-crumbs{padding-top:0.5rem}
-  .hd-crumbs > a:last-child{color:var(--text-inverse-primary)}
+  .hd-crumbs li:last-child > a{color:var(--text-inverse-primary)}
   .hd-photo:has(.hd-crumbs) .hd-text{padding-top:var(--sp-20)}
 }
 :root{color-scheme:light;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -192,17 +193,17 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
 @container wrap (max-width:43.75rem){
   /* сетки в одну колонку; карточки только со значком и заголовком (состав сервиса) — в две */
   .grid.g2,.grid.g3,.grid.g4{grid-template-columns:1fr}
-  :is(.grid.g2,.grid.g3,.grid.g4):not(:has(> * > :not(.ico,h4))){grid-template-columns:repeat(2,minmax(0,1fr))}
+  :is(.grid.g2,.grid.g3,.grid.g4):not(:has(> * > :not(.ico,h4,.h4))){grid-template-columns:repeat(2,minmax(0,1fr))}
   .steps{grid-template-columns:1fr}
-  .slider-track,.slider.four .slider-track{grid-auto-columns:84%;gap:0.75rem}
+  .slider-track{grid-auto-columns:84%;gap:0.75rem}
   /* «Сравнение»: вопрос строкой над двумя колонками; базовые стили в 07-sections-later.css подключаются позже, поэтому селекторы с .sec */
   .sec .vs-table{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sec .vs-table > div{padding:0.875rem var(--sp-16)}
   .sec .vs-table .vs-top{padding-top:var(--sp-20);padding-bottom:0.75rem}
   .sec .vs-table .vs-end{padding-bottom:var(--sp-20)}
-  .sec .vs-q{grid-column:1 / -1;padding:var(--sp-16) 0 0.5rem!important}
+  .sec .vs-table > .vs-q{grid-column:1 / -1;padding:var(--sp-16) 0 0.5rem}
   .sec .vs-q.vs-top{display:none}
-  .sec .vs-table > div{border-top:0!important} /* строки без линий: параметр — подписью над парой панелей */
+  .sec .vs-table > div{border-top:0} /* строки без линий: параметр — подписью над парой панелей */
 }
 /* ---------- Сенсорный экран: ряды карточек — лента с прокруткой вбок, край следующей карточки виден ---------- */
 @media (hover:none) and (pointer:coarse){
@@ -210,13 +211,13 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
     /* лента: карточка 84% ширины, лента выходит к краям экрана.
        Не лентой: документы, «Входит и не входит», «Как подключить» (длинные списки читаются сверху вниз)
        и общие списки на страницах «Новости» и «Акции» */
-    .page:not([data-page=news],[data-page=promo]) :is(.grid.g2,.grid.g3,.grid.g4):has(> * > :not(.ico,h4)):not(:has(> .file,> .cn)),.steps{
-      display:grid!important;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;gap:0.75rem;
+    .page:not([data-page=news],[data-page=promo]) :is(.grid.g2,.grid.g3,.grid.g4):has(> * > :not(.ico,h4,.h4)):not(:has(> .file,> .cn)),.steps{
+      display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;gap:0.75rem;
       overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
       margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
     .grid::-webkit-scrollbar,.steps::-webkit-scrollbar{display:none}
     .grid.g2 > *,.grid.g3 > *,.grid.g4 > *,.steps > *{scroll-snap-align:start;min-width:0}
-    .slider-track,.slider.four .slider-track{margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
+    .slider-track{margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
   }
 }
 
@@ -226,7 +227,7 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
   .sec .tariffs,.sec .tariffs.tf-few{grid-template-columns:minmax(10rem,1fr) repeat(var(--n),minmax(0,1fr));column-gap:0.75rem;min-width:0}
   .sec .tf-note,.sec .tf-note.tf-few{width:auto}
   /* названия тарифов мельче, поля колонок уже: при 4 колонках длинные слова («самозанятых») и «от 5 000 ₽ в год» не помещались; цена сама мельче в узкой колонке (07-sections-later.css) */
-  .tariffs > .tf-h:not(.c0) h4{font-size:var(--fs-m);line-height:var(--lh-s)}
+  .tariffs > .tf-h:not(.c0) .h4{font-size:var(--fs-m);line-height:var(--lh-s)}
   .tariffs > .tf-h:not(.c0),.tariffs > .tf-f,.tariffs > .tf-c:not(.c0){padding-left:var(--sp-16);padding-right:var(--sp-16)}
   .tariffs > *{min-width:0}
 }
@@ -244,7 +245,7 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
   .sec .tariffs,.sec .tariffs.tf-few{grid-template-columns:minmax(7.5rem,1.1fr) repeat(var(--n),minmax(0,1fr));column-gap:0.75rem}
   /* колонки узкие (на 768px около 105px под текст) — названия и значения мельче, чтобы слова не рвались */
   .tariffs > .tf-h:not(.c0){padding:var(--sp-20) 0.75rem 0.75rem}
-  .tariffs > .tf-h:not(.c0) h4{font-size:var(--fs-m);line-height:var(--lh-s)}
+  .tariffs > .tf-h:not(.c0) .h4{font-size:var(--fs-m);line-height:var(--lh-s)}
   .tariffs > .tf-c{font-size:var(--fs-s);line-height:var(--lh-s)}
   .tariffs > .tf-f{padding:0.75rem 0.75rem var(--sp-20)}
   .tf-f .btn{width:100%;padding:0 0.5rem}
@@ -255,7 +256,7 @@ html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-
 @container wrap (max-width:53.25rem){
   /* узко: отступы в ячейках 8px, чтобы «МультиЗащита», «Про и Премиум» не рвались */
   .sec .tariffs,.sec .tariffs.tf-few{grid-template-columns:minmax(6.5rem,.9fr) repeat(var(--n),minmax(0,1fr))}
-  .tariffs > .tf-h:not(.c0) h4{font-size:var(--fs-s);line-height:var(--lh-s)}
+  .tariffs > .tf-h:not(.c0) .h4{font-size:var(--fs-s);line-height:var(--lh-s)}
   .tariffs > .tf-h:not(.c0),.tariffs > .tf-f,.tariffs > .tf-c:not(.c0){padding-left:0.5rem;padding-right:0.5rem}
   .tariffs > .tf-c.c0{padding-right:0.5rem}
 }
@@ -273,7 +274,7 @@ body:has(.subnav){--tf-sub:var(--subnav-h)}
   /* вид вкладок (при 4 тарифах — с этой ширины, у остальных — в узком контейнере) */
   /* вкладки не помещаются — листаются вбок */
   /* вкладки закреплены сверху, пока виден блок тарифов: под подменю страницы и под шапкой, когда она выехала */
-  .sec .tf-tabs{position:sticky;top:calc(var(--hdr-vis) + var(--tf-sub,0px) + env(safe-area-inset-top,0px));z-index:30;transition:top .25s ease;background:#fff;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--pad)) var(--sp-20);padding:0.5rem var(--pad)}
+  .sec .tf-tabs{position:sticky;top:calc(var(--hdr-vis) + var(--tf-sub,0px) + env(safe-area-inset-top,0px));z-index:var(--z-sticky);transition:top .25s ease;background:var(--bg);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--pad)) var(--sp-20);padding:0.5rem var(--pad)}
   .sec.alt .tf-tabs{background:var(--bg-alt)}
   .tf-tabs::-webkit-scrollbar{display:none}
   .tf-tabs .chip{flex-shrink:0}
@@ -282,7 +283,7 @@ body:has(.subnav){--tf-sub:var(--subnav-h)}
   .tf-mtop .tf-for{margin:0 0 0.5rem}
   .tf-mtop .tf-price{margin-bottom:var(--sp-16)}
   /* строки как в таблице: подпись слева (не меняется), значение выбранного тарифа справа, линия между строками */
-  .tf-mg{margin:0;padding:var(--sp-24) 0 0.5rem;font-size:var(--fs-m);line-height:var(--lh)}
+  .tf-mg{margin:0;padding:var(--sp-24) 0 0.5rem;font-size:var(--fs-m);line-height:var(--lh);letter-spacing:normal}
   .tf-mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:0.75rem;padding:0.625rem 0;border-bottom:1px solid var(--line);font-size:var(--fs-s);line-height:var(--lh-s)}
   .tf-ml{font-weight:var(--fw-medium)}
   .tf-mv .ms{font-size:1.25rem;line-height:var(--lh-s)}

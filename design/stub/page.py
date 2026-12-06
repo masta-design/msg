@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Страница ошибки 404 «Такой страницы нет»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+from blocks import L, PHONE, PHONE_TEL, btn
+from common import search_box
 
 
 def p_stub():

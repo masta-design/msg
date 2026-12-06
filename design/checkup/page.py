@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «Чекап недвижимости»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import I, M, btn, connect, geography, head, hero_banner_price, icon_cards, img_cards, lead_form, steps, subnav
+from common import REALTY_CITIES, docs_std, faq, related, why
 from demo import offer_line
 
 

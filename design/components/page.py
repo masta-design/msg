@@ -13,7 +13,8 @@ import os
 import re
 from html.parser import HTMLParser
 
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import I, L, M, ann, btn, head, hero, ph, sec
 from common import crumbs, search_box, BRAND_TG, BRAND_MAX
 from lib_settings import F, FL, FT
 
@@ -165,7 +166,7 @@ def R(name, about, demo, rid, cls=None, states=None, js=None, code=None):
         code_txt, label = code, 'CSS'
     src = ('<details class="cmp-code"><summary>%s</summary><pre><code>%s</code></pre></details>' % (label, code_txt if label == 'CSS' else _html.escape(code_txt, quote=False))
            if code_txt else '')
-    return (rid, name, '<div class="cmp" id="%s"><div class="cmp-h"><h4>%s</h4><p class="caption">%s</p>%s</div><div class="cmp-demo">%s%s</div></div>'
+    return (rid, name, '<div class="cmp" id="%s"><div class="cmp-h"><h3 class="h4">%s</h3><p class="caption">%s</p>%s</div><div class="cmp-demo">%s%s</div></div>'
             % (rid, name, about, '<dl class="cmp-dl">%s</dl>' % spec if spec else '', demo, src))
 
 
@@ -258,11 +259,12 @@ def g_buttons():
               V('кнопка-ссылка', '<button type="button" class="link-more">Показать все города (24)</button>')) +
           V('заголовок-ссылка', '<h2>%s</h2>' % B.title_link('Заголовок-ссылка', '#')), 'c-link',
           cls=code('a', '.link-more', 'button.link-more', 'h2 > a .arrow', '.dtable a'), states='наведение: темнее и с подчёркиванием'),
-        # gen: _copy_btn(text, attr, short)
+        # gen: copy_btn(text, attr, short)
         R('Кнопка «Скопировать»', 'Копирует почту или реквизиты («Контакты», таблица реквизитов). Иконка и подпись; узкий вариант — только иконка',
-          B._copy_btn('Скопировать', 'data-copy-text="Текст для копирования"'), 'c-copy',
-          cls=code('.ct-copy', '.ct-copy-short', 'data-copy-text'), states='после нажатия подпись «Скопировано» на 2 секунды',
-          js='копирует текст из ' + code('data-copy-text') + ' в буфер обмена'),
+          B.copy_btn('Скопировать', 'data-copy="Текст для копирования"'), 'c-copy',
+          cls=code('.ct-copy', '.ct-copy-short', 'data-copy'), states='после нажатия подпись «Скопировано» на 2 секунды',
+          js='копирует текст из ' + code('data-copy="…"') + '; пустой ' + code('data-copy') + ' — строки таблицы рядом с кнопкой («Название: значение»): '
+             + code('.dt-line') + ' секции или ' + code('.ct-req') + ' блока реквизитов. Тот же обработчик у кнопки под «Таблицей условий»'),
     ]
 
 
@@ -280,14 +282,17 @@ def g_forms():
     return [
         # gen: field(label, name, req, kind, hint, cls, tip); kind: тип input, 'area', 'service' или список вариантов
         R('Поле ввода', 'Одно поле на все случаи: строка, телефон, число, дата, выпадающий список, многострочное. Подпись над полем, звёздочка — обязательное. '
-          'Подсказка внутри поля — пример заполнения, строка под полем — пояснение. Ошибка — красная рамка у пустого обязательного поля, текста ошибки нет',
+          'Подсказка внутри поля — пример заполнения, строка под полем — пояснение. Ошибка — красная рамка и под полем текст «Заполните поле». '
+          'Подпись связана с полем: ' + code('label for') + ' = ' + code('id') + ' поля, строка под полем — ' + code('aria-describedby'),
           fields, 'c-field',
-          cls=code('.field', '.field label', 'label i', 'input', 'select', 'textarea', '.form-hint', '.field.err'),
-          states='обычное, фокус (синяя рамка), ошибка ' + code('.err') + ', выключено ' + code('disabled') + ' (поле номера при «Не помню номер»)',
-          js='при отправке пустым обязательным полям ставит ' + code('.err') + ' и переводит фокус на первое; при вводе ошибка не снимается до следующей отправки'),
-        # gen: _agree()
+          cls=code('.field', '.field label', 'label i', 'input', 'select', 'textarea', '.form-hint', '.field.err', '.err-msg'),
+          states='обычное, фокус (синяя рамка), ошибка ' + code('.err') + ' + ' + code('aria-invalid="true"') + ' + ' + code('.err-msg')
+                 + ', выключено ' + code('disabled') + ' (поле номера при «Не помню номер»)',
+          js='при отправке пустым обязательным полям ставит ' + code('.err') + ', ' + code('aria-invalid') + ' и текст ' + code('.err-msg')
+             + ' (связан через ' + code('aria-describedby') + '), фокус — на первое; ошибка снимается, как только поле заполнено'),
+        # gen: agree()
         R('Галочка согласия', 'Единственный чекбокс на сайте: согласие на обработку персональных данных, без звёздочки. Обе ссылки открываются в новой вкладке, чтобы не потерять заполненную форму',
-          '<div class="cmp-narrow">%s</div>' % B._agree(), 'c-agree', cls=code('.agree'), states='не отмечена — форма не отправляется, фокус переходит на галочку'),
+          '<div class="cmp-narrow">%s</div>' % B.agree(), 'c-agree', cls=code('.agree'), states='не отмечена — форма не отправляется, фокус переходит на галочку'),
         # gen: seg(label, name, options, cls)
         R('Переключатель', 'Выбор одного из 2–3 вариантов: способ ответа, «Продавать или выполнять услуги». Это радиокнопки в виде сегментов',
           '<div class="cmp-form">%s%s</div>' % (B.seg('Три варианта', 'sg1', [('a', 'Первый'), ('b', 'Второй'), ('c', 'Третий')]),
@@ -350,7 +355,8 @@ def g_nav():
     slider = '<div class="slider"><div class="slider-track">%s</div>%s</div>' % (slides, B.slider_nav())
     return [
         # gen: crumbs(items) в common.py, на страницах C(...)
-        R('Хлебные крошки', 'Путь до страницы, без самой страницы. На телефоне — только предыдущий раздел со стрелкой назад', cr, 'c-crumbs', cls=code('.crumbs')),
+        R('Хлебные крошки', 'Путь до страницы, без самой страницы: список ' + code('ol') + ', разделитель «/» рисует CSS (диктор его не читает). '
+          'На телефоне — только предыдущий раздел со стрелкой назад', cr, 'c-crumbs', cls=code('nav.crumbs', '.crumbs ol', '.crumbs li')),
         # gen: subnav(items)
         R('Подменю', 'Разделы длинной страницы. На страницах прилипает под шапкой; на узком экране — лента с прокруткой, для мыши со стрелками по краям', '<div class="cmp-subnav">%s</div>' % sn, 'c-subnav',
           cls=code('.subnav', 'a.sn', '.sn-arr'), states='активный пункт ' + code('.is-active'),
@@ -362,7 +368,8 @@ def g_nav():
         R('Пагинация', 'По гайду Контура: номера, многоточия, «Дальше» (на последней странице серая). Под выбранной — подсказка Ctrl + ← / →',
           row(V('3 страницы, первая', B.pager(1, 3)), V('12 страниц, пятая', B.pager(5, 12)), V('12 страниц, последняя', B.pager(12, 12))), 'c-pager',
           cls=code('.pager', '.pg-num', '.pg-cur', '.pg-gap', '.pg-next', '.is-off'), states='выбранная страница ' + code('aria-current="page"'),
-          js='Ctrl + ← / → листает; в дизайне номера пересчитываются без загрузки страницы'),
+          js='Ctrl + ← / → листает. В дизайне номера перерисовываются без загрузки страницы по готовым раскладкам из ' + code('data-items')
+             + ' (их считает сборка); на сайте номера рисует сервер, ' + code('data-items') + ' не нужен'),
         R('Слайдер', 'Ряд карточек со стрелками: отзывы, галерея, логотипы партнёров. Точки слева, стрелки справа; на сенсорном экране — лента с прокруткой пальцем',
           slider, 'c-slider', cls=code('.slider', '.slider-track', '.slider-nav', '.dot', '.slider-btn'), states='точка текущей страницы ' + code('.is-active') + '; стрелка у края неактивна',
           js='строит точки по числу страниц, листает по стрелкам и точкам'),
@@ -392,9 +399,9 @@ def g_cards():
           V('в секции', '<div class="grid g3">%s</div>' % re.sub(r'^<div class="files">|</div>$', '', B.documents(files, id='bare'))) +
           V('в тексте статьи', '<div class="rich cmp-rich">%s</div>' % B.documents(files[:2], id='bare')), 'c-file',
           cls=code('.file', '.file-type', '.file-title', '.file-meta', '.file-dl', '.files'), states='наведение'),
-        # gen: _steps_v(items)
+        # gen: steps_v(items)
         R('Шаги столбиком', 'Номер слева, справа название и описание: колонки «Как подключить и как пользоваться»',
-          '<div class="cmp-narrow">%s</div>' % B._steps_v([('Шаг процесса', FT), ('Второй шаг', FT), 'Шаг без описания']), 'c-step-n',
+          '<div class="cmp-narrow">%s</div>' % B.steps_v([('Шаг процесса', FT), ('Второй шаг', FT), 'Шаг без описания']), 'c-step-n',
           cls=code('.cert-steps', '.step-n')),
     ]
 
@@ -436,23 +443,27 @@ def g_content():
 def g_media():
     phs = row(*[V(r.replace('x', ':'), ph('заглушка %s' % r, r)) for r in ('16x9', '4x3', '3x2', '1x1', '3x4', '21x9')])
     video = '<div class="cmp-narrow">%s</div>' % B.hero_media('ролик об услуге', '16x9', 'click')
-    mt = '<div class="mtabs cmp-narrow"><button class="is-active" type="button">Хочу подключить сервис</button><button type="button">Уже есть сертификат</button><button type="button">Партнёрство</button></div>'
+    mt = ('<div class="mtabs cmp-narrow" role="tablist" aria-label="Вид заявки"><button type="button" role="tab" class="is-active" aria-selected="true">Хочу подключить сервис</button>'
+          '<button type="button" role="tab" aria-selected="false" tabindex="-1">Уже есть сертификат</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Партнёрство</button></div>')
     return [
         # gen: ph('что изображено', ratio)
         R('Заглушка изображения', 'Серый фон на месте фото; что изображено — в ' + code('aria-label') + '. В вёрстке заменяется на ' + code('img') + ' с той же пропорцией',
           '<div class="cmp-phs">%s</div>' % phs, 'c-ph', cls=code('.ph', '.r-16x9', '.r-4x3', '.r-3x2', '.r-1x1', '.r-3x4', '.r-21x9')),
         # gen: hero_media(label, ratio, video='click')
         R('Видео', 'Видео в hero и в статье: кнопка play по центру. В hero бывает автовоспроизведение без звука, тогда кнопки нет',
-          video, 'c-video', cls=code('.hero-video', '.ph-play', 'data-video="click"', 'data-video="auto"'), states='воспроизведение ' + code('.is-playing') + ' (кнопка становится паузой)',
-          js='в дизайне нажатие только меняет кнопку'),
+          video, 'c-video', cls=code('.hero-video', 'button.ph-play', 'data-video="click"', 'data-video="auto"'),
+          states='воспроизведение ' + code('.is-playing') + ' (кнопка становится паузой, ' + code('aria-label') + ' «Пауза»)',
+          js='кнопка — ' + code('button') + ' внутри блока ' + code('role="group"') + ' с описанием ролика; в дизайне нажатие только меняет кнопку'),
         # gen: modal_html(), M(tab, service, ...)
         R('Модальное окно', 'Одно окно заявки на весь сайт, три вкладки. Открывает любая кнопка с ' + code('data-modal') + '; заголовок окна — текст этой кнопки, а сервис, тариф, акция и нужные поля приходят из её атрибутов',
           row(V("открыть: заявка", btn('Оставить заявку', '#', 'primary', M('buy'))), V("заявка на сервис", btn('Оформить сервис', '#', 'secondary', M('buy', 'Название сервиса'))),
               V("есть сертификат", btn('Получить помощь', '#', 'secondary', M('cert'))), V("вопрос", btn('Задать вопрос', '#', 'secondary', M('ask'))),
               V("партнёрство", btn('Стать партнёром', '#', 'secondary', M('partner', who='sales')))) + V('вкладки окна', mt), 'c-modal',
           cls=code('#modal', '.modal', '.modal-box', '.mtabs', 'data-modal', 'data-modal-tab', 'data-modal-service', 'data-modal-tariff', 'data-modal-promo', 'data-modal-fields', 'data-modal-who'),
-          states='открыто ' + code('.modal.is-open') + '; вкладки ' + code('buy', 'cert', 'partner', 'ask'),
-          js='открывает окно на нужной вкладке, подставляет сервис и поля, ставит фокус в первое поле; закрывается крестиком, по фону и Esc'),
+          states='открыто ' + code('.modal.is-open') + ' и ' + code('html.modal-lock') + '; вкладки ' + code('buy', 'cert', 'partner', 'ask') + ', выбранная ' + code('aria-selected="true"'),
+          js='открывает окно на нужной вкладке, подставляет сервис и поля, ставит фокус в первое поле. Пока окно открыто, страница под ним ' + code('inert')
+             + ', Tab ходит по кругу внутри окна, прокрутка страницы заблокирована без сдвига; вкладки переключаются стрелками. '
+             'Закрывается крестиком, по фону и Esc, фокус возвращается на кнопку, которая открыла окно'),
     ]
 
 
@@ -484,7 +495,7 @@ GROUPS = [('Основы', 'base', g_base), ('Кнопки и ссылки', 'bu
 
 def p_components():
     groups = [(t, a, fn()) for t, a, fn in GROUPS]
-    toc = ''.join('<div><h4><a href="#%s">%s</a></h4><ul class="plain">%s</ul></div>' % (a, t, ''.join('<li><a href="#%s">%s</a></li>' % (rid, n) for rid, n, _ in rows))
+    toc = ''.join('<div><h2 class="h4"><a href="#%s">%s</a></h2><ul class="plain">%s</ul></div>' % (a, t, ''.join('<li><a href="#%s">%s</a></li>' % (rid, n) for rid, n, _ in rows))
                   for t, a, rows in groups)
     o = hero('C', 'Библиотека компонентов', lead='Кнопки, поля, иконки, карточки и другие элементы, из которых собраны секции. '
              'У каждого — где он стоит, классы, состояния и что делает скрипт; под примером раскрывается его HTML. '

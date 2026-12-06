@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «Сервисы для жизни»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import I, M, btn, connect, cta, hero, img_cards, lead_form, tariff_table
+from common import faq, life_cards, partner_card, why
 
 
 def p_life():

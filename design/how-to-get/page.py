@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «Как получить сервис»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import I, L, M, PHONE, PHONE_TEL, btn, cta, data_table, head, hero, lead_form, steps, subnav
+from common import faq
 
 
 def p_howto():

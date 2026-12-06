@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «Сервисы для авто»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import I, L, M, btn, connect, cta, hero, img_cards, lead_form, tariff_table
+from common import auto_cards, faq, partner_card, why
 
 
 def p_auto():

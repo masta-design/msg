@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Страница «Отказ от договора и возврат»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+from blocks import I, L, btn, data_table, documents, head, hero, icon_cards, lead_form, steps, subnav
+from common import faq
 
 
 def p_refund():

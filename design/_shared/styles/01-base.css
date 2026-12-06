@@ -32,6 +32,17 @@
   --ph:#E5E5E5; --ph-line:#BDBDBD;
   --accent:#2457F5; --accent-hover:#1A44C8; --accent-soft:#EEF2FF;
   --r-btn:0; --r-card:0;
+  /* Слои (z-index) элементов поверх страницы, снизу вверх. Внутри компонентов (подложки тарифов, кнопка play, номер шага) —
+     местные 0, 1, 2: они действуют только внутри своего блока */
+  --z-sticky:30;    /* закреплённые вкладки тарифов на телефоне */
+  --z-subnav:40;    /* подменю страницы */
+  --z-dim:55;       /* затемнение под открытым меню шапки */
+  --z-header:60;    /* шапка */
+  --z-modal:100;    /* окно заявки */
+  --z-search:200;   /* окно поиска */
+  --z-sheet:210;    /* шторка контактов на телефоне (затемнение под ней на 1 ниже) */
+  --z-menu:220;     /* мобильное меню */
+  --z-header-top:300; /* шапка с открытым мобильным меню или шторкой — над всем */
   /* --wrap, --measure, --h1-fluid…--h4-fluid, --num-*, --sp-* — 00-tokens.css (настройки в scale.py) */
   --pad-base:2.5rem; --pad:max(var(--pad-base),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)); /* поля по краям; не меньше выреза экрана сбоку (горизонтальный iPhone) */
   /* Гибкие отступы --sp-N (формула — в scale.py): N px на широком экране, на узком меньше, между ними плавно.
@@ -62,7 +73,7 @@ p,li,blockquote,figcaption{text-wrap:pretty}
 h1,.h1{font-size:var(--h1-fluid);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:-.02em}
 h2,.h2{font-size:var(--h2-fluid);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:-.015em}
 h3,.h3{font-size:var(--h3-fluid);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:-.01em}
-h4,.h4{font-size:var(--h4-fluid);line-height:var(--lh-h);font-weight:var(--fw-bold)}
+h4,.h4{font-size:var(--h4-fluid);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:normal}
 .lead{max-width:var(--measure);font-size:var(--fs-l);line-height:var(--lh-l);color:var(--text-secondary)}
 .small{font-size:var(--fs-s);line-height:var(--lh-s)}
 .caption{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
@@ -80,7 +91,7 @@ ul.plain{list-style:none;margin:0;padding:0}
 .btn:hover{text-decoration:none}
 .btn-primary{background:var(--accent);color:var(--text-inverse-primary)}
 .btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--text-inverse-primary)}
-.btn-secondary{background:#fff;color:var(--text-link)}
+.btn-secondary{background:var(--bg);color:var(--text-link)}
 .btn-secondary:hover{background:var(--accent-soft);color:var(--text-link-hover)}
 .btn-sm{height:2.5rem;padding:0 1rem;font-size:var(--fs-s)}
 .btn-block{width:100%}
@@ -89,17 +100,16 @@ ul.plain{list-style:none;margin:0;padding:0}
 .btns{display:flex;gap:0.75rem;flex-wrap:wrap}
 
 /* ---------- Чипы ---------- */
-.chip{display:inline-flex;align-items:center;gap:0.375rem;height:2.25rem;padding:0 0.875rem;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--text-primary);font:var(--fw-medium) var(--fs-s)/1 var(--font);cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:0.375rem;height:2.25rem;padding:0 0.875rem;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--text-primary);font:var(--fw-medium) var(--fs-s)/1 var(--font);cursor:pointer}
 .chip:hover{border-color:var(--border-strong);text-decoration:none;color:var(--text-primary)}
 .chip.is-active{background:var(--ink);border-color:var(--ink);color:var(--text-inverse-primary)}
 .chip .count{color:var(--text-secondary);font-weight:var(--fw-regular)}
 .chip.is-active .count{color:var(--text-inverse-secondary)}
-.tbd{font-size:var(--fs-s);color:var(--text-secondary);font-weight:var(--fw-regular)}
 
 /* ---------- Заглушки ---------- */
 .ph{position:relative;background:var(--ph);border:1.5px dashed var(--ph-line);border-radius:var(--r-card);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--text-secondary);font-size:var(--fs-s);line-height:var(--lh-s);padding:1rem;overflow:hidden}
 .ph span{max-width:21.25rem}
-.ph-play{width:4.5rem;height:4.5rem;border-radius:50%;background:#fff;border:1.5px solid var(--ph-line);display:flex;align-items:center;justify-content:center;font-size:1.625rem;color:var(--text-primary);margin:0 auto 0.75rem;cursor:pointer}
+.ph-play{width:4.5rem;height:4.5rem;border-radius:50%;background:var(--bg);border:1.5px solid var(--ph-line);display:flex;align-items:center;justify-content:center;padding:0;font:inherit;font-size:1.625rem;color:var(--text-primary);margin:0 auto 0.75rem;cursor:pointer}
 .r-16x9{aspect-ratio:16/9}.r-4x3{aspect-ratio:4/3}.r-3x2{aspect-ratio:3/2}.r-1x1{aspect-ratio:1/1}.r-3x4{aspect-ratio:3/4}.r-21x9{aspect-ratio:21/9}
 
 

@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «Вопросы и ответы»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import L, hero, lead_form, subnav
+from common import faq
 
 
 def p_faq():

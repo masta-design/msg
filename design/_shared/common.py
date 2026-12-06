@@ -181,25 +181,30 @@ def header(active='services', page=''):
 
 def crumbs(items):
     # текущую страницу не показываем; на мобильных CSS оставляет только предыдущий раздел
-    out = ['<a href="%s">%s</a>' % (href, t) for t, href in items[:-1]]
-    return '<nav class="wrap crumbs" aria-label="Хлебные крошки">%s</nav>' % '<span>/</span>'.join(out)
+    # список ссылок <ol>; разделитель «/» рисует CSS (диктор его не читает)
+    out = ''.join('<li><a href="%s">%s</a></li>' % (href, t) for t, href in items[:-1])
+    return '<nav class="wrap crumbs" aria-label="Хлебные крошки"><ol>%s</ol></nav>' % out
+
+
+SHOW_LAB = True  # ссылка на демо-страницу вариантов; сборка выключает её, когда вариантов нет (страница lab тогда не собирается)
 
 
 def footer(active='', page=''):
     """Футер — тёмная полоса на всю ширину экрана, содержимое в ширину контента: колонки разделов сайта, после промежутка «Контакты»;
     внизу слева крупный логотип и под ним копирайт, справа столбиком служебные ссылки."""
     def col(title, items, cls=''):
-        return '<div%s><h4>%s</h4><ul class="plain">%s</ul>' % (cls, title, ''.join('<li><a href="%s">%s</a></li>' % (u, t) for t, u in items))
+        return '<div%s><h2 class="ftr-h">%s</h2><ul class="plain">%s</ul>' % (cls, title, ''.join('<li><a href="%s">%s</a></li>' % (u, t) for t, u in items))
     links = lambda items: [(t, L(k)) for t, k in items]
     cols = ''.join(c + '</div>' for c in [
         col('Наши сервисы', [('Все сервисы', L('services')), ('Сервисы для недвижимости', L('realty')), ('Сервисы для авто', L('auto')),
                              ('Сервисы для жизни', L('life')), ('Акции', L('promo'))]),
         col('Клиентам', links(NAV_CLIENTS)), col('Партнёрам', links(NAV_PARTNERS)), col('Информация', links(NAV_INFO))])
-    contacts = ('<div class="ftr-contacts"><h4>Контакты</h4><ul class="plain"><li><a class="ftr-tel" href="tel:%s">%s</a></li>'
+    contacts = ('<div class="ftr-contacts"><h2 class="ftr-h">Контакты</h2><ul class="plain"><li><a class="ftr-tel" href="tel:%s">%s</a></li>'
                 '<li><a href="mailto:customer_support@finsbroker.ru">customer_support@<wbr>finsbroker.ru</a></li></ul>%s</div>' % (PHONE_TEL, PHONE, lead_btn(active, page, 'secondary')))
     legal = ''.join('<li><a href="%s">%s</a></li>' % x for x in [(L('privacy'), 'Политика обработки персональных данных'),
                                                                  (L('consent'), 'Согласие на обработку персональных данных'),
-                                                                 (L('blocks'), 'Библиотека секций (для команды)'), (L('lab'), 'Демо-страница вариантов (временно)')])
+                                                                 (L('blocks'), 'Библиотека секций (для команды)')]
+                    + ([(L('lab'), 'Демо-страница вариантов (временно)')] if SHOW_LAB else []))
     return ('<footer class="ftr"><div class="ftr-card"><div class="ftr-cols">%s%s</div><div class="ftr-bottom">'
             '<div class="ftr-brand"><a class="ftr-logo" href="%s" aria-label="МультиСервисГарант, на главную"><img src="../_shared/assets/msg-logo.svg" alt=""></a>'
             '<p>© 2026 ООО «МультиСервисГарант»</p></div>'

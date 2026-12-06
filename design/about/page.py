@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Страница «О компании»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+from blocks import I, L, btn, head, hero, icon_cards, img_text, lead_form, partner_block, steps, subnav, vs_table
+from common import partners_std, stats_std
 
 
 def p_about():

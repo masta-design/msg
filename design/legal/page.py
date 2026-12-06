@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «Юридическая помощь»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import I, M, accordion, btn, connect, documents, head, hero_banner_price, icon_cards, lead_form, subnav, yes_no
+from common import faq, related, why
 
 DET = [
     (I('call'), 'Звонок юристу', 'устно', '<p>Совет по простому, повседневному вопросу: как юрист поступил бы в вашей ситуации. Документы не изучаются.</p>'),

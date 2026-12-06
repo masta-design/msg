@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Страница «Стать исполнителем услуг»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+from blocks import I, btn, head, hero, icon_cards, img_text, lead_form, partner_block, steps, subnav
+from common import faq
 
 
 def p_contractor():

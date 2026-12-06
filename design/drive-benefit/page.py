@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """Страница «Рули с выгодой»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import (I, L, M, accordion, btn, connect, data_table, documents, geography, head, hero_banner_price, icon_cards, img_text, lead_form,
+                    savings, subnav)
+from common import faq, related, why
 
 # приложение 1 к правилам «Рули с выгодой» от 01.01.2026
 # 16 городов, где действуют все скидки, входят в каждый список; «Москва и МО» из приложения разделена на две строки

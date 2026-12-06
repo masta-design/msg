@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «Наши сервисы»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import L, head, hero, img_cards, lead_form
+from common import CARDS, faq, partner_card
 
 
 def p_services():

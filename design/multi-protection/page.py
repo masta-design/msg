@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «МультиЗащита»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import I, L, M, accordion, btn, connect, head, hero_banner_price, icon_cards, lead_form, subnav
+from common import faq, related, why
 
 DET = [
     (I('account_balance'), 'Юрист', 'устно без ограничений, документы 3 раза', '<ul><li>Устная консультация по телефону или в чате, 24/7</li><li>Письменное заключение по защите прав физического лица</li><li>Анализ документа и его правовых последствий</li>'

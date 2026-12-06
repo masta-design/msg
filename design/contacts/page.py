@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «Контакты»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import L, M, PHONE, PHONE_TEL, btn, hero, lead_form
+from common import BRAND_MAX, BRAND_TG
 
 
 REQS = [('Полное наименование', 'ООО «МультиСервисГарант»'), ('Сокращённое наименование', 'ООО «МСГ»'), ('ИНН', '7720900625'), ('КПП', '771001001'), ('ОГРН', '1237700429031'),

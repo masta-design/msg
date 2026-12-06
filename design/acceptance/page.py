@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «Приёмка от застройщика»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import I, L, M, btn, connect, geography, head, hero_banner_price, icon_cards, img_text, lead_form, steps, subnav
+from common import REALTY_CITIES, docs_std, faq, related, why
 from demo import offer_line
 
 

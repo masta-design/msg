@@ -84,7 +84,11 @@ def build_css():
 
 def build():
     build_css()
-    for folder, fn, title, active, crumbs in PAGES:
+    # временная демо-страница вариантов собирается и публикуется, только когда в ней есть варианты (.lab-var)
+    import common
+    common.SHOW_LAB = 'class="lab-var' in load('lab').p_lab()
+    pages = [p for p in PAGES if p[0] != 'lab' or common.SHOW_LAB]
+    for folder, fn, title, active, crumbs in pages:
         content = getattr(load(folder), fn)()
         cr = crumbs()
         hdr = header(active, folder)
@@ -98,15 +102,30 @@ def build():
                         % (folder, hdr, cr, content, footer(active, folder)))
         html = ('<!doctype html><html lang="ru"><head>%s<title>%s — МСГ</title>%s'
                 '<link rel="stylesheet" href="../_shared/assets/styles.css"></head>'
-                '<body>%s%s<script charset="utf-8" src="../_shared/assets/app.js"></script></body></html>\n'
-                % (HEAD, title, FONT, nbsp(page), nbsp(B.no_dot(B.modal_html()))))
+                '<body>%s<script charset="utf-8" src="../_shared/assets/app.js"></script></body></html>\n'
+                # у полей формы на странице и в окне заявки одинаковые имена: unique_ids нумерует повторы id
+                % (HEAD, title, FONT, B.unique_ids(nbsp(page) + nbsp(B.no_dot(B.modal_html())))))
+        if 'data-cities="' in html:  # длинные списки городов — отдельным файлом данных до app.js
+            html = html.replace('<script charset="utf-8" src="../_shared/assets/app.js">',
+                                '<script charset="utf-8" src="../_shared/assets/cities.js"></script><script charset="utf-8" src="../_shared/assets/app.js">', 1)
         with open(os.path.join(DESIGN, folder, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
             f.write(html)
     with open(os.path.join(DESIGN, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
                 '<meta http-equiv="refresh" content="0; url=home/index.html"><title>МСГ — дизайн</title></head>'
                 '<body><a href="home/index.html">Открыть дизайн</a></body></html>\n')
-    print('ok:', ', '.join(p[0] for p in PAGES))
+    write_cities()
+    print('ok:', ', '.join(p[0] for p in pages) + ('' if common.SHOW_LAB else ' (lab пропущена: вариантов нет)'))
+
+
+def write_cities():
+    """Списки городов из geography(..., data=...) → assets/cities.js (window.MSG_CITIES). Обычный скрипт, а не JSON через fetch:
+    дизайн открывают и как файл, без сервера. Неразрывные пробелы — как в тексте страниц."""
+    import json
+    data = {k: [nbsp(c) for c in v] for k, v in sorted(B.CITY_DATA.items())}
+    with open(os.path.join(HERE, 'assets', 'cities.js'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write('/* Списки городов для секции «Где доступна услуга» (geography). Собрано build.py из _shared/cities.py — не править руками. */\n'
+                'window.MSG_CITIES = %s;\n' % json.dumps(data, ensure_ascii=False, separators=(',', ':')))
 
 
 if __name__ == '__main__':

@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «Гарантия на шины и диски»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import I, M, btn, connect, data_table, head, hero_banner_price, icon_cards, img_text, lead_form, subnav
+from common import faq, related, why
 
 
 def p_tires():

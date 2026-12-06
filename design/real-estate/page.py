@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «Сервисы для недвижимости»."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import I, L, M, btn, connect, cta, geography, head, hero, icon_cards, img_cards, lead_form
+from common import REALTY_CITIES, faq, partner_card, realty_cards, why
 
 
 def p_realty():

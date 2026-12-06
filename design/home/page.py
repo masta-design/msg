@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Главная страница."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+from blocks import I, L, M, btn, head, hero_banner, icon_cards, img_cards, img_text, lead_form, reviews, steps
+from common import CARDS, faq, partners_std, stats_std
 from demo import NEWS, OFFERS_CLIENTS, REVIEWS_HOME
 
 

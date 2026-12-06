@@ -14,17 +14,16 @@
 .ann-ready main > .ann{height:2rem;background:#E2E2E2;box-shadow:inset 0 8px 10px -6px rgba(0,0,0,.22),inset 0 -8px 10px -6px rgba(0,0,0,.14)}
 .ann-ready main > .ann > *{display:none}
 /* секция собрана во всех сочетаниях настроек, видно одно (app.js); отступы соседей считает app.js (.sec-join), а не CSS */
-main > [data-cfg][hidden]{display:none !important}
 .ann-ready main > .sec[data-cfg]:not(.sec-join){padding-top:var(--sec-py)}
 .ann-btn,.ann-pop{position:absolute;left:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)))}
-.ann-btn{top:1rem;z-index:30}
+.ann-btn{top:1rem;z-index:var(--z-sticky)}
 .ann-tag{font:var(--fw-bold) var(--fs-s)/var(--lh-s) var(--font);color:var(--ann-ink);background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:0;padding:0.25rem 0.625rem;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}
 .ann-tag{display:inline-flex;align-items:center;gap:0.375rem}
 .ann-tag:hover,.ann-tag[aria-expanded="true"]{border-color:var(--ann-ink)}
 /* у секций с сокращённым верхним отступом ярлык ближе к краю, чтобы не задевать заголовок */
 .sec.sec-join > .ann-btn{top:0.25rem}
 .sec.sec-join > .ann-pop{top:2.25rem}
-.ann-pop{display:none;top:3.25rem;z-index:31;width:min(47.5rem,calc(100% - 2 * var(--pad)))}
+.ann-pop{display:none;top:3.25rem;z-index:calc(var(--z-sticky) + 1);width:min(47.5rem,calc(100% - 2 * var(--pad)))}
 .ann-pop.is-open{display:block}
 .ann-pop.set{width:auto;max-width:calc(100% - 2 * var(--pad))}
 .ann-set{display:grid;gap:0.75rem;background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:var(--r-card);padding:1.25rem 1.5rem;box-shadow:0 12px 32px rgba(0,0,0,.12)}
@@ -34,16 +33,15 @@ main > [data-cfg][hidden]{display:none !important}
 .set-row > span{font:var(--fw-bold) var(--fs-s)/var(--lh-s) var(--font);color:var(--text-primary)}
 .set-seg{display:inline-flex;flex-wrap:wrap;justify-self:start;gap:2px;padding:2px;background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:0}
 .set-seg button{border:0;background:none;font:var(--fw-bold) var(--fs-s)/var(--lh-s) var(--font);color:var(--ann-ink);padding:2px 0.625rem;border-radius:0;cursor:pointer}
-.set-seg button.is-active{background:#fff;color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.set-seg button.is-active{background:var(--bg);color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .ann-ready .page-tabs{padding-top:4rem} /* место для ярлыка над вкладками */
 .hero-c + .sec:has(> .wrap > .toc){padding-top:2rem} /* оглавление сразу под H1: 32px, как отступ hero-c сверху (вместо --hero-gap 96px) */
 .toc-list{columns:4;column-gap:2rem}
-.toc h4{font-size:var(--fs-m);margin-bottom:0.625rem}
+.toc :is(h4,.h4){font-size:var(--fs-m);letter-spacing:normal;margin-bottom:0.625rem}
 .toc li{padding:0.1875rem 0;font-size:var(--fs-s)}
 .toc li a{color:var(--text-secondary)}
 .toc li a:hover{color:var(--text-link)}
 .toc-list li{break-inside:avoid}
-.toc .id-s{display:inline-block;min-width:2.5rem;margin-right:0.375rem;color:var(--text-secondary);font-weight:var(--fw-bold)}
 
 /* P0 */
 .stub{padding:7.5rem 0 10rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.25rem}
@@ -57,7 +55,7 @@ main > [data-cfg][hidden]{display:none !important}
    Только служебная раскладка страницы; сами компоненты — со своими стилями из других файлов.
    ========================================================== */
 .cmp-toc{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-24) var(--sp-32)}
-.cmp-toc h4 a{color:var(--text-primary)}
+.cmp-toc .h4 a{color:var(--text-primary)}
 .cmp-list{display:grid}
 .cmp{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:var(--sp-48);padding:var(--sp-40) 0;border-top:1px solid var(--line)}
 .cmp:first-child{border-top:0;padding-top:0}
@@ -75,7 +73,7 @@ main > [data-cfg][hidden]{display:none !important}
 .cmp-sws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-16) var(--sp-24)}
 .cmp-sw{display:flex;flex-direction:column;gap:0.25rem;align-items:flex-start}
 .cmp-sw > span{display:block;width:100%;height:4rem;border:1px solid var(--line)}
-.cmp-sw > .cmp-sw-t{display:flex;align-items:center;padding:0 1rem;background:#fff;font-size:var(--h3-fluid);font-weight:var(--fw-bold);line-height:1}
+.cmp-sw > .cmp-sw-t{display:flex;align-items:center;padding:0 1rem;background:var(--bg);font-size:var(--h3-fluid);font-weight:var(--fw-bold);line-height:1}
 .cmp-sw > .cmp-dark{background:var(--ink)}
 /* типографика и отступы */
 .cmp-type{display:grid;grid-template-columns:14rem minmax(0,1fr);gap:var(--sp-24);align-items:baseline}

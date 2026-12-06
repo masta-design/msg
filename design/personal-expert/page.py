@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «Личный эксперт для самозанятых» (состав — «Финансовый помощник для самозанятых» из презентации клиента)."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import I, M, accordion, btn, connect, head, hero_banner_price, icon_cards, lead_form, subnav
+from common import faq, related, why
 
 DET = [
     'Право',

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Страница «Акции»: вкладки «Для клиентов» и «Для партнёров» (демо-контент: действующих акций от клиента нет)."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import L, head, hero, img_cards, lead_form, page_tabs, steps
 from demo import OFFERS_CLIENTS, OFFERS_PARTNERS, OFFERS_NOTE, PROGRAMS
 
 

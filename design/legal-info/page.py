@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Страница «Правовая информация и документы». Ссылки на файлы — со страницы msgrf.ru/pravila (02.12.2026)."""
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
+import blocks as B
+from blocks import I, L, data_table, documents, head, hero, icon_cards, lead_form, subnav
 
 
 def P(title, size, date, code=None):

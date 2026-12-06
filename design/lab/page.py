@@ -11,7 +11,6 @@ import importlib.util
 import os
 import re
 
-from common import *  # noqa: F401,F403 — общие секции, шапка, данные
 import blocks as BL
 from lib_settings import cfg_block
 

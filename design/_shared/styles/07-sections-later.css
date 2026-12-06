@@ -16,13 +16,11 @@
 
 /* ---------- Заголовок группы секций (библиотека) ---------- */
 .grp{padding:var(--sp-72) 0 0}
-.grp-title{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-16);margin:0;padding-top:var(--sp-16);border-top:2px solid var(--ink);font-size:var(--fs-l);font-weight:var(--fw-bold);line-height:var(--lh)}
-.grp-title span{font-weight:var(--fw-regular);font-size:var(--fs-s);color:var(--text-secondary)}
 
 /* ---------- Документы ---------- */
 /* карточка без обводки на подложке (на белом фоне серая, на сером белая), иконка без плашки, справа значок скачивания */
 .file{display:flex;gap:var(--sp-16);align-items:center;padding:var(--sp-24);border-radius:var(--r-card);background:var(--bg-alt);color:var(--text-primary)}
-.sec.alt .file{background:#fff}
+.sec.alt .file{background:var(--bg)}
 .file:hover{text-decoration:none;color:var(--text-primary)}
 .file:hover :is(.file-title,.file-dl){color:var(--text-link)}
 .file-type{flex:0 0 auto;font-size:2.75rem;line-height:1;color:var(--text-primary)}
@@ -39,12 +37,8 @@
 .contact-v{font-size:var(--fs-l);line-height:var(--lh-l);font-weight:var(--fw-bold);overflow-wrap:anywhere}
 
 /* ---------- Карточки с изображением: цена до и после ---------- */
-.offer-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 0.75rem}
-.offer-price span{flex-basis:100%;font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
-.offer-price s{color:var(--text-secondary)}
-.offer-price b{font-size:var(--num-sum);line-height:var(--lh-h)}
 
-.rich .svc h3{margin-top:0} /* карточка сервиса в конце статьи */
+.rich .svc :is(h2,h3){margin-top:0} /* карточка сервиса в конце статьи */
 .rich .svc{max-width:27rem} /* шириной как колонка из двух в тексте статьи, иначе фото 3:2 слишком высокое */
 
 /* ---------- Вкладки на всю страницу («Акции») ---------- */
@@ -64,13 +58,13 @@
 .ct-call .btn{margin-top:var(--sp-16)}
 .ct-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-16)}
 .ct-topic{display:flex;flex-direction:column;align-items:flex-start;gap:0.5rem;min-width:0;padding:var(--sp-28);background:var(--bg-alt)}
-.sec.alt .ct-topic{background:#fff}
+.sec.alt .ct-topic{background:var(--bg)}
 .ct-topic h3{font-size:var(--h4-fluid)}
 .ct-acts{display:flex;flex-wrap:wrap;gap:0.5rem;max-width:100%}
 .ct-topic .ct-acts{padding-top:var(--sp-16)}
 /* кнопки контактов квадратные: на белом фоне серые, на подложке темы белые */
 .ct-pill,.ct-mail,.ct-copy{min-height:2.5rem;border-radius:var(--r-btn);background:var(--bg-alt);font:var(--fw-medium) var(--fs-s)/1 var(--font)}
-.ct-topic .ct-pill,.ct-topic .ct-mail{background:#fff}
+.ct-topic .ct-pill,.ct-topic .ct-mail{background:var(--bg)}
 .ct-pill{display:inline-flex;align-items:center;gap:0.5rem;padding:0 1rem;color:var(--text-primary);text-decoration:none}
 .ct-pill:hover{color:var(--text-link);text-decoration:none}
 .ct-pill .brand{width:1.125rem;height:1.125rem}
@@ -96,7 +90,7 @@
 .ct-links{display:flex;flex-direction:column;align-items:flex-start;gap:0.375rem}
 
 /* ---------- Формы: выпадающий список и поля партнёра ---------- */
-.field select{width:100%;height:3rem;border:1px solid var(--line);border-radius:var(--r-btn);padding:0 0.875rem;font:var(--fs-m) var(--font);color:var(--text-primary);background:#fff}
+.field select{width:100%;height:3rem;border:1px solid var(--line);border-radius:var(--r-btn);padding:0 0.875rem;font:var(--fs-m) var(--font);color:var(--text-primary);background:var(--bg)}
 .field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .field.err textarea,.field.err select{border-color:var(--text-error)}
 .form-part{display:grid;gap:0.875rem}
@@ -109,20 +103,20 @@
 /* «Карточки с иконкой»: карточки на подложке без рамки (на белом фоне серая, на сером белая), иконки толще — под жирный заголовок,
    у карточки-ссылки стрелка в правом верхнем углу */
 .ic-grid > .inc{position:relative;border:0;background:var(--bg-alt);padding:calc(clamp(1rem,8%,2rem) * var(--space-mul));gap:0.75rem} /* поля от ширины карточки: 16px в узкой, 32px с 400px; × множитель отступов */
-.sec.alt .ic-grid > .inc{background:#fff}
+.sec.alt .ic-grid > .inc{background:var(--bg)}
 .ic-grid .ico .ms{font-variation-settings:"FILL" 0,"wght" 500,"GRAD" 0,"opsz" 24}
-.ic-go{position:absolute;top:1.5rem;right:1.5rem;width:2.25rem;height:2.25rem;border-radius:var(--r-btn);background:#fff;display:flex;align-items:center;justify-content:center;font-size:var(--fs-m);color:var(--text-primary);transition:background .15s,color .15s}
+.ic-go{position:absolute;top:1.5rem;right:1.5rem;width:2.25rem;height:2.25rem;border-radius:var(--r-btn);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:var(--fs-m);color:var(--text-primary);transition:background .15s,color .15s}
 .sec.alt .ic-go{background:var(--bg-alt)}
 a.inc:hover .ic-go{background:var(--accent);color:var(--text-inverse-primary)}
-.ic-grid > a.inc h4{padding-right:2.75rem}
+.ic-grid > a.inc .h4{padding-right:2.75rem}
 a.inc,a.adv{color:var(--text-primary);transition:border-color .15s}
 a.inc:hover,a.adv:hover{border-color:var(--border-strong);color:var(--text-primary);text-decoration:none}
-a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
+a.inc:hover .h4,a.adv:hover .h4{color:var(--text-link)}
 
 /* ---------- Направления ---------- */
-.svc h3 a{color:var(--text-primary)}
-.svc h3 a:hover{color:var(--text-link);text-decoration:none}
-.svc h3 .arrow{white-space:nowrap}
+.svc :is(h2,h3) a{color:var(--text-primary)}
+.svc :is(h2,h3) a:hover{color:var(--text-link);text-decoration:none}
+.svc :is(h2,h3) .arrow{white-space:nowrap}
 /* ссылки на сервисы направления — капсулы в несколько рядов, сразу под заголовком (или описанием) */
 .svc-links{margin:0.25rem 0 0} /* ссылки на сервисы через запятую */
 
@@ -136,7 +130,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 /* ---------- Как подключить и как пользоваться ---------- */
 .cn{display:flex;flex-direction:column;gap:var(--sp-28);padding:var(--sp-40)}
 .cn h3 + p{margin-top:0.25rem}
-.cn .step-n,.sec.alt .cn .step-n{background:#fff}
+.cn .step-n,.sec.alt .cn .step-n{background:var(--bg)}
 .cn-foot{margin-top:auto;padding-top:0.25rem;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-24)} /* низ карточки столбиком: телефон, под ним кнопка в левом нижнем углу */
 
 /* ---------- Почему МСГ: преимущества и цифры ---------- */
@@ -146,9 +140,9 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .wy-top{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-24)}
 .wy-img{min-height:27.5rem;height:100%}
 .wy-co{display:flex;flex-direction:column;gap:var(--sp-24);padding:var(--sp-32);border-radius:var(--r-card);background:var(--bg-alt)}
-.sec.alt .wy-co{background:#fff}
+.sec.alt .wy-co{background:var(--bg)}
 .wy-co ul{display:flex;flex-direction:column;gap:var(--sp-20)}
-.wy-co h4{margin-bottom:0.25rem}
+.wy-co .h4{margin-bottom:0.25rem}
 .wy-co p{color:var(--text-secondary)}
 .wy-co .link-more{margin-top:auto}
 .wy-advs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-24);margin-top:var(--sp-48)}
@@ -164,7 +158,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 
 /* ---------- Партнёрский блок в карточке ---------- */
 .partner-card{padding:var(--sp-56);border-radius:var(--r-card);background:var(--bg-alt)}
-.sec.alt .partner-card{background:#fff}
+.sec.alt .partner-card{background:var(--bg)}
 /* ---------- Группы в детальном описании ---------- */
 
 /* ---------- Таблицы: тарифы, условия, сравнение с агрегатором ---------- */
@@ -174,7 +168,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .tariffs{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),var(--cw));column-gap:1rem}
 .tariffs > *{position:relative;z-index:1}
 .tariffs > .tf-panel{z-index:0;background:var(--bg-alt);border-radius:var(--r-card)}
-.sec.alt .tariffs > .tf-panel{background:#fff}
+.sec.alt .tariffs > .tf-panel{background:var(--bg)}
 .tf-h{padding:var(--sp-28) var(--sp-24) var(--sp-24);align-self:start}
 .tf-h.c0{padding-left:0;align-self:end}
 .tf-h.c0 .lead{margin-top:.5lh}
@@ -208,7 +202,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .dt-head{padding-top:0;padding-bottom:0.75rem;color:var(--text-secondary)} /* размер как у значений, тише только цветом */
 .dt-line > div:first-child{font-weight:var(--fw-medium)}
 .dt-line:nth-child(even of .dt-line){background:var(--bg-alt)}
-.sec.alt .dt-line:nth-child(even of .dt-line){background:#fff}
+.sec.alt .dt-line:nth-child(even of .dt-line){background:var(--bg)}
 .dt-grp{margin:var(--sp-32) 0 0.5rem;padding:0 var(--sp-24)}
 .dt-head + .dt-grp{margin-top:0.5rem}
 /* ссылки в таблице условий — цветом текста, с полупрозрачным подчёркиванием */
@@ -219,10 +213,12 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .vs-table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .vs-table > div{padding:var(--sp-18) var(--sp-24);border-top:1px solid var(--line)}
 .vs-table .vs-top{border-top:0;padding-top:var(--sp-28);padding-bottom:var(--sp-16)}
-.vs-q{padding-left:0!important;font-weight:var(--fw-medium)}
+.vs-q{font-weight:var(--fw-medium)}
+.vs-table > .vs-q{padding-left:0}
 .vs-a{background:var(--bg-alt)} /* столбец агрегатора контрастен фону секции: на белой — серый, на серой — белый */
-.sec.alt .vs-a{background:#fff}
-.vs-m{background:var(--ink);color:var(--text-inverse-primary);border-top-color:rgba(255,255,255,.14)!important}
+.sec.alt .vs-a{background:var(--bg)}
+.vs-m{background:var(--ink);color:var(--text-inverse-primary)}
+.vs-table > .vs-m{border-top-color:rgba(255,255,255,.14)}
 .vs-a.vs-top{border-radius:var(--r-card) 0 0 0}
 .vs-m.vs-top{border-radius:0 var(--r-card) 0 0}
 .vs-table .vs-end{padding-bottom:var(--sp-28)}
@@ -243,7 +239,7 @@ a.inc:hover h4,a.adv:hover h4{color:var(--text-link)}
 .geo-find .ms{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:1.75rem;color:var(--text-secondary);pointer-events:none}
 .geo-res{display:grid;gap:0.75rem}
 .geo-res:not(:empty){margin-top:0.5rem}
-.geo-hit{display:grid;grid-template-columns:1fr;gap:0.75rem;padding:var(--sp-20) var(--sp-24);background:#fff;border:1px solid var(--line);border-radius:var(--r-card)}
+.geo-hit{display:grid;grid-template-columns:1fr;gap:0.75rem;padding:var(--sp-20) var(--sp-24);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card)}
 .geo-hit .btn{justify-self:start}
 .geo-hit ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0.25rem var(--sp-24)}
 .geo-hit li::before{content:"check";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;margin-right:0.5rem;color:inherit;vertical-align:-.125em}
@@ -260,7 +256,7 @@ button.link-more:hover{color:var(--text-link-hover)}
 @container wrap (max-width:43.75rem){.geo-hit ul{grid-template-columns:1fr}}
 
 /* ---------- Формы: сервис, дополнительные поля, вопрос ---------- */
-[hidden]{display:none!important}
+[hidden]{display:none!important} /* !important: скрытое атрибутом hidden не показывает никакой display у класса */
 .form-svc{padding:0.75rem var(--sp-16);border-radius:var(--r-btn);background:var(--accent-soft)}
 .form-svc b{font-weight:var(--fw-bold)}
 .extras{display:flex;flex-wrap:wrap;gap:0.875rem}
@@ -271,7 +267,7 @@ button.link-more:hover{color:var(--text-link-hover)}
 .seg label{margin:0;position:relative;cursor:pointer}
 .seg input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .seg span{display:block;padding:0.625rem 0.5rem;border-radius:0;text-align:center;font:var(--fw-medium) var(--fs-s)/1rem var(--font);color:var(--text-secondary)}
-.seg input:checked + span{background:#fff;color:var(--text-primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.seg input:checked + span{background:var(--bg);color:var(--text-primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .seg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
 .seg-2{grid-template-columns:repeat(2,1fr)}
 .fw-ask,.fw-partner,.mode-ask .fw-main,.mode-partner .fw-main,.mode-ask .mtabs{display:none}
@@ -298,7 +294,7 @@ button.link-more:hover{color:var(--text-link-hover)}
 .acc-grp-h{margin:0 0 0.75rem;font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-bold);color:var(--text-secondary)}
 .acc-list{display:grid;gap:0.25rem}
 .acc-cards details.acc-card{border:0;background:var(--bg-alt);border-radius:var(--r-card)}
-.sec.alt .acc-cards details.acc-card{background:#fff}
+.sec.alt .acc-cards details.acc-card{background:var(--bg)}
 .acc-cards summary{padding:var(--sp-20) var(--sp-24);align-items:center}
 .acc-cards summary::after,.acc-cards details[open] summary::after{content:none}
 .acc-t{display:grid;gap:0.25rem;min-width:0}
@@ -324,7 +320,7 @@ button.link-more:hover{color:var(--text-link-hover)}
 .sv-price b{display:block;font-size:var(--fs-l);line-height:var(--lh)}
 .sv-sum{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-16);margin-top:var(--sp-32)}
 .sv-sum > div{display:flex;flex-direction:column;padding:var(--sp-20);border-radius:var(--r-btn);background:var(--bg-alt);color:var(--text-secondary)}
-.sv-sum h4{margin-bottom:0.75rem;font-size:var(--fs-m);line-height:var(--lh)}
+.sv-sum .h4{margin-bottom:0.75rem;font-size:var(--fs-m);line-height:var(--lh)}
 .sv-sum p{display:flex;justify-content:space-between;gap:var(--sp-16);font-size:var(--fs-s);line-height:var(--lh);white-space:nowrap}
 .sv-sum b{margin-top:auto;padding-top:0.75rem;font-size:var(--num-sum);line-height:var(--lh-h);text-align:right;white-space:nowrap}
 .sv-sum > div:last-child{background:var(--ink);color:var(--text-inverse-primary)} /* выгодный вариант */
@@ -336,7 +332,7 @@ button.link-more:hover{color:var(--text-link-hover)}
 /* ---------- Условия и калькулятор выплаты ---------- */
 .po-when{display:grid;gap:var(--sp-24)}
 .po-then{padding:var(--sp-16) var(--sp-20);border-radius:var(--r-btn);background:var(--bg-alt);font-weight:var(--fw-bold)}
-.sec.alt .po-then{background:#fff}
+.sec.alt .po-then{background:var(--bg)}
 .po-card{padding:var(--sp-32)}
 .po-debt{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0.5rem var(--sp-16);margin-top:var(--sp-20)}
 .po-debt output{font-size:var(--num-sum);line-height:var(--lh-h);font-weight:var(--fw-bold);white-space:nowrap}
@@ -370,7 +366,7 @@ button.link-more:hover{color:var(--text-link-hover)}
 .pg-next.is-off{color:var(--text-secondary);opacity:.5}
 .pg-keys{display:inline-flex;align-items:center;gap:0.125rem;margin-top:0.25rem;font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary);white-space:nowrap}
 .pager :focus-visible{outline:2px solid var(--text-primary);outline-offset:1px}
-.sec.alt .pg-cur,.sec.alt .pg-num:hover,.sec.alt .pg-next:hover{background:#fff}
+.sec.alt .pg-cur,.sec.alt .pg-num:hover,.sec.alt .pg-next:hover{background:var(--bg)}
 
 /* ---------- Статья (шаблон article): колонка слева, справа «Содержание», прилипает при прокрутке.
    Текст не шире 800px, фото и видео на всю ширину колонки (пропорции сохраняются) ---------- */
