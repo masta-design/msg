@@ -31,7 +31,7 @@ def A(key, settings=(), render=None, bg=True):
 
 def p_blocks():
     toc = '<ul class="plain toc-list">%s</ul>' % ''.join('<li><a href="#%s">%s</a></li>' % (SECTIONS[n], n) for n in ORDER)
-    intro = hero('C', 'Библиотека секций')
+    intro = hero('C', 'Библиотека секций', lead='Кнопки, поля, иконки и другие мелкие элементы — в <a href="%s">Библиотеке компонентов</a>' % L('components'))
     intro += sec('<div class="toc">%s</div>' % toc)
     o = intro
     fish3 = [('Пункт списка с галочкой'), ('Второй пункт списка'), ('Третий пункт')]

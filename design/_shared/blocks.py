@@ -18,7 +18,7 @@ WORK_HOURS = 'по будням с 9:00 до 18:00 по Москве'  # час�
 
 # внутреннее имя страницы → папка в design/
 FOLDERS = {'home': 'home', 'services': 'our-services', 'realty': 'real-estate', 'home-service': 'home-service', 'checkup': 'checkup',
-           'acceptance': 'acceptance', 'appraisal': 'appraisal', 'blocks': 'library', 'consent': 'consent',
+           'acceptance': 'acceptance', 'appraisal': 'appraisal', 'blocks': 'library', 'components': 'components', 'consent': 'consent',
            'privacy': 'privacy', 'stub': 'stub',
            # сервисы для авто и для жизни
            'auto': 'auto', 'roadside': 'roadside', 'drive': 'drive-benefit', 'tires': 'tires-wheels',

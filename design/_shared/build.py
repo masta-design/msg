@@ -47,6 +47,7 @@ PAGES = [
     ('article', 'p_article', NEWS[0]['title'], 'info', lambda: C(('Новости', L('news')), ('Статья', None))),
     ('promo', 'p_promo', 'Акции', 'promo', lambda: C(('Акции', None))),
     ('library', 'p_blocks', 'Библиотека секций', '', lambda: C(('Библиотека секций', None))),
+    ('components', 'p_components', 'Библиотека компонентов', '', lambda: C(('Библиотека компонентов', None))),
     ('consent', 'p_consent', 'Согласие на обработку персональных данных', '', lambda: C(('Согласие на обработку персональных данных', None))),
     ('privacy', 'p_privacy', 'Политика обработки персональных данных', '', lambda: C(('Политика обработки персональных данных', None))),
     ('stub', 'p_stub', 'Страница не найдена', '', lambda: C(('Страница не найдена', None))),

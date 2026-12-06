@@ -51,3 +51,52 @@ main > [data-cfg][hidden]{display:none !important}
 .stub .search{flex:none;width:100%;text-align:left}
 .stub .phone-box{align-items:center}
 
+
+/* ==========================================================
+   Библиотека компонентов (components): ряды «название и подпись слева — компонент справа».
+   Только служебная раскладка страницы; сами компоненты — со своими стилями из других файлов.
+   ========================================================== */
+.cmp-toc{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-24) var(--sp-32)}
+.cmp-toc h4 a{color:var(--text-primary)}
+.cmp-list{display:grid}
+.cmp{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:var(--sp-48);padding:var(--sp-40) 0;border-top:1px solid var(--line)}
+.cmp:first-child{border-top:0;padding-top:0}
+.cmp:last-child{padding-bottom:0}
+.cmp-h{display:flex;flex-direction:column;gap:0.5rem}
+.cmp-h code,.cmp code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:var(--text-primary);background:var(--bg-alt);padding:0 0.25rem;overflow-wrap:anywhere}
+.cmp-demo{min-width:0;display:flex;flex-direction:column;gap:var(--sp-24)}
+.cmp-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-24) var(--sp-40)}
+.cmp-v{display:flex;flex-direction:column;align-items:flex-start;gap:0.5rem;min-width:0}
+.cmp-l{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
+.cmp-narrow{max-width:30rem;width:100%}
+.cmp-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-16) var(--sp-24);max-width:50rem}
+.cmp-col{display:grid;gap:var(--sp-16);max-width:50rem}
+/* цвета */
+.cmp-sws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-16) var(--sp-24)}
+.cmp-sw{display:flex;flex-direction:column;gap:0.25rem;align-items:flex-start}
+.cmp-sw > span{display:block;width:100%;height:4rem;border:1px solid var(--line)}
+.cmp-sw > .cmp-sw-t{display:flex;align-items:center;padding:0 1rem;background:#fff;font-size:var(--h3-fluid);font-weight:var(--fw-bold);line-height:1}
+.cmp-sw > .cmp-dark{background:var(--ink)}
+/* типографика и отступы */
+.cmp-type{display:grid;grid-template-columns:14rem minmax(0,1fr);gap:var(--sp-24);align-items:baseline}
+.cmp-type > code{justify-self:start}
+.cmp-type > small{grid-column:2}
+.cmp-num{font-weight:var(--fw-bold);line-height:var(--lh-h);letter-spacing:-.02em}
+.cmp-sp{display:grid;grid-template-columns:8rem 8rem minmax(0,1fr);gap:var(--sp-16);align-items:center}
+.cmp-sp > code{justify-self:start}
+.cmp-sp > span{display:block;height:1rem;background:var(--accent-soft);border:1px solid var(--accent)}
+.cmp-demo:has(.cmp-sp){gap:0.5rem}
+/* иконки */
+.cmp-big{font-size:2rem;display:inline-flex;gap:0.75rem}
+.cmp-ics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-16)}
+.cmp-ic{display:flex;flex-direction:column;align-items:flex-start;gap:0.25rem;padding:var(--sp-16);background:var(--bg-alt)}
+.cmp-ic > .ms{font-size:1.75rem}
+/* компоненты, которые на страницах прилипают или раскрываются: здесь в потоке */
+.cmp-subnav .subnav{position:static}
+.cmp-subnav .subnav .wrap{padding:0;margin:0}
+.cmp-search .search{max-width:30rem}
+.cmp-phs .cmp-row{align-items:flex-end}
+.cmp-phs .ph{width:12rem}
+.cmp-phs .r-21x9{width:20rem}
+.rich.cmp-rich{max-width:50rem;width:100%;margin:0} /* .rich по центру — здесь у левого края колонки, как в статье */
+.rich.cmp-rich > :is(.ph,.rich-fig){max-width:none} /* как в колонке статьи (.art) */
